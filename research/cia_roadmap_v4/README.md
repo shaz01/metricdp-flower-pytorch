@@ -1,0 +1,35 @@
+# CIA roadmap v4 (proposed, 2026-11-28)
+
+Follow-up to roadmap v3 (`research/cia_roadmap_v3/`, all packages closed 2026-11-09; results in
+`research/cia_roadmap_v3/RESULTS_HANDOFF.md`). Status: **proposed, awaiting the owner's approval of `ROADMAP.md`
+Section 1.** No agent starts until Section 10 records it.
+
+Read in this order:
+
+| File | What it is |
+|---|---|
+| `ANALYSIS.md` | What v3 established (verified: 38 of 38 headline handoff numbers match their committed sources), and three zero-GPU diagnostics. Z1: without the sampling schedule, every-round attackers cannot recover the composite's leakage. Z2: watching every round adds 0.03-0.04 AUC against metric privacy, and global DP was never scored that way. Z3: the `d'` scale, correlated noise under full participation, signal persistence |
+| `NOVELTY_REFRESH.md` | Questions N1-N8 against the literature to 2026-11-28. Metric privacy is still unaudited (3 citing works, none evaluates it); the schedule-secrecy principle is known, the measured gap is not; personalization, correlated noise and FL-PATE have no client-inference evaluation at matched accuracy. Evidence in `tables/novelty_v4.csv`, BibTeX in `references_v4.bib` |
+| `DIRECTIONS.md` | Seven directions (G1-G7), scored, with the noise-side/signal-side observation that organizes them (`tables/direction_scores_v4.csv`) |
+| `ROADMAP.md` | The v4 programme: owner decisions (proposed defaults), measurement standard v4, packages Q1-Q5 and R2 with gates and caps, agent prompts |
+
+Figures (`figures/`):
+- `matched_accuracy_evidence.png`: every matched-accuracy difference of v2 and v3, by setting and attacker;
+- `schedule_knowledge_ladder.png`: Z1;
+- `every_round_full_participation.png`: Z2;
+- `direction_scores_v4.png`.
+
+Reproduce everything from the repo root. The diagnostics take about 10 s on CPU and need the committed run folders
+`results/cia_v3/robustness/results/`, `results/cia_v2/composite/results/` and `results/cia_v2/frontier/a1/results/`
+in the worktree.
+
+```
+PYTHONPATH="$PWD" uv run --no-sync python research/cia_roadmap_v4/diagnostics/diagnostics.py
+PYTHONPATH="$PWD" uv run --no-sync python research/cia_roadmap_v4/diagnostics/build_tables.py
+uv run --with matplotlib --with numpy python research/cia_roadmap_v4/diagnostics/make_figures.py
+PYTHONPATH="$PWD" uv run --no-sync python -m pytest research/cia_roadmap_v4/diagnostics/tests/
+```
+
+`diagnostics.py` stops unless it first reproduces C1's -0.095 [-0.137, -0.053] and P3's three published gates to 3
+decimals. `build_tables.py` rebuilds every table in `tables/` except `direction_scores_v4.csv` and `novelty_v4.csv`,
+which are judgements and literature records, not computations.

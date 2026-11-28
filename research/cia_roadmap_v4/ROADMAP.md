@@ -1,0 +1,258 @@
+# Research roadmap v4: closing the audit, stating subsampling's condition, and two gated defense screens
+
+Version 1, 2026-11-28. Status: **proposed, awaiting owner approval of Section 1.** No agent starts until Section 10
+records the approval.
+
+Built on:
+- `research/cia_roadmap_v3/RESULTS_HANDOFF.md`, the cumulative v2+v3 results handoff, checked against the committed
+  analysis files (`tables/handoff_v3_number_check.csv`, 38 of 38 match);
+- `ANALYSIS.md`: the v3 synthesis and three zero-GPU diagnostics (Z1 schedule inference, Z2 the every-round view and
+  low FPR, Z3 scale and structure);
+- `NOVELTY_REFRESH.md`: questions N1-N8 against the literature to 2026-11-28;
+- `DIRECTIONS.md`: seven directions (G1-G7), scored.
+
+Process rules from roadmaps v2 and v3 carry over unless changed here:
+- a protocol before any run, with gates fixed before results;
+- one declared extension, then `ESCALATION.md` to stop;
+- agents never merge into `master`; no `Co-Authored-By`;
+- the owner closes packages.
+
+## 0. Why a v4
+
+Roadmap v3 closed on 2026-11-09 (P0-P3, P5 and the P6 memo merged; P4 off by its own rule). Its outcome:
+- **The audit holds.** Metric privacy leaks like global DP at matched accuracy in three settings (A-3), and the
+  published protection claim fails in the paper's own setting (A-7).
+- **The positive result did not survive.** The composite (subsampling with logit adjustment) leaks more than metric
+  privacy against an attacker who knows the sampling schedule (+0.097 [0.042, 0.151]), and does not replicate on
+  CIFAR-10.
+- **Decision 1 (the paper form) is open.**
+
+The zero-GPU diagnostics in `ANALYSIS.md` add three facts that shape v4:
+1. **Z1.** The composite's reversal needs the schedule. Attackers that watch every round without it stay at the
+   standard attacker's level: composite minus metric privacy -0.113 to -0.117 at 0.740. A Gaussian model reproduces
+   both regimes and predicts that blind inference improves with training length.
+2. **Z2.** Watching every round raises metric privacy's AUC by +0.025 / +0.041. Global DP was never scored at every
+   round, so A-3 at every round is the one open leg of the audit.
+3. **Z3.** Every noise-side mechanism has been equivalent to global DP at matched accuracy, and correlated noise is
+   predicted to be worse under full participation. A defense must change the client's footprint in the release, not
+   the noise.
+
+v4 therefore:
+- closes the audit (Q1, about 15 GPU-h);
+- writes the paper with subsampling stated per threat model (Q2, Q3);
+- opens the two signal-side defense screens only behind gates and owner decisions (Q4 on CPU, Q5 on GPU).
+
+## 1. Owner decisions (proposed defaults, to approve or change)
+
+| # | Decision | Proposed default | Alternatives |
+|---|---|---|---|
+| 1 | Paper form (v3 decision 1, open) | **Audit paper with a "what does and does not beat it" section.** Spine: A-3 (three settings, plus every round from Q1) and A-7. Supporting: A-1, A-2, A-4, A-5, A-6. Section: D-3/D-4 under two named threat models (Z1), CIFAR-10's non-replication, the noise-side/signal-side analysis (Z3). No new-mechanism claim | Hybrid (the evidence no longer supports a positive defense claim); bare audit without the defense section |
+| 2 | Threat model for subsampled mechanisms | **Report both:** T-A, curious participant with a secret schedule (default cross-silo and cross-device deployment); T-B, schedule-knowing (server, colluder, leaking protocol). v3 decision 8 stays true for T-B; Z1 shows the "can infer" branch empty at 50 rounds | T-B only (decision 8 as written: the composite is reported as failing, without Z1) |
+| 3 | Compute | **About 15 GPU-h expected for the paper (Q1), cap 21**, escalation at 1.25x. Optional: Q3's 100-round test (cap 25). Defense screens: Q5 cap 40 GPU-h, only if opened; Q4 is CPU (CNN stage 15 GPU-h, only if its head stage passes and the owner opens it) | Paper packages only |
+| 4 | Agents | **Two, as in v3.** Agent P on the compute server: Q1, then Q3-T and Q5 if opened. Agent F on the owner PC: Q2 (paper tables and figures), Q3's write-up, Q4 | One agent |
+| 5 | Q4, the label-channel head screen (P6 stage 1) | **Open now, CPU only**, with the two control arms of `DIRECTIONS.md` G3 (presence-only attacker, data-minimization arm). The CNN stage needs a new decision | Keep closed until the paper is drafted |
+| 6 | Q5, personalization | **Pilot only after Q1 closes** (4 replicates, about 3 GPU-h). The screen needs a new decision after the pilot | Open the full screen; do not open |
+| 7 | Carried-over decisions | All of v2's and v3's, including v3 decision 9 (no IN-count correction; absolute AUC conditional on design and `R`) and the P6 design decisions 2-3 | — |
+| 8 | "Beats metric privacy" | **Unchanged:** all-candidate AUC at least 0.05 lower at matched accuracy, 97.5% pair-jackknife interval below 0, `R = 32`; every claim names its attacker and threat model (T-A or T-B). Personalized mechanisms are compared in personalized-accuracy space with every baseline personalized the same way | — |
+
+## 2. Measurement standard v4
+
+Standard v3 (`research/cia_roadmap_v3/ROADMAP.md` Section 2) stays binding, with these additions:
+
+1. **Every-round logging for every new run**, full participation included. Gates report the 11-checkpoint and the
+   51-checkpoint calibrated attackers side by side; a gate names the one it uses.
+2. **Low-FPR operating points.** TPR at 1% and 5% FPR, with pair-jackknife intervals, in every gate table. At about 512
+   OUT trials per configuration, 1% FPR rests on about 5 false positives, so it is reported, not gated.
+3. **The `d'` scale.** Every matched-accuracy AUC difference is also given as the ratio of `d' = sqrt(2) Phi^-1(AUC)`,
+   which removes the ceiling compression that made CIFAR-10 hard to read.
+4. **Intervals near AUC = 1.** Pair bootstrap clipped to [0, 1], not a normal approximation (A-7's published bounds
+   1.018 and 1.014).
+5. **Blind and schedule-aware attackers for subsampled mechanisms.** Both Z1's blind set
+   (`research/cia_roadmap_v4/diagnostics/diagnostics.py`, `blind_statistics`) and P3's every-round attacker; the claim
+   names T-A or T-B.
+6. **Personalized comparisons.** Baselines receive the same local head fine-tuning as the personalized mechanism, and
+   global accuracy is reported alongside personalized accuracy.
+7. **Reproduce-first stays.** New analysis code reproduces a published number to 3 decimals before reporting.
+   `diagnostics.py` reproduces C1's -0.095 [-0.137, -0.053] and P3's three gates.
+
+## 3. Work packages
+
+| Package | Direction | Agent, machine | Branch | Cost (cap) | Depends on |
+|---|---|---|---|---|---|
+| Q1 Every-round global DP leg | G1 | P, compute server | `feature/cia-v4-every-round` | about 15 GPU-h (21) | approval |
+| Q2 Paper tables and figures (R1 part 2) | G1 | F, owner PC | `feature/cia-v4-paper` | CPU | approval; Q1 for the final A-3 table |
+| Q3 Sampling secrecy | G2 | F (write-up); P (optional 100-round test) | `feature/cia-v4-sampling` | 0 (test: 25) | approval; test needs decision 3 |
+| Q4 Label-channel head screen | G3 | F, owner PC | `feature/cia-v4-label-channel` | CPU (CNN stage 15 GPU-h) | decision 5 |
+| Q5 Personalization pilot and screen | G4 | P, compute server | `feature/cia-v4-personalization` | pilot about 3, screen 40 | Q1 closed; decision 6 |
+| R2 Results handoff | — | F | `docs/cia-v4-handoff` | — | the packages that ran |
+
+### Q1 Every-round global DP leg (Agent P; G1)
+
+- **Design.** EuroSAT, M2's regime, `design_seed = 2` (P3's), `R = 32`, every-round shadow-loss logging. Global DP at
+  `r` 0.001546, 0.003092, 0.006184 (1x, 2x, 4x) and metric privacy at 4x: 128 runs. P3's metric privacy at 1x and 2x
+  (every round logged) complete the metric-privacy curve.
+- **Reproduce first:** P3's metric privacy 1x at 11 checkpoints, AUC 0.706, and Z2's +0.025 [-0.000, 0.051] at 51
+  checkpoints.
+- **Statistic.** A1's matched statistic at 0.740 and 0.660, with the 51-checkpoint calibrated attacker for both
+  mechanisms; the 11-checkpoint result on the same runs alongside.
+- **Gate G-Q1.** At each bracketed target, metric privacy minus global DP inside +-0.03 by the pair jackknife at 97.5%
+  is "equivalent at every round". Outside it, the A-3 text changes. Either outcome goes into the paper; a target
+  outside a curve's range is "not testable".
+- **Fairness:** lowest-client accuracy at the targets.
+
+### Q2 Paper tables and figures (Agent F; G1)
+
+- Rebuild every gated number of the paper under standard v4 items 2-4 (TPR at low FPR, `d'` ratio, clipped
+  intervals), from committed scores only. Reproduce first.
+- R1 part 2: the paper's figure set. Each figure makes one plain-language claim (supervisor's rule, 2026-08). The
+  figures in `research/cia_roadmap_v4/figures/` are drafts to start from.
+- No gate: Q2 produces `reports/cia_v4_paper_tables.md` and the figures, and the owner closes it.
+
+### Q3 Sampling secrecy (Agent F, write-up; Agent P, optional test; G2)
+
+- **Write-up (zero GPU):** D-4 under T-A and T-B from Z1, with the Gaussian model and its limits, for the paper's
+  defense section.
+- **Optional test Q3-T** (decision 3): the composite and metric privacy at 100 rounds, two levels each, every round
+  logged (about 128 runs). This also answers v3's P4 accuracy-ceiling question.
+  - **Gate G-Q3:** the best of Z1's blind attackers on the composite at 100 rounds, compared with the Gaussian model's
+    prediction using the contrast measured in the same runs. "Confirmed" if the prediction lies inside the attacker's
+    level interval at both levels; otherwise "model rejected", with the measured values reported.
+  - The paper's T-A statement at 100 rounds follows from the matched statistic with the best blind attacker.
+
+### Q4 Label-channel head screen (Agent F; G3; P6 stage 1)
+
+- **Design** as in `research/cia_roadmap_v3/label_channel/DESIGN.md` Section 5.0 and v3 decisions 2-3: P5's frozen
+  head regime (B4's head, 20 public images, `T = 10`, `n = 48`, randomized inclusion, `R = 32`, P5's design seed).
+  PN (fixed subset, no fill-in), LDPM's local Algorithm 1, RR-Label and logit adjustment (reported, not gated), all
+  under the same server-side global DP.
+- **Added control arms:**
+  1. **data minimization:** a fixed random subset of the same total size as PN's, no class balancing, under the same
+     global DP;
+  2. **presence-only surrogate attacker:** shadow records replaced by public records matching only the target's class
+     *set*.
+- **Gate G-Q4** (fixed in the protocol before any run), at one of P5's targets:
+  - at least 0.05 below global DP;
+  - no worse than LDPM by more than 0.03;
+  - at least 0.03 below the data-minimization arm.
+
+  If the presence-only attacker is within 0.03 of the full attacker on PN, the protocol reports "presence channel open",
+  and the owner may revisit decision 2b (fill-in) before any CNN stage.
+- **Cost:** CPU; P5's 832 head runs took 0.32 CPU-h.
+
+### Q5 Personalization pilot and screen (Agent P; G4)
+
+- **Mechanism.** FedRep-style: the convolutional body is trained under DP-FedAvg (client-level clipping and noise on
+  the body update); the classifier head stays local and is never released.
+- **Pilot** (decision 6): personalized vanilla and body-only release, 4 replicates.
+  - Gate: the calibrated attacker on a per-checkpoint linear probe reaches AUC at least 0.65 on personalized vanilla.
+  - Otherwise the screen stops ("no leakage to defend").
+- **Screen** (new decision after the pilot):
+  - PFL at 3 noise levels; global DP (3 levels) and metric privacy (2 levels), each given a local head fine-tuned on
+    the final released body; about 256 runs.
+  - Attackers: (a) the calibrated probe-loss attacker; (b) the label-mix surrogate attacker (D-1); (c) a shared-part
+    distribution attacker after Ma et al. 2026.
+  - **Gate G-Q5:** at least 0.05 below personalized global DP and personalized metric privacy at one matched
+    personalized-accuracy target, under the strongest of (a)-(c), interval below 0; lowest-client personalized
+    accuracy reported.
+
+### R2 Results handoff (Agent F)
+
+A cumulative handoff in the format of `research/cia_roadmap_v3/RESULTS_HANDOFF.md`, written after the last v4 package
+closes.
+
+## 4. Decision flow
+
+1. Owner approves Section 1 (or changes it); recorded in Section 10.
+2. In parallel:
+   - Agent P runs Q1 (about 2 days on two GPUs);
+   - Agent F runs Q2's zero-GPU tables, Q3's write-up and Q4's head screen (if decision 5 is accepted).
+3. Q1 closes: the A-3 table is final, and the paper draft starts.
+4. If Q4's head gate passes, the owner decides on its CNN stage (15 GPU-h). If it fails, the label-channel direction
+   closes with a report.
+5. After Q1: Q5's pilot (if decision 6 is accepted). If it passes, the owner decides on the screen.
+6. Optional: Q3-T, if decision 3 allows.
+7. R2 after the last package.
+
+## 5. Calendar (indicative)
+
+| Week | Compute server (Agent P) | Owner PC (Agent F) |
+|---|---|---|
+| 2026-11-30 | Q1 protocol and 128 runs | Q2 tables; Q4 protocol and head screen |
+| 2026-12-07 | Q1 analysis and report; Q5 pilot if opened | Q3 write-up; paper figures; Q4 report |
+| 2026-12-14 | Q5 screen if opened, or Q3-T | Paper draft with the owner |
+| 2026-12-21 | Q5 analysis | R2 |
+
+## 6. Agent organisation
+
+- **Agent P** owns: `results/cia_v4/every_round/`, `results/cia_v4/sampling/` (Q3-T only),
+  `results/cia_v4/personalization/`, and the runner changes needed for them.
+- **Agent F** owns: `results/cia_v4/paper/`, `results/cia_v4/label_channel/`, `reports/cia_v4_*.md` for its packages,
+  and `research/cia_roadmap_v4/` updates (STATE lines only; ROADMAP changes go through the owner).
+- Shared code (`experiments/cia/`, `metricdp_pytorch/`) changes only through a package branch, with tests, and only
+  by the agent whose package needs it. If both need it, Agent P changes it and Agent F rebases.
+- Each agent works in its own sparse worktree (`.agents/skills/worktrees/SKILL.md`). Derived-table folders are named
+  `tables/`, not `data/` (the repo-wide `.gitignore` rule).
+
+## 7. Agent prompts
+
+**Shared opening (paste first in every session)**
+
+```
+You are an autonomous research agent on this repository. Follow AGENTS.md. Then read, in order:
+HANDOFF.md; research/cia_roadmap_v4/README.md; research/cia_roadmap_v4/ROADMAP.md (Sections 0-4 and 6, and your
+packages in Section 3); research/cia_roadmap_v3/RESULTS_HANDOFF.md; research/cia_roadmap_v4/ANALYSIS.md;
+research/cia_roadmap_v4/DIRECTIONS.md.
+The owner decisions in ROADMAP.md Section 1 (as approved in Section 10) and the measurement standard in Section 2
+(v3's plus the v4 additions) are binding. Work through your packages in order, obey gates, caps, file ownership and
+escalation rules, and never merge into master. Open your own sparse worktree for each branch
+(.agents/skills/worktrees/SKILL.md).
+Before your first code change, write your package's STATE.md and reply with five bullets: hypothesis; design (worlds,
+replicates, and a statement that no private randomness is shared between worlds); attackers (11- and 51-checkpoint,
+blind and schedule-aware where relevant) and metrics (AUC, TPR at 1% and 5% FPR, d' ratio); the gate rule copied
+verbatim, including what happens to untestable targets; files you will touch.
+```
+
+**Agent P (compute server)**
+
+```
+You are Agent P. Packages: Q1 (feature/cia-v4-every-round). Then, only if ROADMAP.md Section 10 records the owner
+opening them: Q5's pilot and screen (feature/cia-v4-personalization), and Q3-T (feature/cia-v4-sampling).
+Before any new analysis reports a number, reproduce a published number to 3 decimals (Q1: P3's metric privacy 1x AUC
+0.706 at 11 checkpoints and research/cia_roadmap_v4/diagnostics/analysis.json's +0.025 at 51). Log every round in every
+run. Machine: compute server; GPU sharing as in v3 decision 4.
+```
+
+**Agent F (owner PC)**
+
+```
+You are Agent F. Packages: Q2 (feature/cia-v4-paper), Q3's write-up (feature/cia-v4-sampling, documents only), and,
+only if ROADMAP.md Section 10 records decision 5 as accepted, Q4 (feature/cia-v4-label-channel, CPU only; its CNN stage
+needs a further owner decision). Start Q4 from research/cia_roadmap_v3/label_channel/DESIGN.md and add the two control
+arms of ROADMAP.md Section 3. Do not edit files Agent P owns. Machine: owner PC.
+```
+
+## 8. Risks
+
+| Risk | Effect | Mitigation |
+|---|---|---|
+| Q1 finds metric privacy and global DP differ at every round | A-3 needs a qualifier | The paper reports both views; equivalence at 11 checkpoints stands |
+| Reviewers read the T-A/T-B split as rescuing a failed result | Credibility | The split is stated before any new run; T-B results stay in the paper unchanged; Z1 is labelled exploratory |
+| Q4's presence channel stays open | PN cannot pass | The presence-only attacker detects it cheaply on CPU; decision 2b can be revisited |
+| Q4's gain is data minimization | A false positive | The data-minimization arm is in the gate |
+| Q5's personalized vanilla does not leak | No defense to test | The pilot gate stops the screen at about 3 GPU-h |
+| Q5's baselines without saved models | Cost | Baselines are rerun with final-body checkpoints saved (included in the 40 GPU-h cap) |
+| Shared GPUs | Delays | v3 decision 4 rules; Q1 is small |
+
+## 9. What the owner is asked now
+
+1. Approve or change Section 1, in particular **decision 1 (paper form)** and **decision 2 (the T-A/T-B split)**.
+2. Decide whether Q4 opens now (decision 5) and whether Q5's pilot follows Q1 (decision 6).
+3. Push `master` from your own terminal after reviewing the v4 commit (the sandbox has no push credentials).
+
+## 10. Owner decisions after approval
+
+Decisions taken during v4 are recorded here, dated and numbered from 1.
+
+| # | Decision |
+|---|---|
+| | |
