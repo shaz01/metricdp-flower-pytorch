@@ -134,6 +134,15 @@ otherwise the screen stops.
 **Cost.** PFL at 3 levels plus personalized baselines (global DP 3, metric privacy 2), about 256 runs: 25-40 GPU-h
 including scoring.
 
+### G8. Cohort decoding: a threat to subsampling's protection, and a matching defense (score 9; CPU first, then up to 20 GPU-h)
+
+**Why.** Z1 leaves the paper's subsampling section on one question: can a participant learn the schedule? Shadow
+losses cannot reveal it, but each round's cohort label histogram could. Its single-round decodability bound has median
+`d'` 1.20, and 2.4-3.2 for the largest clients, which would bring the composite to about 0.68-0.80 AUC against metric
+privacy's 0.706. The matching defense balances each cohort's noised label mix.
+
+**Design, gates, cost:** `PROPOSAL.md`. A CPU step on the frozen head (Q6a-0) decides whether any GPU is spent.
+
 ## Not recommended now
 
 ### G6. Correlated noise (DP-FTRL, BLT, banded MF) (score 6)

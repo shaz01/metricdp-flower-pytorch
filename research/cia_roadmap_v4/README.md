@@ -10,7 +10,8 @@ Read in this order:
 |---|---|
 | `ANALYSIS.md` | What v3 established (verified: 38 of 38 headline handoff numbers match their committed sources), and three zero-GPU diagnostics. Z1: without the sampling schedule, every-round attackers cannot recover the composite's leakage. Z2: watching every round adds 0.03-0.04 AUC against metric privacy, and global DP was never scored that way. Z3: the `d'` scale, correlated noise under full participation, signal persistence |
 | `NOVELTY_REFRESH.md` | Questions N1-N8 against the literature to 2026-11-28. Metric privacy is still unaudited (3 citing works, none evaluates it); the schedule-secrecy principle is known, the measured gap is not; personalization, correlated noise and FL-PATE have no client-inference evaluation at matched accuracy. Evidence in `tables/novelty_v4.csv`, BibTeX in `references_v4.bib` |
-| `DIRECTIONS.md` | Seven directions (G1-G7), scored, with the noise-side/signal-side observation that organizes them (`tables/direction_scores_v4.csv`) |
+| `DIRECTIONS.md` | Eight directions (G1-G8), scored, with the noise-side/signal-side observation that organizes them (`tables/direction_scores_v4.csv`) |
+| `PROPOSAL.md` | A new threat (cohort decoding: reading each round's cohort label mix from the released models to recover the sampling schedule) and a matching defense (histogram-balanced secret cohorts), with zero-GPU evidence (`diagnostics/cohort_decoding.py`) and gated tests (package Q6) |
 | `ROADMAP.md` | The v4 programme: owner decisions (proposed defaults), measurement standard v4, packages Q1-Q5 and R2 with gates and caps, agent prompts |
 
 Figures (`figures/`):
@@ -26,6 +27,7 @@ in the worktree.
 ```
 PYTHONPATH="$PWD" uv run --no-sync python research/cia_roadmap_v4/diagnostics/diagnostics.py
 PYTHONPATH="$PWD" uv run --no-sync python research/cia_roadmap_v4/diagnostics/build_tables.py
+PYTHONPATH="$PWD" uv run --no-sync python research/cia_roadmap_v4/diagnostics/cohort_decoding.py
 uv run --with matplotlib --with numpy python research/cia_roadmap_v4/diagnostics/make_figures.py
 PYTHONPATH="$PWD" uv run --no-sync python -m pytest research/cia_roadmap_v4/diagnostics/tests/
 ```

@@ -32,6 +32,9 @@ granularity — see `AGENTS.md`'s "Working across machines" section.
 - **Proposed v4:** Q1 every-round global DP leg (about 15 GPU-h, cap 21); Q2 paper tables and figures; Q3 subsampling
   under two threat models; Q4 label-channel head screen (CPU); Q5 personalization pilot and screen (cap 40). Owner
   decisions needed: paper form (audit paper with a defense-boundaries section proposed) and the T-A/T-B split.
+- **Proposed new threat and defense (Q6, `research/cia_roadmap_v4/PROPOSAL.md`):** a cohort-decoding attack (a participant
+  reads each round's cohort label mix from per-class probe losses to recover the sampling schedule) and
+  histogram-balanced secret cohorts. CPU step first; GPU steps gated, cap 20 GPU-h (decision 9).
 
 **CIA roadmap v3 (closed):** approved by the owner 2026-10-30 (`research/cia_roadmap_v3/ROADMAP.md` Section 1 defaults; decision 1 in Section 10). Agent P (P0-P4, R1) on the compute server, Agent F (P5, P6 memo) on the owner PC; prompts in ROADMAP.md Section 7.
 - **Results:**

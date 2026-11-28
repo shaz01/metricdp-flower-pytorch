@@ -9,7 +9,8 @@ Built on:
 - `ANALYSIS.md`: the v3 synthesis and three zero-GPU diagnostics (Z1 schedule inference, Z2 the every-round view and
   low FPR, Z3 scale and structure);
 - `NOVELTY_REFRESH.md`: questions N1-N8 against the literature to 2026-11-28;
-- `DIRECTIONS.md`: seven directions (G1-G7), scored.
+- `DIRECTIONS.md`: eight directions (G1-G8), scored;
+- `PROPOSAL.md`: the cohort-decoding threat and the histogram-balanced cohort defense (Q6).
 
 Process rules from roadmaps v2 and v3 carry over unless changed here:
 - a protocol before any run, with gates fixed before results;
@@ -40,7 +41,8 @@ The zero-GPU diagnostics in `ANALYSIS.md` add three facts that shape v4:
 v4 therefore:
 - closes the audit (Q1, about 15 GPU-h);
 - writes the paper with subsampling stated per threat model (Q2, Q3);
-- opens the two signal-side defense screens only behind gates and owner decisions (Q4 on CPU, Q5 on GPU).
+- opens the two signal-side defense screens only behind gates and owner decisions (Q4 on CPU, Q5 on GPU);
+- tests a new threat to subsampling's protection, cohort decoding, with a matching defense (Q6, CPU first).
 
 ## 1. Owner decisions (proposed defaults, to approve or change)
 
@@ -54,6 +56,7 @@ v4 therefore:
 | 6 | Q5, personalization | **Pilot only after Q1 closes** (4 replicates, about 3 GPU-h). The screen needs a new decision after the pilot | Open the full screen; do not open |
 | 7 | Carried-over decisions | All of v2's and v3's, including v3 decision 9 (no IN-count correction; absolute AUC conditional on design and `R`) and the P6 design decisions 2-3 | — |
 | 8 | "Beats metric privacy" | **Unchanged:** all-candidate AUC at least 0.05 lower at matched accuracy, 97.5% pair-jackknife interval below 0, `R = 32`; every claim names its attacker and threat model (T-A or T-B). Personalized mechanisms are compared in personalized-accuracy space with every baseline personalized the same way | — |
+| 9 | Q6, the cohort-decoding threat and HBSC defense (`PROPOSAL.md`) | **Open Q6a-0 now (CPU)**; Q6a on the GPU only if Q6a-0 passes; Q6b only if Q6a confirms the threat. Cap 20 GPU-h | Run Q6a directly; do not open |
 
 ## 2. Measurement standard v4
 
@@ -84,6 +87,7 @@ Standard v3 (`research/cia_roadmap_v3/ROADMAP.md` Section 2) stays binding, with
 | Q3 Sampling secrecy | G2 | F (write-up); P (optional 100-round test) | `feature/cia-v4-sampling` | 0 (test: 25) | approval; test needs decision 3 |
 | Q4 Label-channel head screen | G3 | F, owner PC | `feature/cia-v4-label-channel` | CPU (CNN stage 15 GPU-h) | decision 5 |
 | Q5 Personalization pilot and screen | G4 | P, compute server | `feature/cia-v4-personalization` | pilot about 3, screen 40 | Q1 closed; decision 6 |
+| Q6 Cohort-decoding threat and HBSC defense | G8 | F (Q6a-0, CPU); P (Q6a, Q6b) | `feature/cia-v4-cohort` | Q6a 3-7, Q6b 5-10 GPU-h (20) | decision 9 |
 | R2 Results handoff | — | F | `docs/cia-v4-handoff` | — | the packages that ran |
 
 ### Q1 Every-round global DP leg (Agent P; G1)
@@ -155,6 +159,18 @@ Standard v3 (`research/cia_roadmap_v3/ROADMAP.md` Section 2) stays binding, with
     personalized-accuracy target, under the strongest of (a)-(c), interval below 0; lowest-client personalized
     accuracy reported.
 
+### Q6 Cohort-decoding threat and HBSC defense (Agents F and P; G8)
+
+Design, evidence and gates are in `PROPOSAL.md` Sections 3-5. Order:
+1. **Q6a-0 (Agent F, CPU):** P5's frozen-head regime with subsampling and per-class probe losses. Gate: the median
+   realized per-round `d'` of the cohort-decoding attack (CDA) is at least 0.8.
+2. **Q6a (Agent P, GPU):** P3's composite levels with per-class probe losses. **Threat confirmed** if CDA brings
+   composite minus metric privacy at 0.740 above -0.05.
+3. **Q6b (Agent P, GPU):** only if Q6a confirms. HBSC must be at least 0.05 below metric privacy under CDA and the
+   best Z1 blind attacker, interval below 0, at no more than 1 pp lower lowest-client accuracy than the composite.
+
+Reproduce first: `diagnostics/cohort_decoding.py`'s C1 contrast at `r` 0.000773 (0.431), and P3's every-round gate.
+
 ### R2 Results handoff (Agent F)
 
 A cumulative handoff in the format of `research/cia_roadmap_v3/RESULTS_HANDOFF.md`, written after the last v4 package
@@ -170,8 +186,9 @@ closes.
 4. If Q4's head gate passes, the owner decides on its CNN stage (15 GPU-h). If it fails, the label-channel direction
    closes with a report.
 5. After Q1: Q5's pilot (if decision 6 is accepted). If it passes, the owner decides on the screen.
-6. Optional: Q3-T, if decision 3 allows.
-7. R2 after the last package.
+6. Q6 in its gated order (decision 9): Q6a-0 on CPU first; Q6a and Q6b on the GPU only if the previous step passes.
+7. Optional: Q3-T, if decision 3 allows.
+8. R2 after the last package.
 
 ## 5. Calendar (indicative)
 
@@ -185,8 +202,9 @@ closes.
 ## 6. Agent organisation
 
 - **Agent P** owns: `results/cia_v4/every_round/`, `results/cia_v4/sampling/` (Q3-T only),
-  `results/cia_v4/personalization/`, and the runner changes needed for them.
-- **Agent F** owns: `results/cia_v4/paper/`, `results/cia_v4/label_channel/`, `reports/cia_v4_*.md` for its packages,
+  `results/cia_v4/personalization/`, `results/cia_v4/cohort/` (except `head/`), and the runner changes needed for them
+  (Q6a needs per-class probe-loss logging).
+- **Agent F** owns: `results/cia_v4/paper/`, `results/cia_v4/label_channel/`, `results/cia_v4/cohort/head/` (Q6a-0), `reports/cia_v4_*.md` for its packages,
   and `research/cia_roadmap_v4/` updates (STATE lines only; ROADMAP changes go through the owner).
 - Shared code (`experiments/cia/`, `metricdp_pytorch/`) changes only through a package branch, with tests, and only
   by the agent whose package needs it. If both need it, Agent P changes it and Agent F rebases.
@@ -216,7 +234,8 @@ verbatim, including what happens to untestable targets; files you will touch.
 
 ```
 You are Agent P. Packages: Q1 (feature/cia-v4-every-round). Then, only if ROADMAP.md Section 10 records the owner
-opening them: Q5's pilot and screen (feature/cia-v4-personalization), and Q3-T (feature/cia-v4-sampling).
+opening them: Q5's pilot and screen (feature/cia-v4-personalization), Q6a and Q6b (feature/cia-v4-cohort; only
+after Agent F's Q6a-0 passes), and Q3-T (feature/cia-v4-sampling).
 Before any new analysis reports a number, reproduce a published number to 3 decimals (Q1: P3's metric privacy 1x AUC
 0.706 at 11 checkpoints and research/cia_roadmap_v4/diagnostics/analysis.json's +0.025 at 51). Log every round in every
 run. Machine: compute server; GPU sharing as in v3 decision 4.
@@ -227,7 +246,7 @@ run. Machine: compute server; GPU sharing as in v3 decision 4.
 ```
 You are Agent F. Packages: Q2 (feature/cia-v4-paper), Q3's write-up (feature/cia-v4-sampling, documents only), and,
 only if ROADMAP.md Section 10 records decision 5 as accepted, Q4 (feature/cia-v4-label-channel, CPU only; its CNN stage
-needs a further owner decision). Start Q4 from research/cia_roadmap_v3/label_channel/DESIGN.md and add the two control
+needs a further owner decision), and, if decision 9 is accepted, Q6a-0 (feature/cia-v4-cohort, CPU only). Start Q4 from research/cia_roadmap_v3/label_channel/DESIGN.md and add the two control
 arms of ROADMAP.md Section 3. Do not edit files Agent P owns. Machine: owner PC.
 ```
 
@@ -246,7 +265,8 @@ arms of ROADMAP.md Section 3. Do not edit files Agent P owns. Machine: owner PC.
 ## 9. What the owner is asked now
 
 1. Approve or change Section 1, in particular **decision 1 (paper form)** and **decision 2 (the T-A/T-B split)**.
-2. Decide whether Q4 opens now (decision 5) and whether Q5's pilot follows Q1 (decision 6).
+2. Decide whether Q4 opens now (decision 5), whether Q5's pilot follows Q1 (decision 6), and whether Q6 opens
+   (decision 9; `PROPOSAL.md`).
 3. Push `master` from your own terminal after reviewing the v4 commit (the sandbox has no push credentials).
 
 ## 10. Owner decisions after approval

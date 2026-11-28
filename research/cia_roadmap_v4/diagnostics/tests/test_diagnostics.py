@@ -59,3 +59,12 @@ def test_blind_statistics_do_not_need_the_schedule():
     stats = dg.blind_statistics(losses, 0.25)
     assert set(stats) == {"top_k", "positive_mass", "variance", "mixture_lr_1", "mixture_lr_2", "mixture_lr_3"}
     assert all(v.shape == (4, 8) for v in stats.values())
+
+
+def test_cohort_projection_is_monotone_and_bounded_by_the_known_schedule():
+    from research.cia_roadmap_v4.diagnostics import cohort_decoding as cd
+    rows = cd.c3(draws=50_000)
+    known = rows[0]["attack_auc_model"]
+    aucs = [r["attack_auc_model"] for r in rows[1:]]
+    assert known == pytest.approx(0.829, abs=0.002)
+    assert aucs == sorted(aucs) and max(aucs) < known
