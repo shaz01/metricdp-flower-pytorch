@@ -51,7 +51,7 @@ v4 therefore:
 | 1 | Paper form (v3 decision 1, open) | **Audit paper with a "what does and does not beat it" section.** Spine: A-3 (three settings, plus every round from Q1) and A-7. Supporting: A-1, A-2, A-4, A-5, A-6. Section: D-3/D-4 under two named threat models (Z1), CIFAR-10's non-replication, the noise-side/signal-side analysis (Z3). No new-mechanism claim | Hybrid (the evidence no longer supports a positive defense claim); bare audit without the defense section |
 | 2 | Threat model for subsampled mechanisms | **Report both:** T-A, curious participant with a secret schedule (default cross-silo and cross-device deployment); T-B, schedule-knowing (server, colluder, leaking protocol). v3 decision 8 stays true for T-B; Z1 shows the "can infer" branch empty at 50 rounds | T-B only (decision 8 as written: the composite is reported as failing, without Z1) |
 | 3 | Compute | **About 15 GPU-h expected for the paper (Q1), cap 21**, escalation at 1.25x. Optional: Q3's 100-round test (cap 25). Defense screens: Q5 cap 40 GPU-h, only if opened; Q4 is CPU (CNN stage 15 GPU-h, only if its head stage passes and the owner opens it) | Paper packages only |
-| 4 | Agents | **Two, as in v3.** Agent P on the compute server: Q1, then Q3-T and Q5 if opened. Agent F on the owner PC: Q2 (paper tables and figures), Q3's write-up, Q4 | One agent |
+| 4 | Agents (**superseded by Section 10 decision 1:** one agent, Agent L, on the owner's Ubuntu Legion laptop, the project's only machine) | **Two, as in v3.** Agent P on the compute server: Q1, then Q3-T and Q5 if opened. Agent F on the owner PC: Q2 (paper tables and figures), Q3's write-up, Q4 | One agent |
 | 5 | Q4, the label-channel head screen (P6 stage 1) | **Open now, CPU only**, with the two control arms of `DIRECTIONS.md` G3 (presence-only attacker, data-minimization arm). The CNN stage needs a new decision | Keep closed until the paper is drafted |
 | 6 | Q5, personalization | **Pilot only after Q1 closes** (4 replicates, about 3 GPU-h). The screen needs a new decision after the pilot | Open the full screen; do not open |
 | 7 | Carried-over decisions | All of v2's and v3's, including v3 decision 9 (no IN-count correction; absolute AUC conditional on design and `R`) and the P6 design decisions 2-3 | — |
@@ -80,15 +80,15 @@ Standard v3 (`research/cia_roadmap_v3/ROADMAP.md` Section 2) stays binding, with
 
 ## 3. Work packages
 
-| Package | Direction | Agent, machine | Branch | Cost (cap) | Depends on |
+| Package | Direction | Agent, resource (single laptop) | Branch | Cost (cap) | Depends on |
 |---|---|---|---|---|---|
-| Q1 Every-round global DP leg | G1 | P, compute server | `feature/cia-v4-every-round` | about 15 GPU-h (21) | approval |
-| Q2 Paper tables and figures (R1 part 2) | G1 | F, owner PC | `feature/cia-v4-paper` | CPU | approval; Q1 for the final A-3 table |
-| Q3 Sampling secrecy | G2 | F (write-up); P (optional 100-round test) | `feature/cia-v4-sampling` | 0 (test: 25) | approval; test needs decision 3 |
-| Q4 Label-channel head screen | G3 | F, owner PC | `feature/cia-v4-label-channel` | CPU (CNN stage 15 GPU-h) | decision 5 |
-| Q5 Personalization pilot and screen | G4 | P, compute server | `feature/cia-v4-personalization` | pilot about 3, screen 40 | Q1 closed; decision 6 |
-| Q6 Cohort-decoding threat and HBSC defense | G8 | F (Q6a-0, CPU); P (Q6a, Q6b) | `feature/cia-v4-cohort` | Q6a 3-7, Q6b 5-10 GPU-h (20) | decision 9 |
-| R2 Results handoff | — | F | `docs/cia-v4-handoff` | — | the packages that ran |
+| Q1 Every-round global DP leg | G1 | L, laptop GPU | `feature/cia-v4-every-round` | about 15 GPU-h (21) | approval |
+| Q2 Paper tables and figures (R1 part 2) | G1 | L, laptop CPU | `feature/cia-v4-paper` | CPU | approval; Q1 for the final A-3 table |
+| Q3 Sampling secrecy | G2 | L (write-up on CPU; optional 100-round test on the GPU) | `feature/cia-v4-sampling` | 0 (test: 25) | approval; test needs decision 3 |
+| Q4 Label-channel head screen | G3 | L, laptop CPU | `feature/cia-v4-label-channel` | CPU (CNN stage 15 GPU-h) | decision 5 |
+| Q5 Personalization pilot and screen | G4 | L, laptop GPU | `feature/cia-v4-personalization` | pilot about 3, screen 40 | Q1 closed; decision 6 |
+| Q6 Cohort-decoding threat and HBSC defense | G8 | L (Q6a-0 on CPU; Q6a, Q6b on the GPU) | `feature/cia-v4-cohort` | Q6a 3-7, Q6b 5-10 GPU-h (20) | decision 9 |
+| R2 Results handoff | — | L | `docs/cia-v4-handoff` | — | the packages that ran |
 
 ### Q1 Every-round global DP leg (Agent P; G1)
 
@@ -179,9 +179,10 @@ closes.
 ## 4. Decision flow
 
 1. Owner approves Section 1 (or changes it); recorded in Section 10.
-2. In parallel:
-   - Agent P runs Q1 (about 2 days on two GPUs);
-   - Agent F runs Q2's zero-GPU tables, Q3's write-up and Q4's head screen (if decision 5 is accepted).
+2. On the one laptop, in parallel:
+   - the GPU runs Q1 (about 15 GPU-h; wall time depends on how many runs fit in VRAM at once, measured by Q1's cost run);
+   - the CPU runs Q2's zero-GPU tables, Q3's write-up, Q6a-0 and Q4's head screen. Leave CPU cores for the GPU runs'
+     data loading (Agent L sets the split after the cost run).
 3. Q1 closes: the A-3 table is final, and the paper draft starts.
 4. If Q4's head gate passes, the owner decides on its CNN stage (15 GPU-h). If it fails, the label-channel direction
    closes with a report.
@@ -190,14 +191,17 @@ closes.
 7. Optional: Q3-T, if decision 3 allows.
 8. R2 after the last package.
 
-## 5. Calendar (indicative)
+## 5. Calendar (indicative, one laptop)
 
-| Week | Compute server (Agent P) | Owner PC (Agent F) |
+| Week | Laptop GPU | Laptop CPU |
 |---|---|---|
-| 2026-11-30 | Q1 protocol and 128 runs | Q2 tables; Q4 protocol and head screen |
-| 2026-12-07 | Q1 analysis and report; Q5 pilot if opened | Q3 write-up; paper figures; Q4 report |
-| 2026-12-14 | Q5 screen if opened, or Q3-T | Paper draft with the owner |
-| 2026-12-21 | Q5 analysis | R2 |
+| 2026-11-30 | Setup and reproduce-first; Q1 cost run, then Q1's 128 runs | Q6a-0; Q4 protocol and head screen; Q2 tables |
+| 2026-12-07 | Q1 finishing; Q6a if Q6a-0 passed | Q1 analysis and report; Q4 report; Q3 write-up |
+| 2026-12-14 | Q5 pilot; Q6b if Q6a confirmed | Paper figures; design memos (decision 2) |
+| 2026-12-21 | Q5 screen or Q3-T, only if opened | R2 |
+
+All GPU packages share one GPU, so they run one after another (several runs at a time where VRAM allows). The order
+follows Section 10 decision 2: Q1 first, then the attack/defense steps as their gates allow.
 
 ## 6. Agent organisation
 
@@ -268,7 +272,7 @@ table current. Push each package branch; after setup, never merge into master. A
 and report to the owner in five bullets.
 ```
 
-**Agent P (compute server)**
+**Agent P (compute server; historical, superseded by Section 10 decision 1)**
 
 ```
 You are Agent P. Packages: Q1 (feature/cia-v4-every-round). Then, only if ROADMAP.md Section 10 records the owner
@@ -279,7 +283,7 @@ Before any new analysis reports a number, reproduce a published number to 3 deci
 run. Machine: compute server; GPU sharing as in v3 decision 4.
 ```
 
-**Agent F (owner PC)**
+**Agent F (owner PC; historical, superseded by Section 10 decision 1)**
 
 ```
 You are Agent F. Packages: Q2 (feature/cia-v4-paper), Q3's write-up (feature/cia-v4-sampling, documents only), and,
@@ -298,7 +302,10 @@ arms of ROADMAP.md Section 3. Do not edit files Agent P owns. Machine: owner PC.
 | Q4's gain is data minimization | A false positive | The data-minimization arm is in the gate |
 | Q5's personalized vanilla does not leak | No defense to test | The pilot gate stops the screen at about 3 GPU-h |
 | Q5's baselines without saved models | Cost | Baselines are rerun with final-body checkpoints saved (included in the 40 GPU-h cap) |
-| Shared GPUs | Delays | v3 decision 4 rules; Q1 is small |
+| One laptop GPU for every package | GPU packages run one after another; delays stack | Q1 first (smallest, closes the audit); several runs at a time where VRAM allows; caps re-estimated on this GPU after the cost run |
+| Laptop thermals and power | Throttling inflates GPU-h and wall time; a sleep or power loss kills runs | AC power, sleep disabled during runs, GPU temperature logged; the runner's complete.json markers let interrupted runs be resumed |
+| CPU contention | CPU screens slow the GPU runs' data loading | Agent L reserves cores for data loading and sets the split after the cost run |
+| Disk space | Every-round logging enlarges run folders (P3: about 0.8 MB per run) | Check free space before launching; commit only the files the analysis needs |
 
 ## 9. What the owner is asked now
 

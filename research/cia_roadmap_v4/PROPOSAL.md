@@ -123,9 +123,9 @@ client inference was not found.
 
 | Step | Where | Design | Gate (fixed before runs) | Cost |
 |---|---|---|---|---|
-| Q6a-0 | owner PC, CPU | P5's frozen-head regime with subsampling (`q = 0.25`), every round, per-class probe losses logged; fit `G`, measure the realized per-round `d'` of CDA | Proceed if the median realized `d'` is at least 0.8, the level where C3 predicts AUC 0.625 or more | minutes of CPU |
-| Q6a | compute server | EuroSAT: the composite at P3's two levels (`design_seed = 2`, `R = 32`), every round, per-class probe losses | **Threat confirmed** if CDA brings composite minus metric privacy at 0.740 to above -0.05 (the T-A advantage gone). Reported for all candidates and the top decile | 64 runs, 3-7 GPU-h |
-| Q6b | compute server, only if Q6a confirms | HBSC composite at 2-3 levels, same design | **Defense passes** if, under CDA and the best Z1 blind attacker, HBSC minus metric privacy at 0.740 is at most -0.05 with the interval below 0, at no more than 1 pp lower lowest-client accuracy than the composite. T-B reported, not gated | 64-96 runs, 5-10 GPU-h |
+| Q6a-0 | laptop CPU | P5's frozen-head regime with subsampling (`q = 0.25`), every round, per-class probe losses logged; fit `G`, measure the realized per-round `d'` of CDA | Proceed if the median realized `d'` is at least 0.8, the level where C3 predicts AUC 0.625 or more | minutes of CPU |
+| Q6a | laptop GPU | EuroSAT: the composite at P3's two levels (`design_seed = 2`, `R = 32`), every round, per-class probe losses | **Threat confirmed** if CDA brings composite minus metric privacy at 0.740 to above -0.05 (the T-A advantage gone). Reported for all candidates and the top decile | 64 runs, 3-7 GPU-h |
+| Q6b | laptop GPU, only if Q6a confirms | HBSC composite at 2-3 levels, same design | **Defense passes** if, under CDA and the best Z1 blind attacker, HBSC minus metric privacy at 0.740 is at most -0.05 with the interval below 0, at no more than 1 pp lower lowest-client accuracy than the composite. T-B reported, not gated | 64-96 runs, 5-10 GPU-h |
 
 Total cap: 20 GPU-h. If Q6a-0 fails, the threat is reported as "bounded" (C2's channel is not measurable through probe
 losses), and the paper's T-A statement stands with that bound.

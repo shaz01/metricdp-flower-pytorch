@@ -166,8 +166,11 @@ targeted by G3.
 
 ## Order
 
-1. **Now, zero GPU (owner PC):** G1's measurement upgrades and G2's threat-model write-up; R1 part 2 figures.
-2. **Compute server:** G1's 128 runs (about 15 GPU-h). The paper draft follows.
-3. **Owner PC, in parallel, only if the owner opens it:** G3's head screen (CPU), with the two control arms.
-4. **Compute server, after G1, only if the owner opens it:** G4's pilot, then its screen.
+Everything runs on the owner's single Ubuntu Legion laptop (ROADMAP.md Section 10 decision 1).
+
+1. **Laptop CPU, now:** G1's measurement upgrades and G2's threat-model write-up; R1 part 2 figures; G8's CPU step and
+   G3's head screen (with its two control arms).
+2. **Laptop GPU:** G1's 128 runs (about 15 GPU-h). The paper draft follows.
+3. **Laptop GPU, gated:** G8's attack test, then its defense, as their gates allow.
+4. **Laptop GPU, after G1, gated:** G4's pilot, then its screen if the owner opens it.
 5. **Optional:** G2-T (100 rounds), which also settles P4's accuracy ceiling.
