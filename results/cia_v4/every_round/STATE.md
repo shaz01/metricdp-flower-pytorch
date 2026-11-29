@@ -1,10 +1,10 @@
 Package: Q1, every-round global DP leg (CIA roadmap v4, Agent L; direction G1)
-status: protocol fixed; cost run next
+status: cost run done; projection pending the first concurrent batch (session paused by the owner)
 gate: not computed
 protocol: results/cia_v4/every_round/PROTOCOL.md (fixed before any run)
 machine: CUDA laptop (owner's Legion, `results/cia_v4/MACHINE.md`)
 cost: cap 21 GPU-h (escalate above 26.25), re-estimated after the cost run
-next: cost run (global DP 1x, replicate 0), then the projection, then launch or ESCALATION.md
+next: start 2 workers (`~/cia-laptop/q1-worker.sh`, local) with the GPU at the performance profile; measure throughput on the first batch; project; continue only if at most 26.25 GPU-h, else ESCALATION.md
 needs from others: none
 
 Roadmap: `research/cia_roadmap_v4/ROADMAP.md` Section 3 (Q1), Sections 1, 2 and 10. Branch `feature/cia-v4-every-round`
@@ -81,3 +81,5 @@ The runner (`results/cia_v2/randomized_inclusion/runner.py`) is used unchanged; 
 | When | What |
 |---|---|
 | 2026-11-30 | Setup checks pass (`results/cia_v4/MACHINE.md`). STATE and PROTOCOL written before any Q1 run. |
+| 2026-11-30 01:49 | First cost-run attempt failed before training: Ray 2.55 read the Intel NPU (`/dev/accel0`) as a TPU and reported no GPU ("ActorPool is empty"). Fix, environment only: `TPU_VISIBLE_CHIPS=` (empty) for every GPU run (`results/cia_v4/MACHINE.md`). A 1-round smoke run outside `results/` passed. |
+| 2026-11-30 02:10 | **Cost run** `q1-gdp-r1x` replicate 0 complete (a regular run of the design): 854 s training + 34 s evaluation, 14.9 min wall; peak VRAM 3.1 GB, peak RSS 1.9 GB, GPU 100% busy, peak 75 C. Rounds 1-36 ran at the 50 W power cap (platform profile `balanced`), the rest after the owner enabled `nvidia-powerd` (limit 80-108 W depending on the profile), so the time is mixed. Single-run projection: 128 x 0.248 h = **31.7 GPU-h, above the 26.25 escalation line**. Q1 continues only if the measured throughput of concurrent workers at the raised power limit brings it to at most 26.25 (PROTOCOL.md Section 6). **Determinism check (reported):** not bit-identical to M2's `gdp-r1x` replicate 0 on this GPU (largest shadow-loss difference at the 11 checkpoints 0.118; final accuracy 0.8007 against 0.7993); A1/P3's bit-identical reproduction held on the compute server only, so Q1's global-DP runs are new draws, as the design assumes. Q1 reproduce-first holds: P3 metric privacy 1x AUC 0.706, Z2 +0.025 [-0.000, 0.051]. |
