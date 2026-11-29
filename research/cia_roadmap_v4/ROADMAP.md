@@ -1,7 +1,7 @@
 # Research roadmap v4: closing the audit, stating subsampling's condition, and two gated defense screens
 
-Version 1, 2026-11-28. Status: **proposed, awaiting owner approval of Section 1.** No agent starts until Section 10
-records the approval.
+Version 1, 2026-11-28. Status: **approved by the owner on 2026-11-28** (Section 1 defaults, with decision 4 changed:
+Section 10 decisions 1-2). One agent, Agent L, works on the owner's Ubuntu Legion laptop; its prompt is in Section 7.
 
 Built on:
 - `research/cia_roadmap_v3/RESULTS_HANDOFF.md`, the cumulative v2+v3 results handoff, checked against the committed
@@ -201,6 +201,9 @@ closes.
 
 ## 6. Agent organisation
 
+Since Section 10 decision 1, Agent L holds both roles below on one machine and owns all of the listed folders.
+
+
 - **Agent P** owns: `results/cia_v4/every_round/`, `results/cia_v4/sampling/` (Q3-T only),
   `results/cia_v4/personalization/`, `results/cia_v4/cohort/` (except `head/`), and the runner changes needed for them
   (Q6a needs per-class probe-loss logging).
@@ -212,6 +215,10 @@ closes.
   `tables/`, not `data/` (the repo-wide `.gitignore` rule).
 
 ## 7. Agent prompts
+
+**Since Section 10 decision 1, a single agent (Agent L, the owner's Ubuntu Legion laptop) replaces Agents P and F.**
+Paste the shared opening, then the Agent L prompt. The Agent P and Agent F prompts below stay as the record of the
+original two-agent plan.
 
 **Shared opening (paste first in every session)**
 
@@ -228,6 +235,37 @@ Before your first code change, write your package's STATE.md and reply with five
 replicates, and a statement that no private randomness is shared between worlds); attackers (11- and 51-checkpoint,
 blind and schedule-aware where relevant) and metrics (AUC, TPR at 1% and 5% FPR, d' ratio); the gate rule copied
 verbatim, including what happens to untestable targets; files you will touch.
+```
+
+**Agent L (owner's Ubuntu Legion laptop, Section 10 decisions 1-2)**
+
+```
+You are Agent L, the only v4 agent, on the owner's Ubuntu Legion laptop (one NVIDIA GPU). ROADMAP.md Section 10
+decisions 1-2 give you all of Agent P's and Agent F's packages and set the research emphasis. Work in this order:
+0. Setup. Fast-forward master to origin/docs/cia-roadmap-v4 (decision 1 authorizes this one merge; push master), then
+   `uv sync`. Confirm torch sees CUDA and record GPU model, VRAM and driver in results/cia_v4/MACHINE.md. Fetch the
+   EuroSAT data the runner needs. Run `uv run pytest`, then reproduce research/cia_roadmap_v4/diagnostics/
+   (diagnostics.py, build_tables.py, tests; README.md there lists the commands and the run folders they need). Stop and
+   report if any reproduce-first number differs.
+1. Q1 (feature/cia-v4-every-round). Protocol and STATE first. One cost run in M2's regime with every-round logging,
+   then re-estimate Q1's GPU-h on this GPU; if the projection exceeds 1.25x the 21 GPU-h cap, write ESCALATION.md and
+   stop Q1. Otherwise launch the 128 runs in the background, as many concurrent workers as VRAM allows with headroom
+   (v3 runs used 3-4 GB each); laptop on AC power; log peak VRAM and GPU temperature.
+2. While Q1 runs, on CPU: Q6a-0 (feature/cia-v4-cohort), then Q4 (feature/cia-v4-label-channel) with both control
+   arms. Each stops at its gate and reports.
+3. Q1 analysis and report.
+4. Q6a only if Q6a-0 passed (it needs a default-off runner option for per-class probe-loss logging; no committed
+   manifest may change). Q6b only if Q6a confirms the threat.
+5. Q5's pilot (4 replicates) after Q1 closes. The Q5 screen and Q4's CNN stage need new owner decisions.
+6. Q2 tables and Q3's write-up when the GPU is idle or a package is waiting on the owner.
+Research mandate (decision 2): the owner wants new attack and defense mechanisms. Beyond Q4-Q6 you may write design
+memos in research/cia_roadmap_v4/proposals/<name>.md for further threats or signal-side defenses (DIRECTIONS.md Section
+0: noise-only rules are excluded), each with zero-GPU evidence from committed runs where possible, a literature check
+and a fixed gate, in the format of PROPOSAL.md. No new training package starts without a protocol and an owner decision
+in Section 10.
+Before any new analysis reports a number, reproduce a published number to 3 decimals. Keep STATUS.md's Currently running
+table current. Push each package branch; after setup, never merge into master. At every gate outcome, stop that package
+and report to the owner in five bullets.
 ```
 
 **Agent P (compute server)**
@@ -275,4 +313,5 @@ Decisions taken during v4 are recorded here, dated and numbered from 1.
 
 | # | Decision |
 |---|---|
-| | |
+| 1 | **2026-11-28: Section 1 approved, with decision 4 changed** (owner, in a chat with Claude Science). Decisions 1-3 and 5-9 are binding as written. Decision 4 becomes: **one agent, Agent L, on the owner's Ubuntu Legion laptop, takes Agent P's and Agent F's packages (Q1-Q6, R2)**. From now on the laptop is the project's only machine: neither the compute server nor the earlier owner PC is used. Caps stay in GPU-h, measured on the laptop's GPU; Agent L re-estimates them after its first cost run and escalates above 1.25x. The owner authorizes Agent L to fast-forward master to `docs/cia-roadmap-v4` once, at setup. Agent L's prompt is in Section 7 |
+| 2 | **2026-11-28: research emphasis** (owner). Continue the search for a new attack or defense mechanism. Q6 (threat, then defense) and Q4 run as early as their gates allow; Q1 runs alongside on the GPU. Agent L may write further design memos in `proposals/` (format of `PROPOSAL.md`; signal-side only, per `DIRECTIONS.md` Section 0). No new training package starts without a protocol and an owner decision here |

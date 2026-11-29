@@ -1,9 +1,10 @@
 # Handoff: next research phase against client inference attacks
 
-> **Update 2026-11-28: roadmap v4 proposed** (awaiting the owner's approval of its Section 1). Start with
+> **Update 2026-11-28: roadmap v4 approved** (Section 10 decisions 1-2; one agent, Agent L, on the owner's Ubuntu
+> Legion laptop; prompt in `research/cia_roadmap_v4/ROADMAP.md` Section 7). Start with
 > **`research/cia_roadmap_v4/README.md`**: the v3 results handoff (`research/cia_roadmap_v3/RESULTS_HANDOFF.md`)
 > checked against committed sources, three zero-GPU diagnostics (`ANALYSIS.md`), a novelty refresh, ranked directions
-> and the v4 roadmap. Until Section 10 of `research/cia_roadmap_v4/ROADMAP.md` records approval, no agent starts.
+> and the v4 roadmap.
 >
 > **Update 2026-10-30 (later): roadmap v3 approved** (Section 1 defaults accepted) and merged:
 > **`research/cia_roadmap_v3/README.md`**, then `ROADMAP.md`. It contains the audit and corrections of the v2

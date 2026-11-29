@@ -1,8 +1,8 @@
-# CIA roadmap v4 (proposed, 2026-11-28)
+# CIA roadmap v4 (approved 2026-11-28)
 
 Follow-up to roadmap v3 (`research/cia_roadmap_v3/`, all packages closed 2026-11-09; results in
-`research/cia_roadmap_v3/RESULTS_HANDOFF.md`). Status: **proposed, awaiting the owner's approval of `ROADMAP.md`
-Section 1.** No agent starts until Section 10 records it.
+`research/cia_roadmap_v3/RESULTS_HANDOFF.md`). Status: **approved by the owner on 2026-11-28** (`ROADMAP.md` Section 10
+decisions 1-2). Agent L, on the owner's Ubuntu Legion laptop, follows `ROADMAP.md`; its prompt is in Section 7.
 
 Read in this order:
 
