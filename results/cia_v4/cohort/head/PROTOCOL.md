@@ -86,3 +86,11 @@ label-mix estimate `pi_k` = class proportions of its shadow sample; sampled set 
 160 head runs of a few seconds each (P5: 832 runs in 0.32 CPU-h), plus a one-time feature extraction (CPU, about
 27,000 + 2,700 images) and the analysis (seconds). Runs use at most 8 CPU threads so Q1's GPU workers keep their data
 loaders.
+
+## Amendment 1 (2026-11-30, owner decision on ESCALATION.md, before the gate was computed)
+
+The owner chose ESCALATION.md option 1, "accept the tolerance". Section 2 item 2's accuracy check becomes: final
+server-test accuracy equal to P5's within one test record (1/1,350), with every shadow loss within 1e-4 and identical
+`sampled_by_round` as before. The one run outside exact equality (`ss-mu0.5_n48_r11`, 0.48074 against 0.48148) is
+recorded; the cause is the feature cache (this laptop's is bit-identical to B4's, P5 used the owner PC's). Nothing
+else changes.
