@@ -56,6 +56,10 @@ PRIVACY_MODES = ("vanilla", "global-dp", "metric-privacy", "private-median", "su
 MEDIAN_QUANTILE, MEDIAN_QUANTILE_MIN, MEDIAN_QUANTILE_MAX = 0.3, 0.03, 1.0
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 SCHEMA = 1
+# v4 Q5 (results/cia_v4/personalization/PROTOCOL.md): FedRep head epochs and the body probe.
+FEDREP_HEAD_EPOCHS = 1
+PERSONAL_HEADS = "personal_heads"
+PROBE_C, PROBE_MAX_ITER = 1.0, 2000
 
 
 def select_candidates(sizes, others=27):
@@ -202,6 +206,7 @@ class InclusionRun(Combo):
     in_count: int = len(CANDIDATES) // 2  # v3 P0: candidates IN per replicate
     checkpoint_every: int = 0  # v3 P0: shadow scoring interval (0 = the profile's)
     always_in_count: int | None = None  # v3 P3 follow-up: non-candidate slots that take part (None = all)
+    personalization: str = "none"  # v4 Q5: "fedrep" keeps heads local and scores a body probe
 
     @property
     def checkpoints(self):
@@ -232,14 +237,19 @@ class InclusionRun(Combo):
             args = (*args, "--contribution-cap", str(self.contribution_cap))
         if self.logit_tau:
             args = (*args, "--logit-adjustment-tau", repr(self.logit_tau))
+        if self.personalization == "fedrep":  # v4 Q5
+            args = (*args, "--personalization", "fedrep", "--head-epochs", str(FEDREP_HEAD_EPOCHS),
+                    "--personal-state-dir", str(Path(kwargs["output_dir"]) / PERSONAL_HEADS))
         return (*args, "--log-noise-diagnostics") if self.privacy != "vanilla" else args
 
 
 def build_runs(*, config, privacy, noise_ratio, replicates, design_seed, replicate_subset=None, rounds=None,
                dataset="eurosat", alpha=None, contribution_cap=0, logit_tau=0.0, sampling_rate=1.0, in_count=None,
-               checkpoint_every=0, always_in_count=None):
+               checkpoint_every=0, always_in_count=None, personalization="none"):
     if privacy not in PRIVACY_MODES:
         raise ValueError(f"privacy must be one of {PRIVACY_MODES}")
+    if personalization not in ("none", "fedrep"):
+        raise ValueError("personalization must be 'none' or 'fedrep'")
     if privacy == "vanilla" and noise_ratio:
         raise ValueError("vanilla takes no noise")
     if privacy != "vanilla" and not noise_ratio > 0:
@@ -276,7 +286,7 @@ def build_runs(*, config, privacy, noise_ratio, replicates, design_seed, replica
             config=config, replicate=j, replicates=replicates, design_seed=design_seed, included=included, active=active,
             client_seed=client_seed, noise_seed=noise_seed, noise_ratio=noise_ratio, dataset=dataset, alpha=alpha,
             contribution_cap=contribution_cap, logit_tau=logit_tau, sampling_rate=sampling_rate, in_count=in_count,
-            checkpoint_every=checkpoint_every, always_in_count=always_in_count,
+            checkpoint_every=checkpoint_every, always_in_count=always_in_count, personalization=personalization,
         ))
     return runs
 
@@ -332,6 +342,10 @@ def manifest(run, surrogates):
         pinned["in_count"] = run.in_count
     if run.always_in_count is not None:  # v3 P3 follow-up only
         pinned["always_in_count"] = run.always_in_count
+    if run.personalization != "none":  # v4 Q5 only
+        pinned["personalization"] = {"method": run.personalization, "head_epochs": FEDREP_HEAD_EPOCHS,
+                                     "probe": {"model": "multinomial logistic regression", "C": PROBE_C,
+                                               "max_iter": PROBE_MAX_ITER, "split_seed": LAYOUT_SEED}}
     return pinned
 
 
@@ -468,10 +482,16 @@ def execute_run(run, output, max_parallel_clients, surrogates=False):
         trained = time.monotonic()
         check_every_client_trained(folder / f"{run.run_name()}.json", len(run.active))
         test_loader, sets = evaluation_sets(run.hyperparams.batch_size, surrogates, run.profile)
+        probe_split = probe_halves(test_loader) if run.personalization == "fedrep" else None
         rows = []
         for round_number, checkpoint in zip(rounds, paths, strict=True):
             model = load_model(run.model_module)
             model.load_state_dict(torch.load(checkpoint, map_location="cpu", weights_only=True))
+            if probe_split is not None:  # v4 Q5: the released body only, through a public linear probe
+                rows.extend(probe_rows(model, test_loader, probe_split, sets, device, round_number, run))
+                atomic_json(folder / "measurements.json", rows)
+                checkpoint.unlink()
+                continue
             test_loss, test_accuracy = _loss_and_accuracy(model, test_loader, device)
             for candidate, loaders in sets.items():
                 row = {"round": round_number, "candidate": candidate, "included": candidate in run.included,
@@ -484,8 +504,78 @@ def execute_run(run, output, max_parallel_clients, surrogates=False):
                 rows.append(row)
             atomic_json(folder / "measurements.json", rows)
             checkpoint.unlink()  # only after every candidate at this round is persisted
+        if run.personalization == "fedrep":
+            import shutil
+
+            shutil.rmtree(folder / PERSONAL_HEADS, ignore_errors=True)  # local heads are never kept or committed
         atomic_json(folder / "complete.json", {"complete": True, "training_seconds": round(trained - started, 1),
                                                "evaluation_seconds": round(time.monotonic() - trained, 1)})
+
+
+def body_features(model, loader, device):
+    """Inputs of the model's last linear layer (the released body's features) and labels, over ``loader``."""
+    import torch
+
+    head = [m for m in model.modules() if isinstance(m, torch.nn.Linear)][-1]
+    captured = []
+    handle = head.register_forward_hook(lambda module, inputs, output: captured.append(inputs[0].detach().cpu()))
+    labels = []
+    model.to(device).eval()
+    try:
+        with torch.no_grad():
+            for images, y in loader:
+                model(images.to(device))
+                labels.append(torch.as_tensor(y))
+    finally:
+        handle.remove()
+    return torch.cat(captured).numpy().astype(np.float64), torch.cat(labels).numpy()
+
+
+def probe_halves(test_loader):
+    """Stratified halves of the public test split (probe fitting, probe evaluation), fixed by the layout seed."""
+    from experiments.cia.datasets.shadow import _labels_from_dataset
+
+    labels = np.asarray(_labels_from_dataset(test_loader.dataset))
+    rng = np.random.default_rng(LAYOUT_SEED)
+    fit, evaluate = [], []
+    for c in np.unique(labels):
+        members = rng.permutation(np.flatnonzero(labels == c))
+        fit.extend(members[0::2].tolist())
+        evaluate.extend(members[1::2].tolist())
+    return np.array(sorted(fit)), np.array(sorted(evaluate))
+
+
+def fit_probe(features, labels):
+    from sklearn.linear_model import LogisticRegression
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+
+    return make_pipeline(StandardScaler(), LogisticRegression(C=PROBE_C, max_iter=PROBE_MAX_ITER)).fit(features,
+                                                                                                         labels)
+
+
+def probe_loss_and_accuracy(probe, features, labels):
+    probabilities = np.clip(probe.predict_proba(features), 1e-12, 1.0)
+    columns = {c: i for i, c in enumerate(probe.classes_)}
+    picked = np.array([probabilities[i, columns[y]] if y in columns else 1e-12 for i, y in enumerate(labels)])
+    return float(-np.log(picked).mean()), float(np.mean(probe.predict(features) == labels))
+
+
+def probe_rows(model, test_loader, split, sets, device, round_number, run):
+    """v4 Q5: one checkpoint scored through a probe fitted on the probe-fitting half of the public test split."""
+    features, labels = body_features(model, test_loader, device)
+    fit, evaluate = split
+    probe = fit_probe(features[fit], labels[fit])
+    test_loss, test_accuracy = probe_loss_and_accuracy(probe, features[evaluate], labels[evaluate])
+    rows = []
+    for candidate, loaders in sets.items():
+        row = {"round": round_number, "candidate": candidate, "included": candidate in run.included,
+               "test_loss": test_loss, "test_accuracy": test_accuracy, "scoring": "body probe"}
+        for view, loader in loaders.items():
+            f, y = body_features(model, loader, device)
+            row[f"{view}_loss"], row[f"{view}_accuracy"] = probe_loss_and_accuracy(probe, f, y)
+        rows.append(row)
+    return rows
 
 
 def check_every_client_trained(result_path, active):
@@ -527,6 +617,8 @@ def main():
     parser.add_argument("--contribution-cap", type=int, default=0, help="B5: records per client per round (0 = off)")
     parser.add_argument("--sampling-rate", type=float, default=1.0, help="B1: client sampling rate q (subsampled-global-dp)")
     parser.add_argument("--logit-adjustment-tau", type=float, default=0.0, help="B5: logit-adjusted local loss")
+    parser.add_argument("--personalization", choices=("none", "fedrep"), default="none",
+                        help="v4 Q5: FedRep-style local heads; checkpoints scored with a body probe")
     parser.add_argument("--smoke-rounds", type=int, help="1-5 rounds into an --output outside results/")
     parser.add_argument("--execute", action="store_true")
     parser.add_argument("--max-parallel-clients", type=int, default=8)
@@ -545,7 +637,8 @@ def main():
                       replicate_subset=args.replicate_subset, rounds=rounds, dataset=args.dataset, alpha=args.alpha,
                       contribution_cap=args.contribution_cap, logit_tau=args.logit_adjustment_tau,
                       sampling_rate=args.sampling_rate, in_count=args.in_count,
-                      checkpoint_every=args.checkpoint_every, always_in_count=args.always_in_count)
+                      checkpoint_every=args.checkpoint_every, always_in_count=args.always_in_count,
+                      personalization=args.personalization)
     print(json.dumps({"runs": len(runs), "execute": args.execute, "rounds": runs[0].hyperparams.rounds if runs else rounds,
                       "complete": sum((args.output / r.run_name() / "complete.json").exists() for r in runs),
                       "plan": [{"run_name": r.run_name(), "included": r.included, "client_seed": r.client_seed,

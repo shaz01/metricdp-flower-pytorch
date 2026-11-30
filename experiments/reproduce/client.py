@@ -121,6 +121,73 @@ def _client_data(context: Context):
     )
 
 
+# --- CIA v4 Q5: FedRep-style personalization (default off) ---------------------------------------------------------
+# With run config ``personalization = fedrep`` each client keeps the model's last linear layer (the head) in a local
+# file across rounds, trains its head with the body frozen and then the body with the head frozen, and returns the
+# model with the head reset to the received global head, so the released update carries the client through the body
+# only. Client evaluation uses the client's own head. Without the key every path below is skipped.
+
+
+def _fedrep(run_config: Mapping[str, Any]) -> bool:
+    return str(run_config.get("personalization", "none")) == "fedrep"
+
+
+def _head_keys(model) -> list[str]:
+    """State-dict keys of the last linear layer (weight and bias)."""
+    name = [n for n, module in model.named_modules() if isinstance(module, torch.nn.Linear)][-1]
+    return [f"{name}.weight", f"{name}.bias"]
+
+
+def _head_path(run_config: Mapping[str, Any], partition_id: int):
+    from pathlib import Path
+
+    return Path(str(run_config["personal-state-dir"])) / f"client-{partition_id}.pt"
+
+
+def _load_personal_head(model, run_config: Mapping[str, Any], partition_id: int) -> None:
+    path = _head_path(run_config, partition_id)
+    if path.exists():
+        state = model.state_dict()
+        state.update(torch.load(path, map_location="cpu", weights_only=True))
+        model.load_state_dict(state)
+
+
+def _save_personal_head(model, run_config: Mapping[str, Any], partition_id: int) -> None:
+    import os
+
+    path = _head_path(run_config, partition_id)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    state = model.state_dict()
+    temporary = path.with_suffix(".tmp")
+    torch.save({k: state[k].detach().cpu().clone() for k in _head_keys(model)}, temporary)
+    os.replace(temporary, path)
+
+
+def _set_trainable(model, keys: list[str], trainable_head: bool) -> None:
+    head = set(keys)
+    for name, parameter in model.named_parameters():
+        parameter.requires_grad_((name in head) == trainable_head)
+
+
+def _train_fedrep(model, trainloader, received, run_config, partition_id, train_kwargs, options):
+    """One FedRep round: head epochs (body frozen), body epochs (head frozen); returns the body-phase losses."""
+    keys = _head_keys(model)
+    _load_personal_head(model, run_config, partition_id)
+    _set_trainable(model, keys, trainable_head=True)
+    train_with_adam(model, trainloader, **(train_kwargs | {"epochs": int(run_config.get("head-epochs", 1))}))
+    _set_trainable(model, keys, trainable_head=False)
+    losses = train_with_adam(model, trainloader, **train_kwargs, **options)
+    for parameter in model.parameters():
+        parameter.requires_grad_(True)
+    model.cpu()
+    _save_personal_head(model, run_config, partition_id)
+    state = model.state_dict()
+    for k in keys:
+        state[k] = received[k].clone()
+    model.load_state_dict(state)
+    return losses
+
+
 @app.train()
 def train(msg: Message, context: Context) -> Message:
     """Train the received global PaperCNN on one MRI client partition."""
@@ -157,16 +224,14 @@ def train(msg: Message, context: Context) -> Message:
     else:
         raise ValueError(f"Unknown lr-schedule {lr_schedule!r}; choose 'none' or 'cosine'.")
 
-    epoch_losses = train_with_adam(
-        model,
-        trainloader,
-        epochs=int(run_config.get("local-epochs", 5)),
-        learning_rate=effective_learning_rate,
-        weight_decay=float(run_config.get("weight-decay", 0.0)),
-        device=device,
-        proximal_mu=float(train_config.get("proximal-mu", 0.0)),
-        **options,
-    )
+    train_kwargs = {"epochs": int(run_config.get("local-epochs", 5)), "learning_rate": effective_learning_rate,
+                    "weight_decay": float(run_config.get("weight-decay", 0.0)), "device": device,
+                    "proximal_mu": float(train_config.get("proximal-mu", 0.0))}
+    if _fedrep(run_config):
+        received = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+        epoch_losses = _train_fedrep(model, trainloader, received, run_config, partition_id, train_kwargs, options)
+    else:
+        epoch_losses = train_with_adam(model, trainloader, **train_kwargs, **options)
     model.cpu()
     release_device_cache(device)
 
@@ -196,6 +261,8 @@ def evaluate(msg: Message, context: Context) -> Message:
     partition_id = int(context.node_config["partition-id"])
     model = load_model(str(run_config["model-module"]))
     model.load_state_dict(msg.content["arrays"].to_torch_state_dict())
+    if _fedrep(run_config):  # CIA v4 Q5: personalized accuracy with the client's own head
+        _load_personal_head(model, run_config, partition_id)
     _, testloader = _client_data(context)
     device = resolve_device()
     metrics = evaluate_model(model, testloader, device)
