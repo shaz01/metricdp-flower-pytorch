@@ -1,10 +1,10 @@
 Package: Q4, label-channel head screen (CIA roadmap v4, Agent L in Agent F's role; direction G3; P6 stage 1)
-status: protocol fixed; code next
-gate: not computed
+status: gate computed: not testable (and condition 1 fails at both targets); package stopped, waiting for the owner
+gate: not testable (LDPM's curve tops at accuracy 0.597, below both targets); PN - GDP fails condition 1 at both targets; presence channel open at 0.843
 protocol: results/cia_v4/label_channel/PROTOCOL.md (fixed before any code or run)
 machine: CUDA laptop, CPU only (`results/cia_v4/MACHINE.md`)
 cost: CPU (P5's 832 head runs took 0.32 CPU-h); 992 runs planned
-next: code with tests, reproduction checks, runs, gate
+next: owner review; by ROADMAP Section 4 item 4 a non-pass closes the label-channel direction with a report (owner's call); the CNN stage does not open
 needs from others: none (LDPM's full text is in the owner's local `papers/`, not committed)
 
 Roadmap: `research/cia_roadmap_v4/ROADMAP.md` Section 3 (Q4), decision 5; v3 decisions 2-3;
@@ -85,3 +85,6 @@ No shared-code change: `experiments/frozen_head/` is imported, not edited; the m
 | When | What |
 |---|---|
 | 2026-11-30 | STATE and PROTOCOL written before any code or run. LDPM read in full from the owner's copy (`papers/`, local only). |
+| 2026-11-30 10:57 | `screen.py` and 8 tests committed (LDPM accountant reproduces LDPM Section 5.2: `gamma` 13.37 at `T = 1200`, 19.08 at `T = 2000`, around the paper's 16). Smoke run of one job per arm. |
+| 2026-11-30 11:12 | 992 runs complete (tmux `q4`, 6 CPU workers at nice 19, about 13 min). Reproduction check passed: shadow losses within 4.8e-5 of P5, one run one test record off (`gdp-mu0.5_n48_r07`, inside the stated tolerance), P5's `gdp-mu2` AUC 0.639 to 3 decimals. Runs committed (ff703634) before the analysis. |
+| 2026-11-30 11:20 | **G-Q4: not testable.** LDPM at the matched label guarantee (`gamma* = 4.38`, `m = 10`; `sigma_L = 12.2`, `C_L = 1.006`, 50 or 10 iterations per round) reaches accuracy 0.129-0.338 at the DP levels and 0.597 noise-free, so neither target is on its curve and condition 2 cannot be evaluated. **Condition 1 fails at both targets regardless:** PN - GDP = -0.032 [-0.079, +0.015] at 0.843 (`d'` ratio 0.77) and +0.007 [-0.028, +0.043] at 0.714. PN - DM = -0.049 [-0.113, +0.015] at 0.843 (condition 3 would hold by point estimate) and -0.003 [-0.045, +0.039] at 0.714. DM - GDP +0.017 / +0.011: training on about 12 records per client does not by itself reduce leakage at matched accuracy. **Presence channel open at 0.843** (presence-only minus shadow attacker on PN -0.026 [-0.077, +0.025]); at 0.714 -0.067 [-0.122, -0.012]. The label-mix surrogate equals the shadow attacker on PN (+0.002, -0.008): what remains of PN's leakage is label-set and label-mix information, as D-1 predicts. PN keeps 2.9 classes and 11.5 records per client on average (2.8% of clients empty; 42 failure events over all runs). Reported: LA - GDP -0.038 [-0.055, -0.022] at 0.843 and -0.038 [-0.059, -0.017] at 0.714 (interval below 0, short of 0.05; C1's defense-aware attacker on LA at `mu` 2 gives 0.626 against the shadow attacker's 0.603); RR-Label - GDP +0.004 / -0.007; RR reading (b) pilot accuracy 0.385 (`mu` 2) and 0.782 (free) against reading (a)'s 0.604 and 0.884 on the same replicates. Lowest-client accuracy at 0.843: PN 0.614, GDP 0.653. |
