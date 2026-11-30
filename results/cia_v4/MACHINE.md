@@ -11,7 +11,7 @@ laptop is the project's only machine). Caps stay in GPU-h measured on this GPU.
 | NVIDIA driver | 595.99.02 |
 | CUDA (torch build) / cuDNN | 12.8 / 9.10.02 |
 | torch | 2.10.0+cu128 |
-| GPU power limit | 50 W at setup (platform profile `balanced`, `nvidia-powerd` not installed, SW power cap active). 2026-11-30 02:04: the owner set the platform profile to `performance` and enabled `nvidia-powerd` (Dynamic Boost); limit now 107.7 W (max 115 W) |
+| GPU power limit | 50 W at setup (platform profile `balanced`, `nvidia-powerd` not installed, SW power cap active). 2026-11-30 02:04: the owner set the platform profile to `performance` and enabled `nvidia-powerd` (Dynamic Boost); limit then 80-108 W depending on the profile. 2026-11-30 11:05: the owner disabled `nvidia-powerd` again to limit laptop temperature (GPU peaked at 77 C at 80 W); limit back to 50 W, the setting for Q1 from 11:11 |
 | Ray workaround | Ray 2.55 reads the Intel NPU (`/dev/accel0`) as a TPU and then reports no GPU, so Flower's client actors cannot start ("ActorPool is empty"). Every GPU run exports `TPU_VISIBLE_CHIPS=` (empty); environment only, no code change |
 | CPU | Intel Core Ultra 7 255HX, 20 threads |
 | Host RAM | 30 GiB |
