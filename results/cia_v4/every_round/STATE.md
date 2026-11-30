@@ -1,9 +1,9 @@
 Package: Q1, every-round global DP leg (CIA roadmap v4, Agent L; direction G1)
-status: running (tmux `q1`, 2 workers, GPU at 50 W); projection from the first 50 W pair pending
+status: running (tmux `q1`, 2 workers, GPU at 50 W) to completion
 gate: not computed
 protocol: results/cia_v4/every_round/PROTOCOL.md (fixed before any run)
 machine: CUDA laptop (owner's Legion, `results/cia_v4/MACHINE.md`)
-cost: cap 21 GPU-h (escalate above 26.25), re-estimated after the cost run
+cost: cap waived by the owner (ROADMAP Section 10 decision 3, 2026-11-30); GPU-h measured and reported
 next: start 2 workers (`~/cia-laptop/q1-worker.sh`, local) with the GPU at the performance profile; measure throughput on the first batch; project; continue only if at most 26.25 GPU-h, else ESCALATION.md
 needs from others: none
 
@@ -85,3 +85,4 @@ The runner (`results/cia_v2/randomized_inclusion/runner.py`) is used unchanged; 
 | 2026-11-30 02:10 | **Cost run** `q1-gdp-r1x` replicate 0 complete (a regular run of the design): 854 s training + 34 s evaluation, 14.9 min wall; peak VRAM 3.1 GB, peak RSS 1.9 GB, GPU 100% busy, peak 75 C. Rounds 1-36 ran at the 50 W power cap (platform profile `balanced`), the rest after the owner enabled `nvidia-powerd` (limit 80-108 W depending on the profile), so the time is mixed. Single-run projection: 128 x 0.248 h = **31.7 GPU-h, above the 26.25 escalation line**. Q1 continues only if the measured throughput of concurrent workers at the raised power limit brings it to at most 26.25 (PROTOCOL.md Section 6). **Determinism check (reported):** not bit-identical to M2's `gdp-r1x` replicate 0 on this GPU (largest shadow-loss difference at the 11 checkpoints 0.118; final accuracy 0.8007 against 0.7993); A1/P3's bit-identical reproduction held on the compute server only, so Q1's global-DP runs are new draws, as the design assumes. Q1 reproduce-first holds: P3 metric privacy 1x AUC 0.706, Z2 +0.025 [-0.000, 0.051]. |
 | 2026-11-30 10:48 | Session resumed. Two workers started (`~/cia-laptop/q1-worker.sh`, local; GPU limit 65-80 W, profile `balanced`). First pair (`q1-gdp-r4x` replicates 0 and 1): 1,311 s and 1,344 s with both running at once, i.e. about 11 min of GPU occupancy per run (projection about 23.5 GPU-h at that power); peak 77 C. |
 | 2026-11-30 11:11 | The owner disabled `nvidia-powerd` for laptop temperature (limit back to 50 W) and asked for long runs in tmux. Workers stopped cleanly after their runs (STOP file) and were relaunched in tmux session `q1` (windows `monitor`, `w1`, `w2`) at 50 W. 3 of 128 runs complete. The projection is re-measured on the first pair at 50 W; above 26.25 GPU-h, Q1 stops with ESCALATION.md. |
+| 2026-11-30 11:25 | **Owner decision (ROADMAP Section 10 decision 3):** GPU-hour caps do not stop Q1; run every job to completion. PROTOCOL.md Section 3's cost condition on the extension and Section 6's escalation on cost no longer apply; the accuracy-only trigger for `q1-gdp-r8x` still decides whether it runs. |
