@@ -1,10 +1,10 @@
 Package: Q1, every-round global DP leg (CIA roadmap v4, Agent L; direction G1)
-status: running (tmux `q1`, 2 workers, GPU at 50 W) to completion; declared extension `q1-gdp-r8x` triggered and queued (160 runs)
-gate: not computed
+status: gate computed 2026-12-01; stopped, waiting for the owner (A-3 text at 0.660; closing Q1)
+gate: G-Q1 0.740 **equivalent at every round** (+0.008 [-0.010, +0.027]); 0.660 **different** (+0.015 [+0.000, +0.030]); FINDINGS.md
 protocol: results/cia_v4/every_round/PROTOCOL.md (fixed before any run)
 machine: CUDA laptop (owner's Legion, `results/cia_v4/MACHINE.md`)
-cost: cap waived by the owner (ROADMAP Section 10 decision 3, 2026-11-30); GPU-h measured and reported
-next: finish the 160 runs (about 27-28 h at 50 W from 18:45); then `analyze.py` and the G-Q1 report
+cost: about 34.3 GPU-h occupancy at 50 W (cap waived by the owner, ROADMAP Section 10 decision 3); `monitor/SUMMARY.md`
+next: the owner's call on the A-3 text and on closing Q1; then Q2's every-round A-3 row
 needs from others: none
 
 Roadmap: `research/cia_roadmap_v4/ROADMAP.md` Section 3 (Q1), Sections 1, 2 and 10. Branch `feature/cia-v4-every-round`
@@ -87,3 +87,4 @@ The runner (`results/cia_v2/randomized_inclusion/runner.py`) is used unchanged; 
 | 2026-11-30 11:11 | The owner disabled `nvidia-powerd` for laptop temperature (limit back to 50 W) and asked for long runs in tmux. Workers stopped cleanly after their runs (STOP file) and were relaunched in tmux session `q1` (windows `monitor`, `w1`, `w2`) at 50 W. 3 of 128 runs complete. The projection is re-measured on the first pair at 50 W; above 26.25 GPU-h, Q1 stops with ESCALATION.md. |
 | 2026-11-30 11:25 | **Owner decision (ROADMAP Section 10 decision 3):** GPU-hour caps do not stop Q1; run every job to completion. PROTOCOL.md Section 3's cost condition on the extension and Section 6's escalation on cost no longer apply; the accuracy-only trigger for `q1-gdp-r8x` still decides whether it runs. |
 | 2026-11-30 18:45 | **Extension trigger (PROTOCOL.md Section 3, accuracies only; no attack score read).** All 32 `q1-gdp-r4x` runs complete (37 of 128 runs overall). `analyze.py trigger`: `q1-gdp-r4x` mean final accuracy 0.6616 over the full design; over the 16 leave-one-pair-out subsets 0.6595-0.6663, above 0.660 in 13 of 16. The lower global-DP levels (1x, 2x; higher accuracy, still running) can only raise each range's upper end, so 0.660 lies outside at least 13 subset ranges whatever they give. `extension_needed: true`. The cost condition no longer applies (decision 3), so **`q1-gdp-r8x` (32 runs, noise ratio 0.012368) is added**: the workers stopped at their next run boundary (STOP file) and were relaunched with the extended unit list (local `~/cia-laptop/units-r8x.txt`; `q1-gdp-r8x` last). Total 160 runs. |
+| 2026-12-01 21:50 | **All 160 runs complete** (20:52; 0 failures; `monitor/SUMMARY.md`). `analyze.py`: reproduce-first holds (0.706; +0.025 [-0.000, 0.051]). **G-Q1, 51-checkpoint attacker, MP minus GDP:** at 0.740 +0.008 [-0.010, +0.027], **equivalent at every round**; at 0.660 +0.015 [+0.0003, +0.0303], **different** (interval excludes 0 and leaves +-0.03 at its upper end, both by under 0.001; two-way bootstrap [-0.010, +0.042]; 11-checkpoint statistic on the same runs +0.010 [-0.023, +0.043]). Both targets testable (GDP curve 0.542-0.785 with `q1-gdp-r8x`). `FINDINGS.md` written. Q1 stops and waits for the owner. |
