@@ -1,10 +1,10 @@
 Package: Q6a-0, cohort-decoding screen on the frozen head (CIA roadmap v4, Agent L in Agent F's role; direction G8)
-status: gate computed: bounded; package stopped, waiting for the owner
+status: **bounded, accepted by the owner 2026-12-01** (ROADMAP Section 10 decision 6, recorded on `feature/cia-v4-every-round`); Q6a and Q6b stay closed; not merged by Agent L
 gate: bounded (median realized per-round d' at ss-mu4 0.495 < 0.8)
 protocol: results/cia_v4/cohort/head/PROTOCOL.md (fixed before any run)
 machine: CUDA laptop, CPU only (`results/cia_v4/MACHINE.md`)
 cost: CPU minutes (P5's 832 head runs took 0.32 CPU-h)
-next: owner review; Q6a (GPU) does not open (decision 9: only if Q6a-0 passes)
+next: none
 needs from others: none
 
 Roadmap: `research/cia_roadmap_v4/ROADMAP.md` Section 3 (Q6), decision 9; design in `research/cia_roadmap_v4/PROPOSAL.md`
@@ -85,3 +85,4 @@ No shared-code change: `experiments/frozen_head/` is imported, not edited.
 | 2026-11-30 02:06 | Feature cache extracted on this laptop's CPU: fingerprints train `30ee5d8828e2339c`, test `cdd8f364245a012b`, bit-identical to B4's (not P5's owner-PC cache). 160 runs in about 1.5 CPU-minutes (0.5 s each, 6 workers). |
 | 2026-11-30 02:12 | Reproduction check: all shadow losses within 1e-4 (largest 7.3e-5), schedules identical, P5's `ss-mu2` AUCs 0.554 and 0.648 equal to 3 decimals; one run (`ss-mu0.5_n48_r11`) one test record off in accuracy (0.48074 against 0.48148). `ESCALATION.md` written; **owner chose option 1** (accept the tolerance), recorded as PROTOCOL.md Amendment 1 and committed (1e9a6a92) before the gate. |
 | 2026-11-30 02:15 | **Gate: bounded.** CDA's median realized per-round `d'` at `ss-mu4` is **0.495** (10th-90th percentile 0.244-0.784; top-5 median 0.472; mean-difference `d'` 0.426), below 0.8. By level (accuracy, median `d'`): `ss-mu0.5` 0.353, 0.195; `ss-mu1` 0.515, 0.299; `ss-mu2` 0.657, 0.393; `ss-mu4` 0.788, 0.495; `ss-free` (no noise) 0.918, 0.605. Even without noise the realized `d'` is about half of PROPOSAL.md C2's observed-histogram bound (median 1.20). The decoded-schedule attacker adds nothing over the blind calibrated attacker at any level: `ss-mu4` 0.594 [0.557, 0.630] against 0.592 [0.558, 0.627], while the known schedule gives 0.693 [0.661, 0.726]; TPR at 1% FPR 0.025 / 0.025 / 0.045. C3's Gaussian model at the realized `d'` predicts 0.545 and at a known schedule 0.703 (observed 0.693). Q6a does not open. |
+| 2026-12-01 22:50 | **Owner accepted "bounded"** (decision 6): Q6a and Q6b stay closed. Report `reports/cia_v4_q6a0_cohort_decoding.md`. |
