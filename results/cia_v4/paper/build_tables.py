@@ -146,6 +146,29 @@ def eurosat():
                   every_known, mp11, pub(z1["every_round_known"]["vs_mp_11"]), every_known + mp11))
     items.append(("D-4", "EuroSAT", "composite (P3) - metric privacy", "Z1 best blind (mixture LR, true shift) + 11",
                   "T-A", 0.74, blind, mp11, pub(z1["blind_mixture_true_delta+11"]["vs_mp_11"]), blind))
+    items += every_round_a3()
+    return items
+
+
+def every_round_a3():
+    """Q1 (closed, ROADMAP v4 decision 4): A-3 with both mechanisms scored at all 51 rounds (gated) and at the
+    11 standard checkpoints, on Q1's runs plus P3's metric-privacy runs."""
+    from results.cia_v4.every_round import analyze as q1
+
+    q1j = json.loads((q1.HERE / "analysis.json").read_text())
+    gdp = [load_audit(q1.RESULTS, config=n) for n in q1j["configs"]["global_dp"]]
+    mp = [load_audit(q1.P3_RESULTS if n in q1.MP_P3 else q1.RESULTS, config=n)
+          for n in q1j["configs"]["metric_privacy"]]
+    s51 = {a.config: p3.scored(a) for a in gdp + mp}
+    s11 = {a.config: p3.scored(p3.standard_checkpoints(a)) for a in gdp + mp}
+    items = []
+    for t in (0.74, 0.66):
+        for view, scored, attacker in (("51_vs_51_all", s51, "every round (51), both"),
+                                       ("11_vs_11_all", s11, "standard 11, Q1 runs")):
+            m, g = [scored[a.config] for a in mp], [scored[a.config] for a in gdp]
+            gate = q1j["matched"][view][f"{t:.3f}"]["gate"]
+            items.append(("A-3", "EuroSAT", "metric privacy - global DP", attacker, "-", t, m, g,
+                          (gate["estimate"], gate["low"], gate["high"]), m + g))
     return items
 
 

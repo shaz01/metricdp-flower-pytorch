@@ -1,10 +1,10 @@
 Package: Q2, paper tables and figures (CIA roadmap v4, Agent L in Agent F's role; direction G1; R1 part 2)
-status: tables built (all committed numbers reproduced); the A-3 every-round row and the report wait for Q1
+status: tables built (all committed numbers reproduced), including Q1's every-round A-3 rows; the report waits for the owner
 gate: none (ROADMAP Section 3: Q2 produces `reports/cia_v4_paper_tables.md` and the figures; the owner closes it)
 machine: CUDA laptop, CPU only
 cost: CPU minutes
-next: add Q1's every-round A-3 rows when Q1 closes; figures (R1 part 2); `reports/cia_v4_paper_tables.md` when the owner asks
-needs from others: Q1's analysis for the every-round A-3 row
+next: figures (R1 part 2); `reports/cia_v4_paper_tables.md` when the owner asks
+needs from others: none
 
 Roadmap: `research/cia_roadmap_v4/ROADMAP.md` Section 3 (Q2), measurement standard v4 (Section 2) items 2-4 and 7.
 Branch `feature/cia-v4-paper` from `master` 5c09e843. Sparse worktree `../metricdp-pytorch-feature-cia-v4-paper`.
@@ -19,7 +19,7 @@ Rebuild every gated matched-accuracy number of the paper from committed scores o
 
 Comparisons (each with the attacker and threat model named):
 - A-3: metric privacy - global DP on EuroSAT (A1; 11 checkpoints), CIFAR-10 (P2), frozen head at 48 and 480 clients
-  (P5); private median - global DP (A1); the every-round EuroSAT row from Q1 when it closes.
+  (P5); private median - global DP (A1); EuroSAT every round (Q1: 51 checkpoints for both, gated, and 11 on Q1's runs).
 - D-3: subsampling `q` 0.25 and 0.5 - global DP (B1).
 - D-4: composite - metric privacy on EuroSAT (C1 standard; P3 every-round schedule-aware, T-B; Z1's best blind, T-A),
   on CIFAR-10 (P2 standard and sampling-aware); frozen-head subsampling - global DP and metric privacy (P5, standard
@@ -48,3 +48,4 @@ training.
 |---|---|
 | 2026-11-30 | STATE written before any code. |
 | 2026-11-30 12:00 | `build_tables.py` and 2 tests (the generalized statistic equals `rz.matched` on AUC; clipped bootstrap in [0, 1]). Run in tmux `q2`: **all 44 matched comparisons reproduce their committed estimate and 97.5% interval to 3 decimals** (EuroSAT A1, B1, C1, P3 every-round and Z1 blind; CIFAR-10 P2, 0.319 not testable as committed; frozen head P5 at 48 and 480 clients); A-7's five calibrated AUCs and A-2's six M2 AUCs reproduce too. Outputs `tables/matched_v4.csv` (with `d'` ratios and matched TPR at 1%/5% FPR, pair jackknife), `tables/a7_clipped.csv`, `tables/a2_levels_v4.csv`. A-7 clipped pair bootstrap (95%): global DP `z = 0.024` [0.930, 1.000] (published normal [0.927, 1.018]), metric privacy [0.955, 1.000] ([0.956, 1.014]). **Reading rule for the report:** the `d'` ratio is unstable when the reference AUC is near 0.5 (frozen head at 480 clients: reference 0.50-0.53, ratios up to 51); it is quoted only where the reference AUC is at least 0.55. TPR-at-1%-FPR jackknife intervals are very wide near the AUC ceiling (CIFAR-10 A-3: [-1.03, +0.96]); reported, not interpreted. |
+| 2026-12-01 23:00 | Q1 closed (ROADMAP decision 4); `feature/cia-v4-every-round` merged into this branch for its runs. `every_round_a3()` adds 4 A-3 rows (EuroSAT, metric privacy - global DP at 0.740 and 0.660; 51 checkpoints for both mechanisms, and 11 on Q1's runs), each reproducing Q1's committed `analysis.json` to 3 decimals: +0.008 [-0.010, +0.027] and +0.015 [+0.000, +0.030] (51), +0.002 [-0.018, +0.022] and +0.010 [-0.023, +0.043] (11). The 38 earlier rows are unchanged. **Correction to the 12:00 entry:** the matched table had 38 rows (37 reproduced, 1 not testable as committed), not 44; it now has 42 (41 reproduced, 1 not testable). 2 tests pass. |
