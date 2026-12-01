@@ -1,6 +1,6 @@
 # Q1 findings: A-3 under the every-round attacker
 
-Roadmap v4 Q1 (`feature/cia-v4-every-round`), gate computed 2026-12-01 21:50. Source: `analysis.json` (written by
+Roadmap v4 Q1 (`feature/cia-v4-every-round`), gate computed 2026-12-01 21:45. Source: `analysis.json` (written by
 `analyze.py` from the committed run folders). Protocol `PROTOCOL.md`; design and gate `STATE.md`. The owner closes the
 package and decides the A-3 text.
 
