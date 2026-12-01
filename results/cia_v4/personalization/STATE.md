@@ -1,10 +1,10 @@
 Package: Q5, personalization pilot (CIA roadmap v4, Agent L in Agent P's role; direction G4)
-status: runner option done and tested; pilot runs wait for Q1 to close (decision 6)
+status: pilot running (tmux `q5`, 2 workers, GPU at 50 W); owner opened it with 8 replicates (ROADMAP Section 10 decision 5)
 gate: not computed
 protocol: results/cia_v4/personalization/PROTOCOL.md (fixed before any code or run)
 machine: CUDA laptop (GPU at 50 W, `results/cia_v4/MACHINE.md`)
 cost: about 3 GPU-h estimated at v3 speed; caps do not stop the work (ROADMAP Section 10 decision 3)
-next: `analyze.py`; pilot runs (8) in tmux after Q1
+next: `analyze.py` when the 8 runs complete; gate; report in five bullets
 needs from others: none. The screen needs a new owner decision after the pilot (ROADMAP Section 1 decision 6)
 
 Roadmap: `research/cia_roadmap_v4/ROADMAP.md` Section 3 (Q5), decision 6; `DIRECTIONS.md` G4. Branch
@@ -68,3 +68,4 @@ run fails the every-client check six times or the reproduction check fails.
 |---|---|
 | 2026-11-30 | STATE and PROTOCOL written before any code or run. |
 | 2026-11-30 12:20 | Default-off FedRep option: `experiments/reproduce/runner.py` (`--personalization`, `--personal-state-dir`, `--head-epochs`; run-config keys only when set), `experiments/reproduce/client.py` (local head files, head-then-body training through the unchanged `train_with_adam`, zero head update returned, personalized client evaluation), `results/cia_v2/randomized_inclusion/runner.py` (`--personalization fedrep`: runner arguments, manifest entry only when set, body-probe scoring, local heads deleted after scoring). 6 new tests; 160 tests pass in `experiments/reproduce/tests` and `results/cia_v2/randomized_inclusion/tests`, including committed P3 manifests rebuilding unchanged. CPU smoke run (2 rounds, outside `results/`): complete, 96 probe-scored rows, personalized client accuracy logged. |
+| 2026-12-01 22:19 | **Owner decision 5** (recorded on `feature/cia-v4-every-round`): Q1 closed, pilot opens now, 8-replicate deviation approved. Pilot started in tmux `q5` (local `~/cia-laptop/q5-worker.sh`, 2 workers, 4 parallel clients each, `TPU_VISIBLE_CHIPS=`), replicates 0-7, about 21 min per run with two at once. |
