@@ -2,7 +2,8 @@
 
 Package Q5 of `research/cia_roadmap_v4/ROADMAP.md` (direction G4), Agent L, branch `feature/cia-v4-personalization`,
 on the CUDA laptop (GPU at 50 W). Pilot gate "no leakage to defend"; closed by the owner on 2026-12-02 (ROADMAP Section
-10 decision 9, recorded on `feature/cia-v4-every-round`): the screen does not open. Not merged by Agent L.
+10 decision 9, recorded on `feature/cia-v4-every-round`): the screen does not open. Reopened for one control (decision
+10); its reading, "probe attacker too weak", is in Section 8. Not merged by Agent L.
 
 All numbers come from committed artifacts in `results/cia_v4/personalization/`: `STATE.md` (design and log),
 `PROTOCOL.md` (fixed before any code or run), `analysis.json` (from `analyze.py`), `FINDINGS.md`, and the 8 runs in
@@ -83,3 +84,24 @@ membership matrix; full model released; standard 11-checkpoint attacker) give 0.
 ## 7. Cost
 
 8 runs, about 1.8 h wall clock (22:19 to 00:07, two at once) at the 50 W limit, plus CPU scoring inside each run.
+
+## 8. Control: the probe attacker on non-personalized vanilla (decision 10)
+
+Fixed before any code or run (`PROTOCOL.md` Section 6): `q5-vanilla-probe`, 8 runs on the pilot's replicates and seeds
+(paired with the pilot), ordinary FedAvg training, every checkpoint scored by the pilot's body probe and, on the same
+runs, by the standard attacker on the full released model (new default-off runner option `--scoring probe`; training
+unchanged; 162 tests pass). Source: `control_analysis.json`.
+
+| Runs | Attacker | 51 checkpoints [97.5%] | 11 checkpoints [97.5%] |
+|---|---|---|---|
+| Control (vanilla) | body probe | 0.505 [0.320, 0.689] | 0.478 [0.413, 0.542] |
+| Control (same runs) | standard, full model | 0.663 [0.580, 0.747] | 0.649 [0.598, 0.699] |
+| Pilot (personalized) | body probe | 0.470 [0.396, 0.544] | 0.491 [0.401, 0.581] |
+
+Paired at 51 checkpoints: pilot minus control (probe) -0.034 [-0.222, +0.153]; control probe minus control full model
+-0.158 [-0.329, +0.013].
+
+**Reading: "probe attacker too weak".** On a release that leaks to the standard attacker (0.663), the probe attacker
+is at chance (0.505). The pilot's "no leakage to defend" is therefore a property of the attacker, not evidence that
+personalization hides clients. Whether body-only release is a defense remains open; testing it needs a stronger
+attacker on the released body. Cost: 8 runs, 16:57 to 18:43 with two at once.
