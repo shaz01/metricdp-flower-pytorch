@@ -1,10 +1,10 @@
 Package: Q5, personalization pilot (CIA roadmap v4, Agent L in Agent P's role; direction G4)
-status: control done 2026-12-02: **probe attacker too weak**; the pilot says nothing about personalization; stopped, waiting for the owner
+status: Section 7 running (tmux `q5b`, 2 workers, GPU at 50 W; ROADMAP decision 11): update-alignment body attacker, 32 runs
 gate: pilot "no leakage to defend" (0.470 < 0.65); control reading "probe attacker too weak" (control probe 0.505 < 0.65; full-model attacker on the same runs 0.663); FINDINGS.md
 protocol: results/cia_v4/personalization/PROTOCOL.md (fixed before any code or run)
 machine: CUDA laptop (GPU at 50 W, `results/cia_v4/MACHINE.md`)
 cost: 8 runs, about 1.8 h wall clock with two at once (median 1,620 s per run), GPU at 50 W
-next: owner decision on PROTOCOL.md Section 7 (update-alignment body attacker, 32 runs, about 7-8 h); no code or run before it
+next: `analyze.py alignment` runs by itself when the 32 runs complete (tmux `q5b` window `analyze`); report the reading in five bullets
 needs from others: none. The screen needs a new owner decision after the pilot (ROADMAP Section 1 decision 6)
 
 Roadmap: `research/cia_roadmap_v4/ROADMAP.md` Section 3 (Q5), decision 6; `DIRECTIONS.md` G4. Branch
@@ -61,7 +61,7 @@ run fails the every-client check six times or the reproduction check fails.
 | `results/cia_v2/randomized_inclusion/runner.py` | default-off `--personalization fedrep`: runner arguments, and probe-based scoring of checkpoints; no committed manifest changes |
 | tests next to each (`experiments/reproduce/tests/`, `results/cia_v2/randomized_inclusion/tests/`) | option off leaves every path unchanged; FedRep keeps heads local; probe scoring |
 | `results/cia_v4/personalization/` | STATE, PROTOCOL, `analyze.py`, `results/`, `analysis.json` |
-| `results/cia_v2/randomized_inclusion/runner.py` + test (control) | default-off `--scoring probe`: body-probe scoring without personalization, plus full-model shadow losses; manifest entry only when set |
+| `results/cia_v2/randomized_inclusion/runner.py` + tests (control, Section 7) | default-off `--scoring probe`: body-probe scoring without personalization, plus full-model shadow losses; manifest entry only when set |
 
 ## Log
 
@@ -76,3 +76,4 @@ run fails the every-client check six times or the reproduction check fails.
 | 2026-12-02 16:57 | `--scoring probe` (default-off; training unchanged, manifest entry only when set) with 2 tests: 162 pass. GPU smoke run (2 rounds, outside `results/`): probe and full-model scores recorded. `analyze.py control` added (pilot path unchanged: 0.4703 recomputed). 8 control runs started in tmux `q5c` (local `~/cia-laptop/q5-worker.sh` with `UNITS=q5-vanilla-probe`), analysis queued in the same session. |
 | 2026-12-02 18:44 | 8 control runs complete (18:43, 0 failures); `analyze.py control` ran from the tmux queue. Reproduce-first holds (0.723). **Reading: probe attacker too weak.** Control (non-personalized vanilla, same replicates and seeds): body-probe attacker 0.505 [0.320, 0.689] at 51 checkpoints, 0.478 [0.413, 0.542] at 11; the standard full-model attacker on the same runs 0.663 [0.580, 0.747] at 51 and 0.649 [0.598, 0.699] at 11. Paired pilot - control (probe, 51): -0.034 [-0.222, +0.153]; control probe - full model: -0.158 [-0.329, +0.013]. Accuracy: control full model 0.804 (client mean 0.805, lowest client 0.607), probe 0.851; pilot personalized 0.893 (lowest client 0.726). |
 | 2026-12-02 21:03 | At the owner's request, **PROTOCOL.md Section 7** written: a stronger body attacker (update alignment: cosine between the released body's round-to-round change and the descent direction of the target's shadow records through the probe head), validated on non-personalized vanilla (V at least 0.65), then the paired personalized - vanilla difference E (at most -0.05, interval below 0: personalization reduces the body's footprint). 32 runs on replicates 0-15. Proposed only: no code or run before the owner opens it. |
+| 2026-12-02 21:11 | **Owner opened Section 7** (decision 11). `--scoring alignment` (default off, training unchanged; update alignment of the body through the probe head, label-mix alignment on surrogates drawn from the probe-evaluation half, full-model alignment on non-personalized runs) with 5 tests (probe as a torch layer equals scikit-learn in the binary and multiclass case; a record's own descent aligns above 0.999 and a random update below 0.2; surrogate pool; option off leaves arguments and manifests unchanged): 167 pass. GPU smoke runs (2 rounds, both configurations, outside `results/`) complete with alignment from round 1. `analyze.py alignment` checked on synthetic folders. 32 runs started in tmux `q5b` (local `~/cia-laptop/q5b-worker.sh`, units `q5b-vanilla` then `q5b-pfl-vanilla`), analysis queued. |
