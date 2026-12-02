@@ -50,3 +50,35 @@ Runs execute in tmux on the laptop GPU after Q1 closes (decision 6), with `TPU_V
 - AUC at least 0.65: "pilot passes"; the screen (about 256 runs) needs a new owner decision (decision 6).
 - Below 0.65: "no leakage to defend"; the screen stops.
 Either way Q5 stops and reports.
+
+## 6. Control: the probe attacker on non-personalized vanilla (added 2026-12-02, ROADMAP decision 10)
+
+Fixed before any control code or run. The pilot gave 0.470 [0.396, 0.544]; it cannot tell whether personalization
+removed the client's footprint from the released body or whether the probe attacker is weak on any release.
+
+**Runs.** `--config q5-vanilla-probe --privacy vanilla --scoring probe --checkpoint-every 1 --replicates 32
+--design-seed 2 --replicate-subset j --execute`, `j` = 0, ..., 7: the pilot's replicates and seeds (so the two
+configurations are paired), ordinary FedAvg training (no personalization), 8 runs, tmux on the laptop GPU.
+`--scoring probe` is a new default-off runner option: every checkpoint is scored through the pilot's per-checkpoint
+body probe (Section 3, unchanged), and, for non-personalized runs only, also through the full released model as in v2
+(`full_shadow_loss`), so the probe and the standard attacker are compared on the same runs.
+
+**No private randomness is shared between worlds:** as in the pilot (STATE.md); the control and the pilot share seeds
+replicate by replicate, which is allowed across configurations and makes their difference paired.
+
+**Statistics** (`analyze.py control`):
+1. Control, body-probe attacker, 51 checkpoints, all candidates: AUC with the pair jackknife at 97.5% (the reading's
+   statistic); 11 checkpoints alongside; TPR at 1% and 5% FPR.
+2. Control, standard attacker on the full model's shadow losses (51 and 11 checkpoints), on the same runs.
+3. Paired difference, pilot minus control, body-probe attacker at 51 checkpoints (`rz.paired_auc_difference`, pair
+   jackknife at 97.5%).
+4. Accuracy: control global accuracy (full model) and probe accuracy; the pilot's personalized accuracy for context.
+
+**Reading** (fixed now; not a roadmap gate):
+- Control probe AUC at least 0.65 *and* the paired difference's interval below 0: **"personalization removes the
+  probe-visible footprint"**. Personalization is a defense lead; the screen needs a new owner decision.
+- Control probe AUC at least 0.65, paired interval containing 0: **"inconclusive at 8 replicates"**.
+- Control probe AUC below 0.65: **"probe attacker too weak"**; the pilot says nothing about personalization, and any
+  follow-up needs a stronger attacker on the released body.
+Untestable: the reading has no accuracy target; it is not computed (and `ESCALATION.md` is written) only if a run fails
+six times.

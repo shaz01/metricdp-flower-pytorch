@@ -1,10 +1,10 @@
 Package: Q5, personalization pilot (CIA roadmap v4, Agent L in Agent P's role; direction G4)
-status: **closed by the owner 2026-12-02** (ROADMAP Section 10 decision 9, recorded on `feature/cia-v4-every-round`); the screen does not open; not merged by Agent L
+status: reopened 2026-12-02 for one control (ROADMAP decision 10; PROTOCOL.md Section 6); pilot gate unchanged (no leakage to defend)
 gate: no leakage to defend (51-checkpoint body-probe attacker AUC 0.470 [0.396, 0.544] < 0.65); FINDINGS.md
 protocol: results/cia_v4/personalization/PROTOCOL.md (fixed before any code or run)
 machine: CUDA laptop (GPU at 50 W, `results/cia_v4/MACHINE.md`)
 cost: 8 runs, about 1.8 h wall clock with two at once (median 1,620 s per run), GPU at 50 W
-next: none
+next: `--scoring probe` runner option with tests; 8 control runs in tmux; `analyze.py control`; report in five bullets
 needs from others: none. The screen needs a new owner decision after the pilot (ROADMAP Section 1 decision 6)
 
 Roadmap: `research/cia_roadmap_v4/ROADMAP.md` Section 3 (Q5), decision 6; `DIRECTIONS.md` G4. Branch
@@ -61,6 +61,7 @@ run fails the every-client check six times or the reproduction check fails.
 | `results/cia_v2/randomized_inclusion/runner.py` | default-off `--personalization fedrep`: runner arguments, and probe-based scoring of checkpoints; no committed manifest changes |
 | tests next to each (`experiments/reproduce/tests/`, `results/cia_v2/randomized_inclusion/tests/`) | option off leaves every path unchanged; FedRep keeps heads local; probe scoring |
 | `results/cia_v4/personalization/` | STATE, PROTOCOL, `analyze.py`, `results/`, `analysis.json` |
+| `results/cia_v2/randomized_inclusion/runner.py` + test (control) | default-off `--scoring probe`: body-probe scoring without personalization, plus full-model shadow losses; manifest entry only when set |
 
 ## Log
 
@@ -71,3 +72,4 @@ run fails the every-client check six times or the reproduction check fails.
 | 2026-12-01 22:19 | **Owner decision 5** (recorded on `feature/cia-v4-every-round`): Q1 closed, pilot opens now, 8-replicate deviation approved. Pilot started in tmux `q5` (local `~/cia-laptop/q5-worker.sh`, 2 workers, 4 parallel clients each, `TPU_VISIBLE_CHIPS=`), replicates 0-7, about 21 min per run with two at once. |
 | 2026-12-02 00:08 | 8 runs complete (00:07; 0 failures), analysis queued in tmux. Reproduce-first holds (M2 vanilla 0.723). **Gate: no leakage to defend**: 51-checkpoint body-probe attacker 0.470 [0.396, 0.544], 11-checkpoint 0.491 [0.401, 0.581]; TPR at 1% FPR 0.000 / 0.008. Personalized accuracy 0.893 (lowest client 0.726), global probe accuracy 0.838. Exploratory, after the gate: M2's committed vanilla runs restricted to the same 8 replicates give 0.647 [0.516, 0.778] with the standard attacker, so the 8-replicate design still sees a leaking release. `FINDINGS.md`. The screen stops. |
 | 2026-12-02 16:49 | **Closed by the owner** (decision 9); the screen and the probe control are not run. Report `reports/cia_v4_q5_personalization.md`. |
+| 2026-12-02 | **Reopened for the control** (decision 10). PROTOCOL.md Section 6 written before any control code or run: `q5-vanilla-probe`, 8 runs on the pilot's replicates and seeds, body probe plus full-model scoring; reading fixed (control probe AUC at least 0.65 and paired pilot - control interval below 0: personalization removes the probe-visible footprint; at least 0.65 with the interval containing 0: inconclusive; below 0.65: probe attacker too weak). |
