@@ -2,6 +2,7 @@
 
     PYTHONPATH="$PWD" uv run --no-sync python -m results.cia_v4.personalization.analyze            # pilot gate
     PYTHONPATH="$PWD" uv run --no-sync python -m results.cia_v4.personalization.analyze control    # Section 6
+    PYTHONPATH="$PWD" uv run --no-sync python -m results.cia_v4.personalization.analyze alignment  # Section 7
 """
 from __future__ import annotations
 
@@ -21,6 +22,9 @@ REPO = HERE.parents[2]
 CONFIG = "q5-pfl-vanilla"
 CONTROL = "q5-vanilla-probe"
 READING_THRESHOLD = 0.65
+ALIGN_PFL, ALIGN_VANILLA = "q5b-pfl-vanilla", "q5b-vanilla"  # PROTOCOL.md Section 7
+ALIGN_REPLICATES = tuple(range(16))
+EFFECT_THRESHOLD = -0.05
 REPLICATES = tuple(range(8))
 GATE = 0.65
 M2_VANILLA = 0.723
@@ -35,7 +39,7 @@ def reproduce():
 
 
 def load(root=HERE / "results", config=CONFIG, replicates=REPLICATES, loss_key="shadow_loss",
-         accuracy_key="test_accuracy"):
+         accuracy_key="test_accuracy", first_round=0):
     """The pilot's (or the control's) runs, a prefix of the R = 32 design: losses (C, R, T + 1) under ``loss_key``,
     membership, accuracies."""
     found = {}
@@ -46,7 +50,8 @@ def load(root=HERE / "results", config=CONFIG, replicates=REPLICATES, loss_key="
     if sorted(found) != list(replicates):
         raise ValueError(f"{config}: replicates {sorted(found)}, expected {list(replicates)}")
     first = found[replicates[0]][1]
-    candidates, rounds = first["candidates"], first["checkpoint_rounds"]
+    candidates = first["candidates"]
+    rounds = [t for t in first["checkpoint_rounds"] if t >= first_round]  # alignment starts at round 1
     design = design_matrix(first["replicates"], design_seed=first["design_seed"])[:, list(replicates)]
     losses = np.empty((len(candidates), len(replicates), len(rounds)))
     membership = np.zeros((len(candidates), len(replicates)), dtype=bool)
@@ -138,5 +143,69 @@ def control():
     return out
 
 
+def alignment():
+    """PROTOCOL.md Section 7.3-7.4: validation V on vanilla, effect E = personalized minus vanilla (body alignment)."""
+    reproduced = reproduce()
+
+    def get(config, key, accuracy_key="test_accuracy"):
+        first = 1 if key.endswith("alignment") else 0
+        return load(config=config, replicates=ALIGN_REPLICATES, loss_key=key, accuracy_key=accuracy_key,
+                    first_round=first)
+
+    attackers = {ALIGN_PFL: ("shadow_alignment", "surrogate_alignment", "shadow_loss"),
+                 ALIGN_VANILLA: ("shadow_alignment", "surrogate_alignment", "shadow_loss", "full_shadow_loss",
+                                 "full_shadow_alignment")}
+    data = {(c, k): get(c, k) for c, keys in attackers.items() for k in keys}
+    membership = data[(ALIGN_VANILLA, "shadow_alignment")]["membership"]
+    if any(not np.array_equal(d["membership"], membership) for d in data.values()):
+        raise ValueError("configurations differ in design")
+    out = {"reproduced_m2_vanilla_auc": reproduced, "replicates": list(ALIGN_REPLICATES), "attackers": {}}
+    for (config, key), d in data.items():
+        rounds = d["rounds"]
+        tenth = [i for i, t in enumerate(rounds) if t % 5 == 0 and t > 0]
+        out["attackers"].setdefault(config, {})[key] = {
+            "rounds": len(rounds),
+            "all_rounds": attacker_summary(d["losses"], d["membership"], d["top"]),
+            "every_5th_round": attacker_summary(d["losses"][..., tenth], d["membership"], d["top"])}
+
+    def scored(d):
+        return rz.Scored(calibrated_scores(d["losses"], d["membership"]), d["membership"],
+                         np.zeros(len(ALIGN_REPLICATES)))
+
+    body_v, body_p = data[(ALIGN_VANILLA, "shadow_alignment")], data[(ALIGN_PFL, "shadow_alignment")]
+    validation = out["attackers"][ALIGN_VANILLA]["shadow_alignment"]["all_rounds"]["auc_all"]["estimate"]
+    effect = rz.paired_auc_difference(scored(body_p), scored(body_v))
+    out["paired"] = {
+        "effect_E_pfl_minus_vanilla_body_alignment": effect,
+        "pfl_minus_vanilla_label_mix_alignment": rz.paired_auc_difference(
+            scored(data[(ALIGN_PFL, "surrogate_alignment")]), scored(data[(ALIGN_VANILLA, "surrogate_alignment")])),
+        "vanilla_body_alignment_minus_full_loss": rz.paired_auc_difference(
+            scored(body_v), scored(data[(ALIGN_VANILLA, "full_shadow_loss")])),
+        "vanilla_body_alignment_minus_full_alignment": rz.paired_auc_difference(
+            scored(body_v), scored(data[(ALIGN_VANILLA, "full_shadow_alignment")]))}
+    acc_v = get(ALIGN_VANILLA, "full_shadow_loss", accuracy_key="full_test_accuracy")
+    out["accuracy"] = {"vanilla_full_model_global": acc_v["global_accuracy"],
+                       "vanilla_client_mean": acc_v["personalized_accuracy"],
+                       "vanilla_lowest_client": acc_v["lowest_client_personalized"],
+                       "vanilla_probe_global": data[(ALIGN_VANILLA, "shadow_loss")]["global_accuracy"],
+                       "pfl_personalized": body_p["personalized_accuracy"],
+                       "pfl_lowest_client": body_p["lowest_client_personalized"],
+                       "pfl_probe_global": data[(ALIGN_PFL, "shadow_loss")]["global_accuracy"]}
+    if validation < READING_THRESHOLD:
+        reading = "body attacker still too weak"
+    elif effect["estimate"] <= EFFECT_THRESHOLD and effect["high"] < 0:
+        reading = "personalization reduces the body's footprint"
+    elif effect["low"] <= 0 <= effect["high"]:
+        reading = "personalization does not reduce the body's footprint (no detectable difference)"
+    else:
+        reading = "personalization does not reduce the body's footprint"
+    out.update({"validation_V": validation, "validation_threshold": READING_THRESHOLD, "effect_E": effect,
+                "effect_threshold": EFFECT_THRESHOLD, "reading": reading})
+    (HERE / "alignment_analysis.json").write_text(json.dumps(out, indent=1, default=float) + "\n")
+    return out
+
+
 if __name__ == "__main__":
-    print(json.dumps(control() if sys.argv[1:] == ["control"] else analyze(), indent=1))
+    command = sys.argv[1:]
+    print(json.dumps(control() if command == ["control"] else alignment() if command == ["alignment"] else analyze(),
+                     indent=1))
