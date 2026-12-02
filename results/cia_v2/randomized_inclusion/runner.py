@@ -60,6 +60,7 @@ SCHEMA = 1
 FEDREP_HEAD_EPOCHS = 1
 PERSONAL_HEADS = "personal_heads"
 PROBE_C, PROBE_MAX_ITER = 1.0, 2000
+SCORING_MODES = ("loss", "probe", "alignment")  # v4 Q5: alignment = PROTOCOL.md Section 7's update-alignment attacker
 
 
 def select_candidates(sizes, others=27):
@@ -207,7 +208,7 @@ class InclusionRun(Combo):
     checkpoint_every: int = 0  # v3 P0: shadow scoring interval (0 = the profile's)
     always_in_count: int | None = None  # v3 P3 follow-up: non-candidate slots that take part (None = all)
     personalization: str = "none"  # v4 Q5: "fedrep" keeps heads local and scores a body probe
-    scoring: str = "loss"  # v4 Q5 control: "probe" scores a body probe (and the full model) without personalization
+    scoring: str = "loss"  # v4 Q5: "probe" (control) or "alignment" (PROTOCOL.md Section 7) scoring; training unchanged
 
     @property
     def checkpoints(self):
@@ -251,8 +252,8 @@ def build_runs(*, config, privacy, noise_ratio, replicates, design_seed, replica
         raise ValueError(f"privacy must be one of {PRIVACY_MODES}")
     if personalization not in ("none", "fedrep"):
         raise ValueError("personalization must be 'none' or 'fedrep'")
-    if scoring not in ("loss", "probe"):
-        raise ValueError("scoring must be 'loss' or 'probe'")
+    if scoring not in SCORING_MODES:
+        raise ValueError(f"scoring must be one of {SCORING_MODES}")
     if privacy == "vanilla" and noise_ratio:
         raise ValueError("vanilla takes no noise")
     if privacy != "vanilla" and not noise_ratio > 0:
@@ -350,10 +351,13 @@ def manifest(run, surrogates):
         pinned["personalization"] = {"method": run.personalization, "head_epochs": FEDREP_HEAD_EPOCHS,
                                      "probe": {"model": "multinomial logistic regression", "C": PROBE_C,
                                                "max_iter": PROBE_MAX_ITER, "split_seed": LAYOUT_SEED}}
-    if run.scoring != "loss":  # v4 Q5 control only
+    if run.scoring != "loss":  # v4 Q5 control and Section 7 only
         pinned["scoring"] = {"method": "body probe and full model",
                              "probe": {"model": "multinomial logistic regression", "C": PROBE_C,
                                        "max_iter": PROBE_MAX_ITER, "split_seed": LAYOUT_SEED}}
+        if run.scoring == "alignment":
+            pinned["scoring"].update({"method": "update alignment (body), body probe and full model",
+                                      "surrogate_pool": "probe-evaluation half"})
     return pinned
 
 
@@ -420,8 +424,9 @@ def _loss_and_accuracy(model, loader, device):
     return total / count, correct / count
 
 
-def evaluation_sets(batch_size, surrogates, profile=PROFILES["eurosat"]):
-    """Public test loader, and per candidate its shadow loader and optional surrogate loader."""
+def evaluation_sets(batch_size, surrogates, profile=PROFILES["eurosat"], surrogate_pool=None):
+    """Public test loader, and per candidate its shadow loader and optional surrogate loader. ``surrogate_pool``
+    (v4 Q5 Section 7), a function of the test loader, restricts the surrogates to those test indices."""
     from torch.utils.data import DataLoader, Subset
 
     from experiments.cia.datasets.shadow import ShadowDataModule, _labels_from_dataset
@@ -430,6 +435,7 @@ def evaluation_sets(batch_size, surrogates, profile=PROFILES["eurosat"]):
     base = _base_module(profile.name)
     _, test_loader = base.server_loaders(batch_size=batch_size, seed=LAYOUT_SEED)
     test_labels = np.asarray(_labels_from_dataset(test_loader.dataset))
+    pool = None if surrogate_pool is None else np.asarray(surrogate_pool(test_loader))
     sets = {}
     for candidate in profile.candidates:
         shadow = ShadowDataModule(base, num_clients=SLOTS, target_partition_id=candidate,
@@ -439,12 +445,21 @@ def evaluation_sets(batch_size, surrogates, profile=PROFILES["eurosat"]):
         loaders = {"shadow": DataLoader(records, batch_size=batch_size, shuffle=False)}
         if surrogates:
             counts = np.bincount(_labels_from_dataset(records))
-            chosen = label_matched_indices(test_labels, target_counts=dict(enumerate(counts.tolist())),
-                                           seed=LAYOUT_SEED + candidate)
+            target_counts, seed = dict(enumerate(counts.tolist())), LAYOUT_SEED + candidate
+            chosen = (label_matched_indices(test_labels, target_counts=target_counts, seed=seed) if pool is None
+                      else pooled_label_matched(test_labels, pool, target_counts, seed))
             loaders["surrogate"] = DataLoader(Subset(test_loader.dataset, chosen.tolist()),
                                               batch_size=batch_size, shuffle=False)
         sets[candidate] = loaders
     return test_loader, sets
+
+
+def pooled_label_matched(labels, pool, target_counts, seed):
+    """v4 Q5 Section 7: label-matched indices drawn from ``pool`` only (indices into ``labels``)."""
+    from results.cia_v2.randomized_inclusion.surrogate import label_matched_indices
+
+    pool = np.asarray(pool)
+    return pool[label_matched_indices(np.asarray(labels)[pool], target_counts=target_counts, seed=seed)]
 
 
 def _base_module(dataset="eurosat"):
@@ -489,16 +504,27 @@ def execute_run(run, output, max_parallel_clients, surrogates=False):
             raise RuntimeError(f"Training failed: {run.run_name()}")
         trained = time.monotonic()
         check_every_client_trained(folder / f"{run.run_name()}.json", len(run.active))
-        test_loader, sets = evaluation_sets(run.hyperparams.batch_size, surrogates, run.profile)
-        probed = run.personalization == "fedrep" or run.scoring == "probe"
+        aligned = run.scoring == "alignment"
+        test_loader, sets = evaluation_sets(run.hyperparams.batch_size, surrogates, run.profile,
+                                            surrogate_pool=(lambda loader: probe_halves(loader)[1]) if aligned else None)
+        probed = run.personalization == "fedrep" or run.scoring != "loss"
         probe_split = probe_halves(test_loader) if probed else None
+        previous = None
         rows = []
         for round_number, checkpoint in zip(rounds, paths, strict=True):
             model = load_model(run.model_module)
             model.load_state_dict(torch.load(checkpoint, map_location="cpu", weights_only=True))
             if probe_split is not None:  # v4 Q5: the released body only, through a public linear probe
-                rows.extend(probe_rows(model, test_loader, probe_split, sets, device, round_number, run,
-                                       full=run.personalization == "none"))
+                new = probe_rows(model, test_loader, probe_split, sets, device, round_number, run,
+                                 full=run.personalization == "none")
+                if aligned:  # v4 Q5 Section 7: from round 1 on, the update since the previous checkpoint
+                    if previous is not None:
+                        values = update_alignment(previous, model, test_loader, probe_split, sets, device,
+                                                  full=run.personalization == "none")
+                        for row in new:
+                            row.update(values[row["candidate"]])
+                    previous = model
+                rows.extend(new)
                 atomic_json(folder / "measurements.json", rows)
                 checkpoint.unlink()
                 continue
@@ -594,6 +620,118 @@ def probe_rows(model, test_loader, split, sets, device, round_number, run, full=
     return rows
 
 
+# ---------------------------------------------------------------- v4 Q5 Section 7: update-alignment attacker
+
+def _parameters(model):
+    """(body, all) parameter lists; the head is the last linear layer, as in FedRep (PROTOCOL.md Section 2)."""
+    import torch
+
+    head = [m for m in model.modules() if isinstance(m, torch.nn.Linear)][-1]
+    head_ids = {id(p) for p in head.parameters()}
+    everything = list(model.parameters())
+    return [p for p in everything if id(p) not in head_ids], everything
+
+
+def _flat(parameters):
+    import torch
+
+    return torch.cat([p.detach().flatten() for p in parameters])
+
+
+def _cosine(a, b):
+    na, nb = float(a.norm()), float(b.norm())
+    return 0.0 if na == 0.0 or nb == 0.0 else float((a @ b) / (na * nb))
+
+
+def probe_logits(probe, features):
+    """The fitted scaler + multinomial logistic regression as a torch map from body features to logits."""
+    import torch
+
+    scaler, linear = probe[0], probe[-1]
+    kw = {"dtype": features.dtype, "device": features.device}
+    mean, scale = torch.as_tensor(scaler.mean_, **kw), torch.as_tensor(scaler.scale_, **kw)
+    weight, bias = torch.as_tensor(linear.coef_, **kw), torch.as_tensor(linear.intercept_, **kw)
+    logits = ((features - mean) / scale) @ weight.T + bias
+    if len(linear.classes_) == 2:  # binary: scikit-learn keeps one row, P(class 1) = sigmoid(z) = softmax([0, z])
+        logits = torch.cat([torch.zeros_like(logits), logits], dim=1)
+    return logits
+
+
+def probe_gradient(model, probe, loader, device):
+    """Gradient, with respect to the body parameters, of the probe's mean cross-entropy on ``loader``'s records."""
+    import torch
+    import torch.nn.functional as F
+
+    body, _ = _parameters(model)
+    head = [m for m in model.modules() if isinstance(m, torch.nn.Linear)][-1]
+    columns = {int(c): i for i, c in enumerate(probe[-1].classes_)}
+    model.to(device).eval()
+    captured = []
+    handle = head.register_forward_hook(lambda module, inputs, output: captured.append(inputs[0]))
+    total, count = [torch.zeros_like(p) for p in body], 0
+    try:
+        with torch.enable_grad():
+            for images, labels in loader:
+                captured.clear()
+                model(images.to(device))
+                labels = [int(y) for y in labels]
+                keep = [i for i, y in enumerate(labels) if y in columns]
+                if not keep:
+                    continue
+                features = captured[0][torch.as_tensor(keep, device=device)]
+                target = torch.as_tensor([columns[labels[i]] for i in keep], device=device)
+                loss = F.cross_entropy(probe_logits(probe, features), target, reduction="sum")
+                for t, g in zip(total, torch.autograd.grad(loss, body, allow_unused=True)):
+                    if g is not None:
+                        t += g
+                count += len(keep)
+    finally:
+        handle.remove()
+    return torch.cat([t.flatten() for t in total]) / max(count, 1)
+
+
+def full_gradient(model, loader, device):
+    """Gradient, with respect to every parameter, of the model's own mean loss on ``loader``'s records."""
+    import torch
+
+    from experiments.reproduce.paper_loss import sparse_categorical_cross_entropy
+
+    _, everything = _parameters(model)
+    model.to(device).eval()
+    total, count = [torch.zeros_like(p) for p in everything], 0
+    with torch.enable_grad():
+        for images, labels in loader:
+            labels = torch.as_tensor(labels).to(device)
+            loss = sparse_categorical_cross_entropy(model(images.to(device)), labels, reduction="sum")
+            for t, g in zip(total, torch.autograd.grad(loss, everything, allow_unused=True)):
+                if g is not None:
+                    t += g
+            count += len(labels)
+    return torch.cat([t.flatten() for t in total]) / max(count, 1)
+
+
+def update_alignment(previous, current, test_loader, split, sets, device, full=False):
+    """PROTOCOL.md Section 7.2: per candidate and view, cos(-g, Delta), where Delta is the released body's change
+    from ``previous`` to ``current`` and g the gradient at ``previous`` of the candidate's records' loss through a
+    probe fitted (Section 3) on ``previous``'s features of the probe-fitting half. ``full`` (non-personalized runs)
+    adds the full model's alignment on the shadow records, with the model's own head and all parameters."""
+    features, labels = body_features(previous, test_loader, device)
+    fit, _ = split
+    probe = fit_probe(features[fit], labels[fit])
+    (body_prev, all_prev), (body_cur, all_cur) = _parameters(previous), _parameters(current)
+    delta = _flat(body_cur) - _flat(body_prev)
+    delta_full = _flat(all_cur) - _flat(all_prev) if full else None
+    out = {}
+    for candidate, loaders in sets.items():
+        values = {}
+        for view, loader in loaders.items():
+            values[f"{view}_alignment"] = _cosine(-probe_gradient(previous, probe, loader, device), delta)
+        if full:
+            values["full_shadow_alignment"] = _cosine(-full_gradient(previous, loaders["shadow"], device), delta_full)
+        out[candidate] = values
+    return out
+
+
 def check_every_client_trained(result_path, active):
     """Refuse a run in which a round aggregated fewer than ``active`` clients (a client's training failed, e.g. out of
     GPU memory): Flower aggregates the rest silently, which would change who took part. Found 2026-10-22 on Alzheimer."""
@@ -635,8 +773,8 @@ def main():
     parser.add_argument("--logit-adjustment-tau", type=float, default=0.0, help="B5: logit-adjusted local loss")
     parser.add_argument("--personalization", choices=("none", "fedrep"), default="none",
                         help="v4 Q5: FedRep-style local heads; checkpoints scored with a body probe")
-    parser.add_argument("--scoring", choices=("loss", "probe"), default="loss",
-                        help="v4 Q5 control: score a body probe (and the full model) without personalization")
+    parser.add_argument("--scoring", choices=SCORING_MODES, default="loss",
+                        help="v4 Q5: probe (control) or alignment (PROTOCOL.md Section 7); training unchanged")
     parser.add_argument("--smoke-rounds", type=int, help="1-5 rounds into an --output outside results/")
     parser.add_argument("--execute", action="store_true")
     parser.add_argument("--max-parallel-clients", type=int, default=8)

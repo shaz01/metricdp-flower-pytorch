@@ -98,3 +98,89 @@ def test_probe_rows_full_adds_full_model_scores():
     expected = runner._loss_and_accuracy(net, shadow, "cpu")
     assert (full[0]["full_shadow_loss"], full[0]["full_shadow_accuracy"]) == expected
     assert full[0]["full_test_accuracy"] == runner._loss_and_accuracy(net, test_loader, "cpu")[1]
+
+
+# ---------------------------------------------------------------- v4 Q5 Section 7: update-alignment attacker
+
+class WideNet(torch.nn.Module):
+    def __init__(self):
+        super().__init__()
+        self.body = torch.nn.Linear(3, 64)
+        self.head = torch.nn.Linear(64, 2)
+
+    def forward(self, x):
+        return torch.softmax(self.head(torch.relu(self.body(x))), dim=1)
+
+
+def _toy():
+    torch.manual_seed(0)
+    x = torch.randn(400, 3)
+    y = (x[:, 0] + 0.5 * x[:, 1] > 0).long()
+    test_loader = DataLoader(TensorDataset(x, y), batch_size=64)
+    shadow = DataLoader(TensorDataset(x[:30] + 0.1, y[:30]), batch_size=16)
+    split = (np.arange(0, 400, 2), np.arange(1, 400, 2))
+    return test_loader, shadow, split
+
+
+def test_scoring_alignment_is_default_off_and_evaluation_only():
+    base, aligned = _runs()[0], _runs(scoring="alignment")[0]
+    kwargs = dict(output_dir=Path("/x"), max_parallel_clients=4, client_cpus=1.0)
+    assert aligned.runner_args(**kwargs) == base.runner_args(**kwargs)
+    pinned = runner.manifest(aligned, False)
+    assert pinned["scoring"]["method"].startswith("update alignment")
+    assert pinned["scoring"]["surrogate_pool"] == "probe-evaluation half"
+    assert {k: v for k, v in pinned.items() if k != "scoring"} == runner.manifest(base, False)
+
+
+def test_probe_logits_reproduce_sklearn():
+    test_loader, _, split = _toy()
+    f, y = runner.body_features(WideNet(), test_loader, "cpu")
+    probe = runner.fit_probe(f[split[0]], y[split[0]])
+    logits = runner.probe_logits(probe, torch.as_tensor(f, dtype=torch.float64))
+    assert np.allclose(torch.softmax(logits, dim=1).numpy(), probe.predict_proba(f), atol=1e-8)
+
+
+def test_update_alignment_finds_the_records_own_descent():
+    import copy
+
+    test_loader, shadow, split = _toy()
+    previous = WideNet()
+    f, y = runner.body_features(previous, test_loader, "cpu")
+    probe = runner.fit_probe(f[split[0]], y[split[0]])
+    g = runner.probe_gradient(previous, probe, shadow, "cpu")
+    body, _ = runner._parameters(previous)
+    assert g.numel() == sum(p.numel() for p in body)  # body only: the head is excluded
+
+    def moved(direction):
+        current, offset = copy.deepcopy(previous), 0
+        with torch.no_grad():
+            for p in runner._parameters(current)[0]:
+                p -= 0.01 * direction[offset: offset + p.numel()].view_as(p)
+                offset += p.numel()
+        return current
+
+    sets = {7: {"shadow": shadow}}
+    descent = runner.update_alignment(previous, moved(g), test_loader, split, sets, "cpu", full=True)
+    assert descent[7]["shadow_alignment"] > 0.999
+    assert set(descent[7]) == {"shadow_alignment", "full_shadow_alignment"}
+    torch.manual_seed(1)
+    unrelated = runner.update_alignment(previous, moved(torch.randn_like(g)), test_loader, split, sets, "cpu")
+    assert abs(unrelated[7]["shadow_alignment"]) < 0.2
+    assert runner._cosine(torch.zeros(3), torch.ones(3)) == 0.0
+
+
+def test_pooled_label_matched_draws_from_the_pool_only():
+    labels = np.array([0, 1] * 50)
+    pool = np.arange(1, 100, 2).tolist() + np.arange(0, 40, 2).tolist()
+    chosen = runner.pooled_label_matched(labels, pool, {0: 5, 1: 7}, seed=3)
+    assert set(chosen) <= set(pool)
+    assert np.bincount(labels[chosen]).tolist() == [5, 7]
+
+
+def test_probe_logits_reproduce_sklearn_multiclass():
+    rng = np.random.default_rng(0)
+    f = rng.normal(size=(300, 6))
+    y = np.argmax(f[:, :3] + 0.3 * rng.normal(size=(300, 3)), axis=1)
+    probe = runner.fit_probe(f, y)
+    logits = runner.probe_logits(probe, torch.as_tensor(f))
+    assert np.allclose(torch.softmax(logits, dim=1).numpy(), probe.predict_proba(f), atol=1e-8)
