@@ -63,3 +63,38 @@ def test_body_features_and_probe():
     probe = runner.fit_probe(f[:100], labels[:100])
     loss, acc = runner.probe_loss_and_accuracy(probe, f[100:], labels[100:])
     assert loss > 0 and 0.5 < acc <= 1.0
+
+
+def test_scoring_probe_is_default_off_and_evaluation_only():
+    base, probe = _runs()[0], _runs(scoring="probe")[0]
+    assert base.scoring == "loss" and "scoring" not in runner.manifest(base, False)
+    kwargs = dict(output_dir=Path("/x"), max_parallel_clients=4, client_cpus=1.0)
+    assert probe.runner_args(**kwargs) == base.runner_args(**kwargs)  # training is unchanged
+    assert probe.run_name() == base.run_name()
+    pinned = runner.manifest(probe, False)
+    assert pinned["scoring"]["method"] == "body probe and full model"
+    assert {k: v for k, v in pinned.items() if k != "scoring"} == runner.manifest(base, False)
+    import pytest
+
+    with pytest.raises(ValueError):
+        _runs(scoring="other")
+
+
+def test_probe_rows_full_adds_full_model_scores():
+    from types import SimpleNamespace
+
+    torch.manual_seed(0)
+    x = torch.randn(200, 3)
+    y = (x[:, 0] > 0).long()
+    test_loader = DataLoader(TensorDataset(x, y), batch_size=32)
+    shadow = DataLoader(TensorDataset(x[:20], y[:20]), batch_size=8)
+    split = (np.arange(0, 200, 2), np.arange(1, 200, 2))
+    run = SimpleNamespace(included=(3,))
+    net = Net()
+    plain = runner.probe_rows(net, test_loader, split, {3: {"shadow": shadow}}, "cpu", 1, run)
+    full = runner.probe_rows(net, test_loader, split, {3: {"shadow": shadow}}, "cpu", 1, run, full=True)
+    assert "full_shadow_loss" not in plain[0] and "full_test_accuracy" not in plain[0]
+    assert full[0]["shadow_loss"] == plain[0]["shadow_loss"]  # the probe's numbers are unchanged
+    expected = runner._loss_and_accuracy(net, shadow, "cpu")
+    assert (full[0]["full_shadow_loss"], full[0]["full_shadow_accuracy"]) == expected
+    assert full[0]["full_test_accuracy"] == runner._loss_and_accuracy(net, test_loader, "cpu")[1]

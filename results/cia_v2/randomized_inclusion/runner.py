@@ -207,6 +207,7 @@ class InclusionRun(Combo):
     checkpoint_every: int = 0  # v3 P0: shadow scoring interval (0 = the profile's)
     always_in_count: int | None = None  # v3 P3 follow-up: non-candidate slots that take part (None = all)
     personalization: str = "none"  # v4 Q5: "fedrep" keeps heads local and scores a body probe
+    scoring: str = "loss"  # v4 Q5 control: "probe" scores a body probe (and the full model) without personalization
 
     @property
     def checkpoints(self):
@@ -245,11 +246,13 @@ class InclusionRun(Combo):
 
 def build_runs(*, config, privacy, noise_ratio, replicates, design_seed, replicate_subset=None, rounds=None,
                dataset="eurosat", alpha=None, contribution_cap=0, logit_tau=0.0, sampling_rate=1.0, in_count=None,
-               checkpoint_every=0, always_in_count=None, personalization="none"):
+               checkpoint_every=0, always_in_count=None, personalization="none", scoring="loss"):
     if privacy not in PRIVACY_MODES:
         raise ValueError(f"privacy must be one of {PRIVACY_MODES}")
     if personalization not in ("none", "fedrep"):
         raise ValueError("personalization must be 'none' or 'fedrep'")
+    if scoring not in ("loss", "probe"):
+        raise ValueError("scoring must be 'loss' or 'probe'")
     if privacy == "vanilla" and noise_ratio:
         raise ValueError("vanilla takes no noise")
     if privacy != "vanilla" and not noise_ratio > 0:
@@ -287,6 +290,7 @@ def build_runs(*, config, privacy, noise_ratio, replicates, design_seed, replica
             client_seed=client_seed, noise_seed=noise_seed, noise_ratio=noise_ratio, dataset=dataset, alpha=alpha,
             contribution_cap=contribution_cap, logit_tau=logit_tau, sampling_rate=sampling_rate, in_count=in_count,
             checkpoint_every=checkpoint_every, always_in_count=always_in_count, personalization=personalization,
+            scoring=scoring,
         ))
     return runs
 
@@ -346,6 +350,10 @@ def manifest(run, surrogates):
         pinned["personalization"] = {"method": run.personalization, "head_epochs": FEDREP_HEAD_EPOCHS,
                                      "probe": {"model": "multinomial logistic regression", "C": PROBE_C,
                                                "max_iter": PROBE_MAX_ITER, "split_seed": LAYOUT_SEED}}
+    if run.scoring != "loss":  # v4 Q5 control only
+        pinned["scoring"] = {"method": "body probe and full model",
+                             "probe": {"model": "multinomial logistic regression", "C": PROBE_C,
+                                       "max_iter": PROBE_MAX_ITER, "split_seed": LAYOUT_SEED}}
     return pinned
 
 
@@ -482,13 +490,15 @@ def execute_run(run, output, max_parallel_clients, surrogates=False):
         trained = time.monotonic()
         check_every_client_trained(folder / f"{run.run_name()}.json", len(run.active))
         test_loader, sets = evaluation_sets(run.hyperparams.batch_size, surrogates, run.profile)
-        probe_split = probe_halves(test_loader) if run.personalization == "fedrep" else None
+        probed = run.personalization == "fedrep" or run.scoring == "probe"
+        probe_split = probe_halves(test_loader) if probed else None
         rows = []
         for round_number, checkpoint in zip(rounds, paths, strict=True):
             model = load_model(run.model_module)
             model.load_state_dict(torch.load(checkpoint, map_location="cpu", weights_only=True))
             if probe_split is not None:  # v4 Q5: the released body only, through a public linear probe
-                rows.extend(probe_rows(model, test_loader, probe_split, sets, device, round_number, run))
+                rows.extend(probe_rows(model, test_loader, probe_split, sets, device, round_number, run,
+                                       full=run.personalization == "none"))
                 atomic_json(folder / "measurements.json", rows)
                 checkpoint.unlink()
                 continue
@@ -561,19 +571,25 @@ def probe_loss_and_accuracy(probe, features, labels):
     return float(-np.log(picked).mean()), float(np.mean(probe.predict(features) == labels))
 
 
-def probe_rows(model, test_loader, split, sets, device, round_number, run):
-    """v4 Q5: one checkpoint scored through a probe fitted on the probe-fitting half of the public test split."""
+def probe_rows(model, test_loader, split, sets, device, round_number, run, full=False):
+    """v4 Q5: one checkpoint scored through a probe fitted on the probe-fitting half of the public test split.
+    ``full`` (the non-personalized control) also scores the full released model, as in v2, under ``full_*`` keys."""
     features, labels = body_features(model, test_loader, device)
     fit, evaluate = split
     probe = fit_probe(features[fit], labels[fit])
     test_loss, test_accuracy = probe_loss_and_accuracy(probe, features[evaluate], labels[evaluate])
+    full_test = _loss_and_accuracy(model, test_loader, device) if full else None
     rows = []
     for candidate, loaders in sets.items():
         row = {"round": round_number, "candidate": candidate, "included": candidate in run.included,
                "test_loss": test_loss, "test_accuracy": test_accuracy, "scoring": "body probe"}
+        if full:
+            row["full_test_loss"], row["full_test_accuracy"] = full_test
         for view, loader in loaders.items():
             f, y = body_features(model, loader, device)
             row[f"{view}_loss"], row[f"{view}_accuracy"] = probe_loss_and_accuracy(probe, f, y)
+            if full:
+                row[f"full_{view}_loss"], row[f"full_{view}_accuracy"] = _loss_and_accuracy(model, loader, device)
         rows.append(row)
     return rows
 
@@ -619,6 +635,8 @@ def main():
     parser.add_argument("--logit-adjustment-tau", type=float, default=0.0, help="B5: logit-adjusted local loss")
     parser.add_argument("--personalization", choices=("none", "fedrep"), default="none",
                         help="v4 Q5: FedRep-style local heads; checkpoints scored with a body probe")
+    parser.add_argument("--scoring", choices=("loss", "probe"), default="loss",
+                        help="v4 Q5 control: score a body probe (and the full model) without personalization")
     parser.add_argument("--smoke-rounds", type=int, help="1-5 rounds into an --output outside results/")
     parser.add_argument("--execute", action="store_true")
     parser.add_argument("--max-parallel-clients", type=int, default=8)
@@ -638,7 +656,7 @@ def main():
                       contribution_cap=args.contribution_cap, logit_tau=args.logit_adjustment_tau,
                       sampling_rate=args.sampling_rate, in_count=args.in_count,
                       checkpoint_every=args.checkpoint_every, always_in_count=args.always_in_count,
-                      personalization=args.personalization)
+                      personalization=args.personalization, scoring=args.scoring)
     print(json.dumps({"runs": len(runs), "execute": args.execute, "rounds": runs[0].hyperparams.rounds if runs else rounds,
                       "complete": sum((args.output / r.run_name() / "complete.json").exists() for r in runs),
                       "plan": [{"run_name": r.run_name(), "included": r.included, "client_seed": r.client_seed,
