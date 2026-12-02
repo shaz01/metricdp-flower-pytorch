@@ -1,0 +1,44 @@
+# Q5 pilot findings: personalized vanilla, body-only release
+
+Roadmap v4 Q5 pilot (`feature/cia-v4-personalization`), 8 runs complete 2026-12-02 00:07, analysis 00:08 (queued in
+tmux). Source: `analysis.json` (from `analyze.py`). Protocol `PROTOCOL.md`; design and gate `STATE.md`. The owner
+closes the package.
+
+## Reproduce first
+
+M2's vanilla AUC (committed runs, calibrated attacker): **0.723**, to 3 decimals.
+
+## Gate
+
+| Attacker on the released body (per-checkpoint linear probe) | AUC, all candidates [97.5%] | Top decile | TPR at 1% / 5% FPR |
+|---|---|---|---|
+| **51 checkpoints (gated)** | **0.470 [0.396, 0.544]** | 0.533 [0.015, 1.050] | 0.000 / 0.023 |
+| 11 checkpoints | 0.491 [0.401, 0.581] | 0.598 [-0.076, 1.271] | 0.008 / 0.016 |
+
+**Gate: "no leakage to defend"** (0.470 < 0.65). The screen stops (PROTOCOL.md Section 5; ROADMAP decision 8: the GPU
+stays idle). Both attackers are at chance; the intervals contain 0.5 and lie below 0.65.
+
+Accuracy at round 50: personalized 0.893 (mean over clients; lowest client 0.726 on average); global, the probe on the
+probe-evaluation half, 0.838.
+
+## Reported, not gated (exploratory, computed after the gate)
+
+- **Is the 8-replicate design too small to see anything?** On M2's committed vanilla runs (same design seed, same
+  first 8 replicates, identical membership matrix; full model released; standard 11-checkpoint attacker) the calibrated
+  attacker gives 0.647 [0.516, 0.778], against 0.723 at `R = 32`. So 8 replicates lower the AUC and widen the
+  interval, but a leaking release is still visible; the pilot's 0.470 [0.396, 0.544] lies below that interval's point
+  estimate by 0.18.
+- Context, not a matched comparison: M2's vanilla (global model, standard attacker, `R = 32`) 0.723.
+
+## What this does and does not show
+
+- With each client's head kept local and only the body released, a participant who probes every released body with a
+  linear classifier fitted on public data does not distinguish IN from OUT candidates.
+- Two explanations remain and the pilot cannot separate them: (i) personalization removes the client's footprint from
+  the released body; (ii) the probe attacker is weaker than the standard attacker even on a non-personalized release
+  (the probe is refitted at every checkpoint, which adds noise to the loss trajectory). A control, the same probe
+  attacker on non-personalized vanilla at the same 8 replicates (8 runs, about 3.5 h on the GPU), would separate them.
+  Not run (ROADMAP decision 8).
+- Attackers (b) label-mix surrogate and (c) shared-part distribution attacker (Ma et al. 2026) were part of the screen
+  and were not run; Ma et al. report that shared parts encode label distributions, so "no leakage" holds for the probe
+  attacker only.
