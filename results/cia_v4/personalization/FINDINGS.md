@@ -42,3 +42,27 @@ probe-evaluation half, 0.838.
 - Attackers (b) label-mix surrogate and (c) shared-part distribution attacker (Ma et al. 2026) were part of the screen
   and were not run; Ma et al. report that shared parts encode label distributions, so "no leakage" holds for the probe
   attacker only.
+
+## Control (PROTOCOL.md Section 6, ROADMAP decision 10): the probe attacker on non-personalized vanilla
+
+8 runs on the pilot's replicates and seeds, complete 2026-12-02 18:43; `control_analysis.json` (from
+`analyze.py control`). Reproduce-first holds (M2 vanilla 0.723).
+
+| Runs | Attacker | 51 checkpoints [97.5%] | 11 checkpoints [97.5%] | TPR at 1% / 5% FPR (51) |
+|---|---|---|---|---|
+| Control (vanilla, no personalization) | body probe | **0.505 [0.320, 0.689]** | 0.478 [0.413, 0.542] | 0.016 / 0.063 |
+| Control (same runs) | standard, full released model | 0.663 [0.580, 0.747] | 0.649 [0.598, 0.699] | 0.008 / 0.125 |
+| Pilot (personalized) | body probe | 0.470 [0.396, 0.544] | 0.491 [0.401, 0.581] | 0.000 / 0.023 |
+
+Paired, 51 checkpoints: pilot minus control (probe) -0.034 [-0.222, +0.153]; control probe minus control full model
+-0.158 [-0.329, +0.013].
+
+**Reading (fixed before the runs): "probe attacker too weak".** The probe attacker does not see the leakage of a
+release that the standard attacker sees on the same runs (0.505 against 0.663). The pilot's 0.470 is therefore no
+evidence that personalization removes the client's footprint: the attacker could not have seen it either way.
+Personalization stays an open question; a follow-up needs a stronger attacker on the released body (for example one
+that does not refit a probe at every checkpoint, the label-mix surrogate, or the shared-part attacker after Ma et al.
+2026).
+
+Accuracy: control full model 0.804 (client mean 0.805, lowest client 0.607), probe 0.851; pilot personalized 0.893
+(lowest client 0.726).
