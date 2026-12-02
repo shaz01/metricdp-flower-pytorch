@@ -1,10 +1,10 @@
 Package: Q5, personalization pilot (CIA roadmap v4, Agent L in Agent P's role; direction G4)
-status: reopened 2026-12-02 for one control (ROADMAP decision 10; PROTOCOL.md Section 6); pilot gate unchanged (no leakage to defend)
+status: control running (tmux `q5c`, 2 workers, GPU at 50 W; ROADMAP decision 10); pilot gate unchanged (no leakage to defend)
 gate: no leakage to defend (51-checkpoint body-probe attacker AUC 0.470 [0.396, 0.544] < 0.65); FINDINGS.md
 protocol: results/cia_v4/personalization/PROTOCOL.md (fixed before any code or run)
 machine: CUDA laptop (GPU at 50 W, `results/cia_v4/MACHINE.md`)
 cost: 8 runs, about 1.8 h wall clock with two at once (median 1,620 s per run), GPU at 50 W
-next: `--scoring probe` runner option with tests; 8 control runs in tmux; `analyze.py control`; report in five bullets
+next: `analyze.py control` runs by itself when the 8 control runs complete (tmux `q5c` window `analyze`); report the reading in five bullets
 needs from others: none. The screen needs a new owner decision after the pilot (ROADMAP Section 1 decision 6)
 
 Roadmap: `research/cia_roadmap_v4/ROADMAP.md` Section 3 (Q5), decision 6; `DIRECTIONS.md` G4. Branch
@@ -73,3 +73,4 @@ run fails the every-client check six times or the reproduction check fails.
 | 2026-12-02 00:08 | 8 runs complete (00:07; 0 failures), analysis queued in tmux. Reproduce-first holds (M2 vanilla 0.723). **Gate: no leakage to defend**: 51-checkpoint body-probe attacker 0.470 [0.396, 0.544], 11-checkpoint 0.491 [0.401, 0.581]; TPR at 1% FPR 0.000 / 0.008. Personalized accuracy 0.893 (lowest client 0.726), global probe accuracy 0.838. Exploratory, after the gate: M2's committed vanilla runs restricted to the same 8 replicates give 0.647 [0.516, 0.778] with the standard attacker, so the 8-replicate design still sees a leaking release. `FINDINGS.md`. The screen stops. |
 | 2026-12-02 16:49 | **Closed by the owner** (decision 9); the screen and the probe control are not run. Report `reports/cia_v4_q5_personalization.md`. |
 | 2026-12-02 | **Reopened for the control** (decision 10). PROTOCOL.md Section 6 written before any control code or run: `q5-vanilla-probe`, 8 runs on the pilot's replicates and seeds, body probe plus full-model scoring; reading fixed (control probe AUC at least 0.65 and paired pilot - control interval below 0: personalization removes the probe-visible footprint; at least 0.65 with the interval containing 0: inconclusive; below 0.65: probe attacker too weak). |
+| 2026-12-02 16:57 | `--scoring probe` (default-off; training unchanged, manifest entry only when set) with 2 tests: 162 pass. GPU smoke run (2 rounds, outside `results/`): probe and full-model scores recorded. `analyze.py control` added (pilot path unchanged: 0.4703 recomputed). 8 control runs started in tmux `q5c` (local `~/cia-laptop/q5-worker.sh` with `UNITS=q5-vanilla-probe`), analysis queued in the same session. |
