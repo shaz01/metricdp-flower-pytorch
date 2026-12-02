@@ -82,3 +82,93 @@ replicate by replicate, which is allowed across configurations and makes their d
   follow-up needs a stronger attacker on the released body.
 Untestable: the reading has no accuracy target; it is not computed (and `ESCALATION.md` is written) only if a run fails
 six times.
+
+## 7. Stronger body attacker: update alignment (proposed 2026-12-02; no code or run before the owner opens it)
+
+**Why.** The control (Section 6) showed that the per-checkpoint probe attacker cannot see a leaking release: on
+non-personalized vanilla it gives 0.505 where the standard full-model attacker on the same runs gives 0.663. A probe
+refitted on public data at every checkpoint measures how well the body separates public classes, which barely depends
+on one client. What the release does carry, round by round, is the body's *update*: the average of the participating
+clients' body updates. A participant who sees two consecutive released bodies can ask whether the change points the
+way the target's own data would push it.
+
+**Hypothesis.** An update-alignment attacker on the released body sees vanilla's leakage (AUC at least 0.65). If it
+does, personalization's effect on the body's footprint can be measured: FedRep with local heads either removes the
+footprint (the body attacker drops on personalized runs) or does not.
+
+### 7.1 Runs
+
+Two configurations on replicates 0-15 of the `R = 32` design (`design_seed = 2`; 8 complementary pairs; each
+candidate IN in 8 of 16), every round, 32 runs, tmux on the laptop GPU:
+- `q5b-pfl-vanilla`: `--privacy vanilla --personalization fedrep --scoring alignment --surrogates`
+- `q5b-vanilla`: `--privacy vanilla --scoring alignment --surrogates`
+
+with `--checkpoint-every 1 --replicates 32 --design-seed 2 --replicate-subset j --execute`, `j` = 0, ..., 15.
+Replicate `j` of the two configurations shares seeds (paired). 16 replicates, not 8: at 8 the control's interval was
+[0.320, 0.689], too wide to read a difference; 16 doubles the pairs. New runs are needed because the pilot and control
+deleted each checkpoint after scoring it, and alignment needs consecutive bodies.
+
+**No private randomness is shared between worlds:** each replicate draws its own client and noise seeds from
+`(design_seed, replicate)`; a candidate's IN and OUT trials come from different replicates. Public randomness (layout,
+initial model, test split, shadow samples, probe halves, surrogate sets) is shared.
+
+### 7.2 Attackers
+
+Notation: `theta_t` the released model after round `t` (`t = 0` initial); `B` the body (every parameter except the
+last linear layer, `classifier.2`); `Delta_t = B(theta_t) - B(theta_{t-1})`, flattened, for `t = 1..50`.
+
+1. **Update-alignment attacker on the body (the reading's attacker).** At round `t`, fit the Section 3 probe on
+   `B(theta_{t-1})`'s features of the probe-fitting half (standardized multinomial logistic regression, `C = 1`). Write
+   the probe as a fixed linear layer on the body's features and compute `g_{c,t}`, the gradient with respect to the
+   body parameters of the mean cross-entropy of the candidate's shadow records (no augmentation, eval mode) at
+   `theta_{t-1}`. The per-round statistic is `a_{c,t} = cos(-g_{c,t}, Delta_t)`: positive when the released update moves
+   the body the way descent on the target's data would. The trajectory `a_{c,1..50}` goes into the v2 calibrated
+   attacker (`calibrated_scores`, per-candidate Gaussian likelihood ratio, leave-one-replicate-out); the 10-round
+   attacker on rounds 5, 10, ..., 50 is reported alongside.
+2. **Label-mix alignment (D-1; reported).** The same statistic on the candidate's label-matched public surrogate set
+   (same class counts as its shadow records), drawn from the probe-evaluation half only so that it never overlaps the
+   records the probe was fitted on.
+3. **Reported for continuity:** the Section 3 probe-loss attacker on the same runs; on `q5b-vanilla` only, the standard
+   full-model loss attacker and the full-model alignment attacker (the model's own head, all parameters, `Delta_t` of
+   the full model).
+
+### 7.3 Statistics (`analyze.py alignment`)
+
+1. Reproduction first: M2's vanilla AUC 0.723 from the committed runs, to 3 decimals.
+2. Per configuration and attacker: all-candidate and top-decile AUC with the pair jackknife at 97.5% (8 pairs); TPR at
+   1% and 5% FPR.
+3. **Validation statistic V:** body-alignment AUC (attacker 1, all candidates, 50 rounds) on `q5b-vanilla`.
+4. **Effect statistic E:** paired difference, `q5b-pfl-vanilla` minus `q5b-vanilla`, body-alignment AUC
+   (`rz.paired_auc_difference`, pair jackknife at 97.5%).
+5. Accuracy: personalized (each client's own head on its held-out split; mean and lowest client), global full-model
+   (vanilla) and probe accuracy, at round 50.
+
+### 7.4 Reading (fixed now)
+
+- **V below 0.65: "body attacker still too weak".** Nothing is learned about personalization; Q5 closes.
+- **V at least 0.65 and E at most -0.05 with its interval below 0: "personalization reduces the body's footprint".**
+  Body-only release is a defense lead; the screen (DP variants at matched personalized accuracy, with the label-mix and
+  shared-part attackers) needs a new owner decision.
+- **V at least 0.65, otherwise: "personalization does not reduce the body's footprint"** (with "no detectable
+  difference" if E's interval contains 0). Body-only release is not a defense against this attacker; Q5 closes.
+
+The two configurations are compared at their own noise-free accuracies (personalization raises client accuracy, about
+0.89 against 0.80 in the pilot and control); this reading asks whether the released body carries the footprint, not a
+matched-accuracy question. Untestable: the reading has no accuracy target; it is not computed (and `ESCALATION.md` is
+written) only if a run fails six times or the reproduction check fails.
+
+### 7.5 Code (after the owner opens it)
+
+`results/cia_v2/randomized_inclusion/runner.py`: `--scoring alignment` (default off; training unchanged): the scoring
+loop keeps the previous checkpoint and probe; per round it writes `shadow_alignment` and `surrogate_alignment`
+(body), and on non-personalized runs `full_shadow_alignment` and `full_shadow_loss`; surrogates drawn from the
+probe-evaluation half under this option only; manifest entry only when set. Tests: the option off leaves arguments and
+manifests unchanged (committed P3 manifests rebuild); the probe written as a torch layer reproduces scikit-learn's
+probabilities; the alignment of a synthetic update built from a record's own gradient is near 1 and of an unrelated
+update near 0. `results/cia_v4/personalization/analyze.py alignment`. A GPU smoke run (2 rounds, outside `results/`)
+before the 32 runs.
+
+### 7.6 Cost
+
+32 runs at about 26 minutes each with two at once: about 7-8 h wall clock at 50 W, plus a few minutes of alignment
+scoring per run.
