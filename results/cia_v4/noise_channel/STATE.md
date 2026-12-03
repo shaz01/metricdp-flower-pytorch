@@ -1,9 +1,9 @@
 Package: Q7-0, noise-channel pilot (CIA roadmap v4, Agent L; design memo `research/cia_roadmap_v4/proposals/NOISE_CHANNEL.md` on `docs/cia-v4-proposals`)
-status: opened 2026-12-03 (ROADMAP Section 10 decision 13, recorded on `feature/cia-v4-every-round`); protocol and analysis code before any run
+status: running since 2026-12-03 11:14: 96 runs in tmux `q7` (two at once), analysis queued
 gate: "Metric privacy's blind noise-level attacker reaches top-decile AUC at least 0.65 at 8 active clients, and global DP's loss attacker (all candidates) is below 0.95." (memo Section 4, verbatim)
 machine: CUDA laptop (GPU at 50 W)
 cost: 96 runs (deviation 1); memo estimate 3-6 GPU-h for 48, so about 6-12 GPU-h; re-measured on the first runs
-next: smoke run, then the 96 runs in tmux
+next: the gate reading when the queued analysis finishes
 needs from others: none
 
 ## Hypothesis
@@ -76,4 +76,5 @@ decimals, and stops otherwise.
 
 | Time | Entry |
 |---|---|
-| 2026-12-03 11:35 | Opened (decision 13). PROTOCOL.md, `analyze.py`, tests. Reproduce-first holds: P3's `p3-gdp-r2x-in8` 0.694 [0.647, 0.742] to 3 decimals. **Before any run, two design fixes found by the unit tests:** (1) the gated noise feature is the round mean of `sigma_hat` (the pooled direction cancels on the 50-round vector: planted channel 0.43); (2) deviation 1, all 32 replicates (96 runs): at 16 the attacker recovers 0.606 of a planted channel with a null spread of 0.522 +- 0.087; at 32, 0.719 and 0.498 +- 0.071. Gate unchanged. |
+| 2026-12-03 11:12 | Opened (decision 13). PROTOCOL.md, `analyze.py`, tests. Reproduce-first holds: P3's `p3-gdp-r2x-in8` 0.694 [0.647, 0.742] to 3 decimals. **Before any run, two design fixes found by the unit tests:** (1) the gated noise feature is the round mean of `sigma_hat` (the pooled direction cancels on the 50-round vector: planted channel 0.43); (2) deviation 1, all 32 replicates (96 runs): at 16 the attacker recovers 0.606 of a planted channel with a null spread of 0.522 +- 0.087; at 32, 0.719 and 0.498 +- 0.071. Gate unchanged. |
+| 2026-12-03 11:14 | Smoke run (2 rounds, metric privacy, replicate 2, outside the results folder): 8 active, all logged fields present (released norm, parameter count, noise std, collapse flag, per-client accuracy). 96 runs launched in tmux `q7` (local `~/cia-laptop/q7-worker.sh`, `units-q7.txt`; order metric privacy, global DP, vanilla), two at once (GPU at 100% and 50 W with two); `q7-after.sh` runs `analyze.py` after the 96th. |
