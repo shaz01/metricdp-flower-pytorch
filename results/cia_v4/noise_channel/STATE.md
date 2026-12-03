@@ -1,9 +1,9 @@
 Package: Q7-0, noise-channel pilot (CIA roadmap v4, Agent L; design memo `research/cia_roadmap_v4/proposals/NOISE_CHANNEL.md` on `docs/cia-v4-proposals`)
-status: running since 2026-12-03 11:14: 96 runs in tmux `q7` (two at once), analysis queued
+status: gate reading **pilot passes** (2026-12-03 17:47); Q7 (matched accuracy) needs a new owner decision; waiting for the owner
 gate: "Metric privacy's blind noise-level attacker reaches top-decile AUC at least 0.65 at 8 active clients, and global DP's loss attacker (all candidates) is below 0.95." (memo Section 4, verbatim)
 machine: CUDA laptop (GPU at 50 W)
 cost: 96 runs (deviation 1); memo estimate 3-6 GPU-h for 48, so about 6-12 GPU-h; re-measured on the first runs
-next: the gate reading when the queued analysis finishes
+next: owner decision on Q7 (or closing the direction)
 needs from others: none
 
 ## Hypothesis
@@ -80,3 +80,4 @@ decimals, and stops otherwise.
 | 2026-12-03 11:14 | Smoke run (2 rounds, metric privacy, replicate 2, outside the results folder): 8 active, all logged fields present (released norm, parameter count, noise std, collapse flag, per-client accuracy). 96 runs launched in tmux `q7` (local `~/cia-laptop/q7-worker.sh`, `units-q7.txt`; order metric privacy, global DP, vanilla), two at once (GPU at 100% and 50 W with two); `q7-after.sh` runs `analyze.py` after the 96th. |
 | 2026-12-03 11:20 | First run complete in 389 s (two at once): 96 runs take about 5.2 h, done about 16:30. Replicate 0 of `q7-mp-r1x`: 50 rounds, no collapsed round, blind `sigma_hat` within 1.2% of the logged noise std on average (noise-to-signal ratio at least 3.25), final accuracy 0.664. |
 | 2026-12-03 11:45 | 6 of 96 complete, 0 failures. Steady state about 500 s per run with two at once (the first run, 389 s, was alone for its first 75 s); GPU at 100%, 50 W, 64 C. New estimate: done about 18:00. |
+| 2026-12-03 17:47 | 96 runs complete (17:46; 0 failures; median 488 s per run, two at once; 13.0 h summed run time). Queued analysis ran; reproduce-first holds (0.694). **Gate: pilot passes.** Metric privacy blind noise, top decile 0.669 [0.461, 0.877] (at least 0.65); global DP loss (51), all candidates 0.780 [0.760, 0.800] (below 0.95). Reported: blind equals oracle (0.581 / 0.669 against 0.582 / 0.668); global DP update size 0.609 / 0.589; combined minus loss on metric privacy +0.002 / +0.021; top-decile noise shifts +0.71, -4.18, -3.37, +3.24, +0.93%. FINDINGS.md; report `reports/cia_v4_q7_0_noise_channel.md`. |
