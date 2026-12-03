@@ -198,8 +198,9 @@ with the matched difference at 0.740 and 0.660. The right panel is decision 4's 
 
 **Figure 2** (`d4_threat_models`): subsampling minus metric privacy at matched accuracy, by threat model (T-A, schedule
 secret; T-B, schedule known), on EuroSAT (composite, 0.740), CIFAR-10 (composite, 0.547) and the frozen head (48
-clients, 0.843 and 0.714). On EuroSAT and the frozen head, knowing the schedule turns subsampling from the less leaky
-mechanism (or equal) into the leakier one; on CIFAR-10 both differences stay within 0.02 of 0.
+clients, 0.843 and 0.714). On EuroSAT (0.740) and the frozen head at 0.714, knowing the schedule turns subsampling
+from less leaky (EuroSAT, -0.095) or equal (frozen head, -0.001) into leakier (+0.097, +0.096); on the frozen head at
+0.843 it is leakier under both (+0.073, +0.134); on CIFAR-10 both estimates stay within 0.02 of 0 (-0.017, -0.007).
 
 ![D-4](../results/cia_v4/paper/figures/d4_threat_models.png)
 
