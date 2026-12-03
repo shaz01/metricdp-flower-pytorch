@@ -1,8 +1,8 @@
 # CIA roadmap v4, Q2: the paper's tables under measurement standard v4
 
 Package Q2 of `research/cia_roadmap_v4/ROADMAP.md` (direction G1, R1 part 2), Agent L, branch `feature/cia-v4-paper`,
-CPU only. Written 2026-12-02 at the owner's request (ROADMAP Section 10 decision 10). Q2 has no gate; the owner closes
-it. Figures added 2026-12-03 (Section 8).
+CPU only. Written 2026-12-02 at the owner's request (ROADMAP Section 10 decision 10). Q2 has no gate. Figures added 2026-12-03
+(Section 8). **Closed by the owner on 2026-12-03** (decision 13). Not merged by Agent L.
 
 Every number below is read from committed artifacts in `results/cia_v4/paper/`: `tables/matched_v4.csv`,
 `tables/a7_clipped.csv`, `tables/a2_levels_v4.csv` and `analysis.json`, all written by `build_tables.py` from committed

@@ -1,9 +1,9 @@
 Package: Q2, paper tables and figures (CIA roadmap v4, Agent L in Agent F's role; direction G1; R1 part 2)
-status: tables built, report written (`reports/cia_v4_paper_tables.md`, decision 10), figures made 2026-12-03 (`figures.py`, report Section 8); the owner closes Q2
+status: **closed by the owner 2026-12-03** (ROADMAP Section 10 decision 13, recorded on `feature/cia-v4-every-round`); not merged by Agent L
 gate: none (ROADMAP Section 3: Q2 produces `reports/cia_v4_paper_tables.md` and the figures; the owner closes it)
 machine: CUDA laptop, CPU only
 cost: CPU minutes
-next: the owner's review of the report and figures
+next: none
 needs from others: none
 
 Roadmap: `research/cia_roadmap_v4/ROADMAP.md` Section 3 (Q2), measurement standard v4 (Section 2) items 2-4 and 7.
@@ -51,3 +51,4 @@ training.
 | 2026-12-01 22:30 | Q1 closed (ROADMAP decision 4); `feature/cia-v4-every-round` merged into this branch for its runs. `every_round_a3()` adds 4 A-3 rows (EuroSAT, metric privacy - global DP at 0.740 and 0.660; 51 checkpoints for both mechanisms, and 11 on Q1's runs), each reproducing Q1's committed `analysis.json` to 3 decimals: +0.008 [-0.010, +0.027] and +0.015 [+0.000, +0.030] (51), +0.002 [-0.018, +0.022] and +0.010 [-0.023, +0.043] (11). The 38 earlier rows are unchanged. **Correction to the 12:00 entry:** the matched table had 38 rows (37 reproduced, 1 not testable as committed), not 44; it now has 42 (41 reproduced, 1 not testable). 2 tests pass. |
 | 2026-12-02 17:03 | Report `reports/cia_v4_paper_tables.md` written at the owner's request (decision 10): measurement standard v4, reproduction status, A-3 (EuroSAT 11 and every round, CIFAR-10, frozen head at 48 and 480 clients), D-3, D-4 (EuroSAT T-A/T-B, CIFAR-10, frozen head), A-7 with clipped intervals, A-2 levels; every number from the committed tables. Figures still to do. |
 | 2026-12-03 10:48 | Figures made (`figures.py`; matplotlib via `uv run --with`, not added to the project): A-3 curves at 11 and 51 checkpoints from Q1's `analysis.json`, D-4 T-A/T-B contrast from `tables/matched_v4.csv` (EuroSAT 0.740, CIFAR-10 0.547, frozen head 0.843 and 0.714). Report Section 8. |
+| 2026-12-03 11:16 | **Closed by the owner** (decision 13). |
