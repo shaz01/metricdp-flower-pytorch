@@ -2,7 +2,7 @@
 
 Package Q2 of `research/cia_roadmap_v4/ROADMAP.md` (direction G1, R1 part 2), Agent L, branch `feature/cia-v4-paper`,
 CPU only. Written 2026-12-02 at the owner's request (ROADMAP Section 10 decision 10). Q2 has no gate; the owner closes
-it. Figures are not made yet.
+it. Figures added 2026-12-03 (Section 8).
 
 Every number below is read from committed artifacts in `results/cia_v4/paper/`: `tables/matched_v4.csv`,
 `tables/a7_clipped.csv`, `tables/a2_levels_v4.csv` and `analysis.json`, all written by `build_tables.py` from committed
@@ -184,8 +184,25 @@ while accuracy is 0.199 (chance is 0.1). From 1x to 8x the AUC falls by about 0.
   per-round noise level is at chance (0.46-0.52), and adding it to the loss attacker changes nothing. A2's noise-level
   side channel (3-5 clients, AUC 0.88-1.00) is a small-cohort effect.
 
-## 8. Not done
+## 8. Figures
 
-- Figures (R1 part 2): the A-3 curves (AUC against accuracy, both mechanisms, 11 and 51 checkpoints) and the D-4 T-A /
-  T-B contrast.
+Made by `figures.py` (`results/cia_v4/paper/figures/`, PNG and PDF) from the committed tables only: Figure 1 from Q1's
+`analysis.json`, Figure 2 from `tables/matched_v4.csv`. No number is recomputed.
+
+**Figure 1** (`a3_every_round`): EuroSAT, attack AUC against mean final accuracy for metric privacy and global DP, the
+standard 11-checkpoint attacker (left) and the every-round 51-checkpoint attacker (right), pair-jackknife 97.5% bars,
+with the matched difference at 0.740 and 0.660. The right panel is decision 4's statement: +0.008 [-0.010, +0.027] at
+0.740 and +0.015 [+0.000, +0.030] at 0.660.
+
+![A-3](../results/cia_v4/paper/figures/a3_every_round.png)
+
+**Figure 2** (`d4_threat_models`): subsampling minus metric privacy at matched accuracy, by threat model (T-A, schedule
+secret; T-B, schedule known), on EuroSAT (composite, 0.740), CIFAR-10 (composite, 0.547) and the frozen head (48
+clients, 0.843 and 0.714). On EuroSAT and the frozen head, knowing the schedule turns subsampling from the less leaky
+mechanism (or equal) into the leakier one; on CIFAR-10 both differences stay within 0.02 of 0.
+
+![D-4](../results/cia_v4/paper/figures/d4_threat_models.png)
+
+## 9. Not done
+
 - The CSVs carry every column above plus TPR at 1% FPR; `analysis.json` holds the same rows with full precision.
