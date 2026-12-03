@@ -4,7 +4,7 @@ Package Q5 of `research/cia_roadmap_v4/ROADMAP.md` (direction G4), Agent L, bran
 on the CUDA laptop (GPU at 50 W). Pilot gate "no leakage to defend"; closed by the owner on 2026-12-02 (ROADMAP Section
 10 decision 9, recorded on `feature/cia-v4-every-round`): the screen does not open. Reopened for one control (decision
 10); its reading, "probe attacker too weak", is in Section 8. A stronger body attacker followed (decision 11, Section 9):
-"body attacker still too weak". Not merged by Agent L.
+"body attacker still too weak"; closed by the owner on 2026-12-03 (decision 12). Not merged by Agent L.
 
 All numbers come from committed artifacts in `results/cia_v4/personalization/`: `STATE.md` (design and log),
 `PROTOCOL.md` (fixed before any code or run), `analysis.json` (from `analyze.py`), `FINDINGS.md`, and the 8 runs in

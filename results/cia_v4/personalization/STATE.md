@@ -1,10 +1,10 @@
 Package: Q5, personalization pilot (CIA roadmap v4, Agent L in Agent P's role; direction G4)
-status: Section 7 done 2026-12-03: **body attacker still too weak** (V 0.521 < 0.65); by Section 7.4 Q5 closes; waiting for the owner
+status: **closed by the owner 2026-12-03** (ROADMAP Section 10 decision 12, recorded on `feature/cia-v4-every-round`); not merged by Agent L
 gate: pilot "no leakage to defend" (0.470); control "probe attacker too weak" (0.505 vs full-model 0.663); Section 7 "body attacker still too weak" (body alignment on vanilla 0.521 vs full-model alignment 0.703 and full-model loss 0.702 on the same runs); FINDINGS.md
 protocol: results/cia_v4/personalization/PROTOCOL.md (fixed before any code or run)
 machine: CUDA laptop (GPU at 50 W, `results/cia_v4/MACHINE.md`)
 cost: 8 runs, about 1.8 h wall clock with two at once (median 1,620 s per run), GPU at 50 W
-next: owner closes Q5
+next: none
 needs from others: none. The screen needs a new owner decision after the pilot (ROADMAP Section 1 decision 6)
 
 Roadmap: `research/cia_roadmap_v4/ROADMAP.md` Section 3 (Q5), decision 6; `DIRECTIONS.md` G4. Branch
@@ -78,3 +78,4 @@ run fails the every-client check six times or the reproduction check fails.
 | 2026-12-02 21:03 | At the owner's request, **PROTOCOL.md Section 7** written: a stronger body attacker (update alignment: cosine between the released body's round-to-round change and the descent direction of the target's shadow records through the probe head), validated on non-personalized vanilla (V at least 0.65), then the paired personalized - vanilla difference E (at most -0.05, interval below 0: personalization reduces the body's footprint). 32 runs on replicates 0-15. Proposed only: no code or run before the owner opens it. |
 | 2026-12-02 21:11 | **Owner opened Section 7** (decision 11). `--scoring alignment` (default off, training unchanged; update alignment of the body through the probe head, label-mix alignment on surrogates drawn from the probe-evaluation half, full-model alignment on non-personalized runs) with 5 tests (probe as a torch layer equals scikit-learn in the binary and multiclass case; a record's own descent aligns above 0.999 and a random update below 0.2; surrogate pool; option off leaves arguments and manifests unchanged): 167 pass. GPU smoke runs (2 rounds, both configurations, outside `results/`) complete with alignment from round 1. `analyze.py alignment` checked on synthetic folders. 32 runs started in tmux `q5b` (local `~/cia-laptop/q5b-worker.sh`, units `q5b-vanilla` then `q5b-pfl-vanilla`), analysis queued. |
 | 2026-12-03 04:52 | 32 runs complete (04:51; 0 failures; about 7.7 h, median about 1,700 s per run with two at once); `analyze.py alignment` ran from the tmux queue. Reproduce-first holds (0.723). **Reading: body attacker still too weak.** Vanilla (`q5b-vanilla`, 16 replicates): body alignment V = 0.521 [0.489, 0.554] (every 5th round 0.447); label-mix alignment 0.526; body probe loss 0.554; full-model loss 0.702 [0.655, 0.750]; full-model alignment 0.703 [0.626, 0.780] (every 5th round 0.501). Personalized (`q5b-pfl-vanilla`): body alignment 0.507, label-mix alignment 0.558 [0.515, 0.601], probe loss 0.505. Paired: E (pfl - vanilla, body alignment) -0.014 [-0.098, +0.070]; vanilla body alignment - full-model alignment -0.181 [-0.271, -0.092]. Accuracy: vanilla full model 0.802 (lowest client 0.596); personalized 0.894 (lowest client 0.738). |
+| 2026-12-03 10:44 | **Closed by the owner** (decision 12). |
