@@ -1,9 +1,9 @@
-Package: Q7-0, noise-channel pilot (CIA roadmap v4, Agent L; design memo `research/cia_roadmap_v4/proposals/NOISE_CHANNEL.md` on `docs/cia-v4-proposals`)
-status: gate reading **pilot passes** (2026-12-03 17:47); Q7 (matched accuracy) needs a new owner decision; waiting for the owner
+Package: Q7-0 noise-channel pilot, then Q7 matched accuracy (CIA roadmap v4, Agent L; design memo `research/cia_roadmap_v4/proposals/NOISE_CHANNEL.md` on `docs/cia-v4-proposals`)
+status: Q7-0 "pilot passes"; **Q7 opened 2026-12-03 (decision 14)**: PROTOCOL.md Section 6 fixed before any Q7 run; phase 1 (2x levels, 64 runs) then the interim futility check (Section 6.5), then phase 2 (96 runs) if it continues
 gate: "Metric privacy's blind noise-level attacker reaches top-decile AUC at least 0.65 at 8 active clients, and global DP's loss attacker (all candidates) is below 0.95." (memo Section 4, verbatim)
 machine: CUDA laptop (GPU at 50 W)
 cost: 96 runs (deviation 1); memo estimate 3-6 GPU-h for 48, so about 6-12 GPU-h; re-measured on the first runs
-next: owner decision on Q7 (or closing the direction)
+next: phase 1 runs; interim reading; Q7 gate
 needs from others: none
 
 ## Hypothesis
@@ -72,6 +72,24 @@ decimals, and stops otherwise.
 | `reports/cia_v4_q7_0_noise_channel.md` | report, after the gate |
 | Local only (`~/cia-laptop/`) | worker script, unit list, logs |
 
+## Q7 (decision 14; PROTOCOL.md Section 6)
+
+- **Hypothesis:** at 8 active clients metric privacy leaks more than global DP at matched accuracy, because its noise
+  level adds a channel global DP lacks.
+- **Design:** the pilot's design (8 active, design seed 2, `R = 32`, every round), global DP at 1x/2x/4x/8x and metric
+  privacy at 1x/2x/4x; the pilot's 1x runs are reused; 160 new runs. Targets from accuracies only (thirds of the
+  curves' overlap). **No private randomness is shared between worlds** (seeds per replicate; IN and OUT trials from
+  different replicates).
+- **Attackers and metrics:** gated attacker combined (calibrated loss at 51 checkpoints plus calibrated blind noise or
+  update size), the same for both mechanisms; loss-only, noise-only and top decile reported; A1's matched statistic with
+  the leave-one-block-out jackknife at 97.5% and the two-way bootstrap; `d'` ratio; lowest-client accuracy.
+- **Gate (verbatim):** "at one testable target, the all-candidate difference is at least +0.03 with its interval
+  above 0" ("metric privacy leaks more than global DP in small federations"); "the interval lies within +-0.03 at both
+  targets" ("equivalent"); otherwise "no detectable difference". A target outside a leave-one-block-out curve is not
+  testable. **Interim futility check** (owner's request, fixed before any run): after the 2x levels, stop if the
+  1x-2x estimate is below +0.01.
+- **Files:** as above, plus `interim_analysis.json`, `q7_analysis.json`; report Section 8.
+
 ## Log
 
 | Time | Entry |
@@ -81,3 +99,4 @@ decimals, and stops otherwise.
 | 2026-12-03 11:20 | First run complete in 389 s (two at once): 96 runs take about 5.2 h, done about 16:30. Replicate 0 of `q7-mp-r1x`: 50 rounds, no collapsed round, blind `sigma_hat` within 1.2% of the logged noise std on average (noise-to-signal ratio at least 3.25), final accuracy 0.664. |
 | 2026-12-03 11:45 | 6 of 96 complete, 0 failures. Steady state about 500 s per run with two at once (the first run, 389 s, was alone for its first 75 s); GPU at 100%, 50 W, 64 C. New estimate: done about 18:00. |
 | 2026-12-03 17:47 | 96 runs complete (17:46; 0 failures; median 488 s per run, two at once; 13.0 h summed run time). Queued analysis ran; reproduce-first holds (0.694). **Gate: pilot passes.** Metric privacy blind noise, top decile 0.669 [0.461, 0.877] (at least 0.65); global DP loss (51), all candidates 0.780 [0.760, 0.800] (below 0.95). Reported: blind equals oracle (0.581 / 0.669 against 0.582 / 0.668); global DP update size 0.609 / 0.589; combined minus loss on metric privacy +0.002 / +0.021; top-decile noise shifts +0.71, -4.18, -3.37, +3.24, +0.93%. FINDINGS.md; report `reports/cia_v4_q7_0_noise_channel.md`. |
+| 2026-12-03 23:20 | **Q7 opened** (decision 14). PROTOCOL.md Section 6 (levels, accuracy-only target rule, block-jackknife matched statistic, gate) and Section 6.5 (interim futility check, at the owner's request in chat: "if we dont have good results in mid training we can stop") fixed before any Q7 run. `analyze.py interim` / `q7`; 15 tests pass. Reproduce-first holds: P3 8-IN 0.694 and Q7-0's gate statistics 0.669 / 0.780 to 3 decimals. |

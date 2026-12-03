@@ -86,3 +86,51 @@ def test_deviation_1_power_16_against_32_replicates():
     assert [round(v, 3) for v in _planted(16, 0.0)] == [0.522, 0.087]
     assert [round(v, 3) for v in _planted(32, 0.05)] == [0.719, 0.005]
     assert [round(v, 3) for v in _planted(32, 0.0)] == [0.498, 0.071]
+
+
+# ---- Q7 (PROTOCOL.md Section 6) ----
+
+def test_targets_split_the_accuracy_overlap():
+    assert a.targets([0.70, 0.62, 0.55], [0.73, 0.66, 0.58, 0.45]) == [0.6, 0.65]
+    assert a.targets([0.70, 0.62], [0.73, 0.66], parts=2) == [0.68]
+    assert a.targets([0.9, 0.8], [0.7, 0.6]) == []
+
+
+def _gate(est, low, high, testable=True):
+    return {"gate": {"estimate": est, "low": low, "high": high, "testable": testable}}
+
+
+def test_q7_reading_follows_section_6_4():
+    assert a.q7_reading([_gate(0.035, 0.005, 0.06), _gate(0.0, -0.02, 0.02)]).startswith("metric privacy leaks more")
+    assert a.q7_reading([_gate(0.01, -0.02, 0.029), _gate(0.0, -0.025, 0.02)]) == "equivalent"
+    assert a.q7_reading([_gate(0.02, -0.01, 0.05), _gate(0.0, -0.02, 0.02)]) == "no detectable difference"
+    assert a.q7_reading([_gate(0.01, -0.02, 0.02), _gate(float("nan"), float("nan"), float("nan"), False)]) \
+        == "no detectable difference"
+
+
+def test_interim_reading_stops_only_below_futility():
+    assert a.interim_reading(_gate(0.009, -0.1, 0.1)).startswith("stopped")
+    assert a.interim_reading(_gate(0.01, -0.1, 0.1)) == "continue"
+    assert a.interim_reading(_gate(0.0, 0, 0, testable=False)).startswith("continue")
+
+
+def _curve(member, accs, aucs_shift, rng):
+    from research.cia_roadmap_v3.reanalysis import reanalyze as rz
+    points = []
+    for acc, shift in zip(accs, aucs_shift):
+        scores = rng.standard_normal(member.shape) + shift * member
+        points.append(rz.Scored(scores, member, np.full(member.shape[1], acc)))
+    return points
+
+
+def test_matched_block_finds_a_planted_difference_and_not_a_null():
+    member = a.expected_design()
+    rng = np.random.default_rng(3)
+    ref = _curve(member, [0.73, 0.66, 0.58, 0.45], [1.0, 0.9, 0.8, 0.7], rng)
+    same = _curve(member, [0.70, 0.62, 0.55], [0.97, 0.87, 0.82], rng)
+    more = _curve(member, [0.70, 0.62, 0.55], [1.6, 1.5, 1.4], rng)
+    null = a.matched_block(same, ref, 0.62, resamples=50)
+    leak = a.matched_block(more, ref, 0.62, resamples=50)
+    assert null["gate"]["testable"] and null["gate"]["low"] < 0 < null["gate"]["high"]
+    assert leak["gate"]["estimate"] > 0.05 and leak["gate"]["low"] > 0
+    assert not a.matched_block(same, ref, 0.80, resamples=10)["gate"]["testable"]

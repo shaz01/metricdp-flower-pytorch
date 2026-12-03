@@ -80,3 +80,54 @@ estimate and both ends match to 3 decimals.
 Global DP's blind update-size attacker (attacker 3 on `q7-gdp-r1x`); vanilla's loss attacker; the combined attacker
 on both DP configurations; per-round noise shift of the top-decile candidates (IN minus OUT mean of `sigma_hat`, in
 percent of the OUT mean). None of these changes the reading.
+
+## 6. Q7: matched accuracy at 8 active clients (decision 14)
+
+Fixed 2026-12-03, after Q7-0's gate and before any Q7 run. Q7-0's runs are reused unchanged (same design).
+
+### 6.1 Runs
+
+Same flags as Section 1 (8 active, replicates 0-31, every round). New configurations, 32 runs each (160 in all), in this
+order:
+
+| Order | Config | Flags |
+|---|---|---|
+| 1 | `q7-mp-r2x` | `--privacy metric-privacy --noise-ratio 0.003092` |
+| 2 | `q7-gdp-r2x` | `--privacy global-dp --noise-ratio 0.003092` |
+| 3 | `q7-mp-r4x` | `--privacy metric-privacy --noise-ratio 0.006184` |
+| 4 | `q7-gdp-r4x` | `--privacy global-dp --noise-ratio 0.006184` |
+| 5 | `q7-gdp-r8x` | `--privacy global-dp --noise-ratio 0.012368` |
+
+Curves: metric privacy {1x, 2x, 4x}; global DP {1x, 2x, 4x, 8x} (A1's convention: DP levels only, no vanilla point).
+
+### 6.2 Targets (accuracy only)
+
+From mean final accuracies over all 32 replicates, before any attack score of a new run is read: the overlap of the
+two curves' accuracy ranges `[lo, hi]`; targets `t1 = lo + (hi - lo) / 3` and `t2 = lo + 2 (hi - lo) / 3`, rounded to
+3 decimals. A target outside any leave-one-block-out curve is **not testable** (A1's rule).
+
+### 6.3 Statistic and attackers
+
+A1's matched statistic, metric privacy minus global DP, all candidates. Interval: leave-one-block-out jackknife (8
+blocks of 4 replicates; the 8-IN design has no complementary pairs), 97.5%, t with 7 df; the two-way bootstrap
+alongside. **Gated attacker: combined**, the sum of the calibrated loss score (51 checkpoints) and the calibrated blind
+noise score (round mean of `sigma_hat`; for global DP its update size), identical for both mechanisms. Reported:
+loss-only, noise-only, top decile, `d'` ratio (reference AUC at least 0.55), lowest-client accuracy at the targets.
+
+### 6.4 Gate (memo Section 4, verbatim)
+
+- **"metric privacy leaks more than global DP in small federations":** at one testable target, the all-candidate
+  difference is at least +0.03 with its interval above 0;
+- **"equivalent":** the interval lies within +-0.03 at both targets;
+- otherwise **"no detectable difference"**.
+
+### 6.5 Interim futility check (owner, 2026-12-03: "if we dont have good results in mid training we can stop")
+
+After orders 1 and 2 complete (64 runs), the workers stop at their next run boundary (STOP file) and `analyze.py
+interim` computes the gated statistic on the 1x-2x curves only, at one interim target: the midpoint of their accuracy
+overlap (accuracy only, rounded to 3 decimals).
+- If the interim estimate is **below +0.01**, Q7 **stops for futility**: reading "stopped: no sign that metric privacy
+  leaks more" (no "equivalent" claim, since the full curves were not run).
+- Otherwise, or if the interim target is not testable, orders 3-5 run and the gate of 6.4 is read on the full curves.
+- Stopping can only end the "leaks more" question; it never yields a positive claim, so it does not raise the false
+  positive rate of 6.4. The interim number is reported either way.

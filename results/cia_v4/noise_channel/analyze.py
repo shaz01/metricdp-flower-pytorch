@@ -1,6 +1,8 @@
 """Roadmap v4 Q7-0 analysis (``PROTOCOL.md``): metric privacy's noise level at 8 active clients.
 
-    PYTHONPATH="$PWD" uv run --no-sync python -m results.cia_v4.noise_channel.analyze
+    PYTHONPATH="$PWD" uv run --no-sync python -m results.cia_v4.noise_channel.analyze           # Q7-0 gate
+    PYTHONPATH="$PWD" uv run --no-sync python -m results.cia_v4.noise_channel.analyze interim   # Q7, Section 6.5
+    PYTHONPATH="$PWD" uv run --no-sync python -m results.cia_v4.noise_channel.analyze q7        # Q7, Section 6.4
 
 Stops unless P3's 8-IN follow-up AUC reproduces to 3 decimals (Section 4), then scores the three configurations and
 writes ``analysis.json`` with the gate's reading.
@@ -8,15 +10,18 @@ writes ``analysis.json`` with the gate's reading.
 from __future__ import annotations
 
 import json
+import math
+from statistics import NormalDist
 from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
 
-from experiments.cia.audit_attacks import calibrated_scores, roc_auc, tpr_at_fpr
+from experiments.cia.audit_attacks import GATE_LEVEL, _jackknife_interval, calibrated_scores, roc_auc, tpr_at_fpr
+from research.cia_roadmap_v3.reanalysis import reanalyze as rz
 from results.cia_v2.randomized_inclusion.analysis import load_audit
 from results.cia_v2.randomized_inclusion.runner import design_matrix
-from results.cia_v3.robustness.analyze import block_jackknife, in_count_summary
+from results.cia_v3.robustness.analyze import block_jackknife, blocks_of, in_count_summary
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
@@ -176,6 +181,117 @@ def score(runs):
     return out
 
 
+# ---- Q7: matched accuracy at 8 active clients (PROTOCOL.md Section 6) ----
+
+MP_CURVE = ("q7-mp-r1x", "q7-mp-r2x", "q7-mp-r4x")
+GDP_CURVE = ("q7-gdp-r1x", "q7-gdp-r2x", "q7-gdp-r4x", "q7-gdp-r8x")
+INTERIM_MP, INTERIM_GDP = MP_CURVE[:2], GDP_CURVE[:2]
+MARGIN = 0.03
+FUTILITY = 0.01
+Q7_PILOT_GATE = (0.669, 0.780)  # reproduce-first: Q7-0's committed gate statistics
+
+
+def combined(runs, which="combined"):
+    """Scored point for one configuration: calibrated loss (51), calibrated blind noise (round mean), or their sum."""
+    c = len(runs.candidates)
+    loss = calibrated_scores(runs.losses, runs.membership)
+    noise = calibrated_scores(broadcast(round_mean(runs.sigma_hat), c), runs.membership)
+    scores = {"combined": loss + noise, "loss": loss, "noise": noise}[which]
+    return rz.Scored(scores, runs.membership, runs.accuracy)
+
+
+def targets(mp_acc, gdp_acc, parts=3):
+    """Accuracy-only targets at the 1/parts, ..., (parts-1)/parts points of the curves' accuracy overlap."""
+    lo, hi = max(min(mp_acc), min(gdp_acc)), min(max(mp_acc), max(gdp_acc))
+    if lo >= hi:
+        return []
+    return [round(lo + k * (hi - lo) / parts, 3) for k in range(1, parts)]
+
+
+def matched_block(mech, ref, target, subset=None, resamples=2000, seed=20261203):
+    """A1's matched statistic with the leave-one-block-out jackknife (the 8-IN design has no complementary pairs)."""
+    if subset is not None:
+        mech = [rz.Scored(p.scores[subset], p.membership[subset], p.accuracy) for p in mech]
+        ref = [rz.Scored(p.scores[subset], p.membership[subset], p.accuracy) for p in ref]
+    candidates, replicates = mech[0].scores.shape
+    rows = np.arange(candidates)[:, None]
+    estimate = rz.curve_at(mech, target) - rz.curve_at(ref, target)
+    leave = [(rows, np.setdiff1d(np.arange(replicates), b)[None, :]) for b in blocks_of(replicates)]
+    values = np.array([rz.curve_at(mech, target, i) - rz.curve_at(ref, target, i) for i in leave])
+    if np.isnan(estimate) or np.isnan(values).any():
+        gate = {"estimate": float(estimate), "low": float("nan"), "high": float("nan"), "testable": False}
+    else:
+        iv = _jackknife_interval(estimate, values, GATE_LEVEL)
+        gate = {"estimate": iv.estimate, "low": iv.low, "high": iv.high, "testable": True}
+    rng = np.random.default_rng(seed)
+    draws = []
+    for _ in range(resamples):
+        index = (rng.integers(0, candidates, candidates)[:, None], rng.integers(0, replicates, replicates)[None, :])
+        draws.append(rz.curve_at(mech, target, index) - rz.curve_at(ref, target, index))
+    draws = np.array(draws)
+    finite = draws[np.isfinite(draws)]
+    two_way = [float(x) for x in np.percentile(finite, [2.5, 97.5])] if len(finite) else [float("nan")] * 2
+    m, r = rz.curve_at(mech, target), rz.curve_at(ref, target)
+    ratio = (math.sqrt(2) * NormalDist().inv_cdf(m)) / (math.sqrt(2) * NormalDist().inv_cdf(r)) \
+        if r >= 0.55 and np.isfinite(m) else None
+    return {"target": target, "mechanism_auc": m, "reference_auc": r, "gate": gate,
+            "two_way": {"low": two_way[0], "high": two_way[1], "bracketed": int(len(finite))}, "dprime_ratio": ratio}
+
+
+def q7_reading(rows):
+    testable = [r for r in rows if r["gate"]["testable"]]
+    if any(r["gate"]["estimate"] >= MARGIN and r["gate"]["low"] > 0 for r in testable):
+        return "metric privacy leaks more than global DP in small federations"
+    if len(testable) == len(rows) == 2 and all(-MARGIN <= r["gate"]["low"] and r["gate"]["high"] <= MARGIN
+                                               for r in testable):
+        return "equivalent"
+    return "no detectable difference"
+
+
+def interim_reading(row):
+    if not row["gate"]["testable"]:
+        return "continue (interim target not testable)"
+    return "stopped: no sign that metric privacy leaks more" if row["gate"]["estimate"] < FUTILITY else "continue"
+
+
+def reproduce_pilot():
+    noise = score(load(MP))["blind_noise"]["top_decile"]["estimate"]
+    loss = score(load(GDP))["loss_51"]["all"]["estimate"]
+    got = (round(noise, 3), round(loss, 3))
+    if got != Q7_PILOT_GATE:
+        raise SystemExit(f"reproduction failed: Q7-0 gate {got} != {Q7_PILOT_GATE}")
+    return {"noise_top_decile_mp": got[0], "loss_all_gdp": got[1]}
+
+
+def q7(interim=False):
+    out = {"reproduced_p3_in8": reproduce(), "reproduced_q7_0": reproduce_pilot()}
+    mp_names, gdp_names = (INTERIM_MP, INTERIM_GDP) if interim else (MP_CURVE, GDP_CURVE)
+    runs = {n: load(n) for n in mp_names + gdp_names}
+    acc = {n: float(r.accuracy.mean()) for n, r in runs.items()}
+    out["accuracy"] = acc
+    out["lowest_client"] = {n: float(np.nanmean(r.lowest_client)) for n, r in runs.items()}
+    ts = targets([acc[n] for n in mp_names], [acc[n] for n in gdp_names], parts=2 if interim else 3)
+    out["targets"] = ts
+    top = runs[mp_names[0]].top
+    for which in ("combined", "loss", "noise"):
+        mech = [combined(runs[n], which) for n in mp_names]
+        ref = [combined(runs[n], which) for n in gdp_names]
+        out[which] = [matched_block(mech, ref, t) for t in ts]
+        out[which + "_top_decile"] = [matched_block(mech, ref, t, subset=top) for t in ts]
+    if interim:
+        out["reading"] = interim_reading(out["combined"][0]) if ts else "continue (no accuracy overlap)"
+        out["futility_threshold"] = FUTILITY
+        name = "interim_analysis.json"
+    else:
+        out["reading"] = q7_reading(out["combined"])
+        out["margin"] = MARGIN
+        name = "q7_analysis.json"
+    (HERE / name).write_text(json.dumps(out, indent=1) + "\n")
+    print(json.dumps({"targets": ts, "accuracy": acc, "reading": out["reading"],
+                      "combined": [r["gate"] for r in out["combined"]]}, indent=1))
+    return out
+
+
 def main():
     result = {"reproduced_p3_in8": reproduce(), "replicates": list(REPLICATES), "active": IN_COUNT}
     for config in (MP, GDP, VANILLA):
@@ -193,4 +309,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+    mode = sys.argv[1] if len(sys.argv) > 1 else "pilot"
+    {"pilot": main, "interim": lambda: q7(interim=True), "q7": q7}[mode]()
