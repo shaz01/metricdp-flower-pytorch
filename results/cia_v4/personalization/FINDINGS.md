@@ -66,3 +66,37 @@ that does not refit a probe at every checkpoint, the label-mix surrogate, or the
 
 Accuracy: control full model 0.804 (client mean 0.805, lowest client 0.607), probe 0.851; pilot personalized 0.893
 (lowest client 0.726).
+
+## Section 7: update-alignment body attacker (ROADMAP decision 11)
+
+32 runs (`q5b-vanilla`, `q5b-pfl-vanilla`, replicates 0-15, 8 complementary pairs), complete 2026-12-03 04:51;
+`alignment_analysis.json` (from `analyze.py alignment`). Reproduce-first holds (M2 vanilla 0.723). Pair jackknife at
+97.5%.
+
+| Configuration | Attacker | All rounds | Every 5th round | TPR at 1% / 5% FPR |
+|---|---|---|---|---|
+| vanilla | **body alignment (V)** | **0.521 [0.489, 0.554]** | 0.447 [0.381, 0.513] | 0.016 / 0.047 |
+| vanilla | label-mix alignment | 0.526 [0.440, 0.612] | 0.494 [0.437, 0.551] | 0.016 / 0.043 |
+| vanilla | body probe loss | 0.554 [0.469, 0.638] | 0.542 [0.458, 0.626] | 0.020 / 0.047 |
+| vanilla | full-model loss (standard) | 0.702 [0.655, 0.750] | 0.696 [0.657, 0.735] | 0.031 / 0.164 |
+| vanilla | full-model alignment | 0.703 [0.626, 0.780] | 0.501 [0.390, 0.612] | 0.062 / 0.191 |
+| personalized | body alignment | 0.507 [0.449, 0.565] | 0.525 [0.470, 0.580] | 0.020 / 0.062 |
+| personalized | label-mix alignment | 0.558 [0.515, 0.601] | 0.526 [0.466, 0.587] | 0.031 / 0.070 |
+| personalized | body probe loss | 0.505 [0.425, 0.584] | 0.486 [0.424, 0.549] | 0.012 / 0.059 |
+
+Paired: E = personalized - vanilla (body alignment) -0.014 [-0.098, +0.070]; personalized - vanilla (label-mix
+alignment) +0.032 [-0.046, +0.111]; vanilla body alignment - full-model loss -0.181 [-0.240, -0.122]; vanilla body
+alignment - full-model alignment -0.181 [-0.271, -0.092].
+
+**Reading (Section 7.4, fixed before the runs): "body attacker still too weak"** (V 0.521 < 0.65). Nothing is learned
+about personalization; Q5 closes.
+
+What the run does show (reported, not part of the reading):
+- The alignment idea works on the full model: with the model's own head and all parameters, update alignment over all
+  50 rounds reaches 0.703, as strong as the standard loss attacker (0.702). Every 5th round alone it is at chance
+  (0.501): the signal is spread over consecutive rounds.
+- Through a public probe head, restricted to the body, the same idea falls to chance (0.521), 0.181 below the full model
+  on the same runs. Whatever carries the client in this CNN is not reachable through a head fitted on public data. This
+  is consistent with the pilot and control, and it means a participant without the clients' heads has, so far, no
+  attacker on the released body: personalization's effect cannot be measured with the attackers built here.
+- Personalized accuracy 0.894 (lowest client 0.738) against vanilla's 0.802 (lowest client 0.596).

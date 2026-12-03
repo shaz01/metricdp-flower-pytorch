@@ -3,7 +3,8 @@
 Package Q5 of `research/cia_roadmap_v4/ROADMAP.md` (direction G4), Agent L, branch `feature/cia-v4-personalization`,
 on the CUDA laptop (GPU at 50 W). Pilot gate "no leakage to defend"; closed by the owner on 2026-12-02 (ROADMAP Section
 10 decision 9, recorded on `feature/cia-v4-every-round`): the screen does not open. Reopened for one control (decision
-10); its reading, "probe attacker too weak", is in Section 8. Not merged by Agent L.
+10); its reading, "probe attacker too weak", is in Section 8. A stronger body attacker followed (decision 11, Section 9):
+"body attacker still too weak". Not merged by Agent L.
 
 All numbers come from committed artifacts in `results/cia_v4/personalization/`: `STATE.md` (design and log),
 `PROTOCOL.md` (fixed before any code or run), `analysis.json` (from `analyze.py`), `FINDINGS.md`, and the 8 runs in
@@ -105,3 +106,27 @@ Paired at 51 checkpoints: pilot minus control (probe) -0.034 [-0.222, +0.153]; c
 is at chance (0.505). The pilot's "no leakage to defend" is therefore a property of the attacker, not evidence that
 personalization hides clients. Whether body-only release is a defense remains open; testing it needs a stronger
 attacker on the released body. Cost: 8 runs, 16:57 to 18:43 with two at once.
+
+## 9. Stronger body attacker: update alignment (decision 11)
+
+Fixed before any code or run (`PROTOCOL.md` Section 7). At every round the attacker fits the probe on the previous
+released body, takes the gradient of the target's shadow loss through the probe head with respect to the body, and
+measures its cosine with the released body's change; the 50-round trajectory goes into the calibrated attacker.
+Validated first on vanilla (V at least 0.65), then the paired effect of personalization. 32 runs (vanilla and
+personalized, replicates 0-15), new default-off runner option `--scoring alignment` (training unchanged; 167 tests
+pass). Source: `alignment_analysis.json`.
+
+| Runs | Attacker | AUC, all rounds [97.5%] |
+|---|---|---|
+| vanilla | body alignment (V) | 0.521 [0.489, 0.554] |
+| vanilla | full-model loss (standard) | 0.702 [0.655, 0.750] |
+| vanilla | full-model alignment | 0.703 [0.626, 0.780] |
+| personalized | body alignment | 0.507 [0.449, 0.565] |
+| personalized | label-mix alignment | 0.558 [0.515, 0.601] |
+
+E (personalized - vanilla, body alignment): -0.014 [-0.098, +0.070].
+
+**Reading: "body attacker still too weak"; Q5 closes by its own rule.** Update alignment is as strong as the standard
+attacker on the full model (0.703 against 0.702) but at chance through a public probe head on the body (0.521). The
+attackers built here cannot reach a client's footprint in a released body without the clients' heads, so whether
+body-only release is a defense stays unmeasured. Cost: 32 runs, 21:11 to 04:51 (about 7.7 h) with two at once.
