@@ -1,9 +1,9 @@
 # Research findings: client inference against metric privacy in federated learning (v2 to v4)
 
-Results handoff for CIA roadmap v4 (package R2), written 2026-12-03 by Agent L. Every experimental v4 package has
-reached its gate and been closed by the owner (ROADMAP Section 10 decisions 4, 6, 7, 12). **Draft until the owner closes
-Q2 (paper tables and figures) and Q3 (sampling write-up)**, which are waiting for review; their numbers are final. It
-is cumulative: it carries forward the v3 handoff (`research/cia_roadmap_v3/RESULTS_HANDOFF.md`, itself cumulative over
+Results handoff for CIA roadmap v4 (package R2), written 2026-12-03 by Agent L. Every package of the v4 roadmap has
+reached its gate and been closed by the owner (ROADMAP Section 10 decisions 4, 6, 7, 12, 13); final since decision 13
+closed Q2 and Q3. One later pilot, Q7-0 (decision 13, from the design memo in Section 9 question 3), was running when
+this was finalized; its result is not in this handoff. It is cumulative: it carries forward the v3 handoff (`research/cia_roadmap_v3/RESULTS_HANDOFF.md`, itself cumulative over
 v2) and adds every v4 result.
 
 **Purpose.** A self-contained input for planning what comes after v4. Every number is quoted from a committed report or
@@ -15,7 +15,8 @@ it says so.
 **Where the v4 work lives.** Agent L never merges into `master` (ROADMAP Section 7). Each package's code, data and
 report are on its branch: `feature/cia-v4-every-round` (Q1; also STATUS and the ROADMAP decisions),
 `feature/cia-v4-paper` (Q2), `feature/cia-v4-sampling` (Q3), `feature/cia-v4-label-channel` (Q4),
-`feature/cia-v4-personalization` (Q5), `feature/cia-v4-cohort` (Q6a-0).
+`feature/cia-v4-personalization` (Q5), `feature/cia-v4-cohort` (Q6a-0); the noise-channel memo is on
+`docs/cia-v4-proposals` and its pilot on `feature/cia-v4-noise-channel` (Q7-0).
 
 ## 0. Summary
 
@@ -276,13 +277,13 @@ Not re-run after 2026-11-28. The cohort-decoding attack's literature hits are in
 |---|---|
 | Paper form (v4 decision 1) | **Approved:** audit paper with a "what does and does not beat it" section |
 | Q1 every-round A-3 | Closed (decision 4) |
-| Q2 paper tables and figures | Report `reports/cia_v4_paper_tables.md` (42 matched rows, 41 reproduced, 1 not testable) and two figures; **waiting for the owner to close** |
-| Q3 sampling write-up | `results/cia_v4/sampling/WRITEUP.md`; **waiting for the owner to close**; Q3-T (100 rounds) not opened (decision 7) |
+| Q2 paper tables and figures | Closed (decision 13): report `reports/cia_v4_paper_tables.md` (42 matched rows, 41 reproduced, 1 not testable) and two figures |
+| Q3 sampling write-up | Closed (decision 13): `results/cia_v4/sampling/WRITEUP.md`; Q3-T (100 rounds) not opened (decision 7) |
 | Q4 label channel | Closed, not testable (decision 7); direction closed |
 | Q5 personalization | Closed (decision 12) after pilot, control and the stronger body attacker |
 | Q6 cohort decoding | Q6a-0 bounded, accepted (decision 6); Q6a and Q6b closed |
 | Merges | None by Agent L; every v4 branch waits for the owner |
-| GPU | Idle; no GPU package open |
+| Q7-0 noise-channel pilot | **Opened (decision 13), running** at the time of writing: metric privacy's noise level at 8 active clients (`results/cia_v4/noise_channel/PROTOCOL.md`; 96 runs). Q7 (matched accuracy) needs a further decision |
 
 ## 9. Questions for future direction planning
 
@@ -296,8 +297,10 @@ This section goes beyond the reports: it lists questions the results raise, not 
    personalized heads' outputs (a stronger threat model), or one that fits the head from the target's shadow sample
    rather than public data. Both change the threat model and would need an owner decision.
 3. **Metric privacy's noise level in cross-silo FL.** A-4's side channel is strong at 3-8 clients and gone at 32. A
-   cross-silo design (few large clients, the paper's own regime) is where metric privacy is most likely deployed; a
-   design memo on that attack was listed in decision 12 and is not yet written.
+   cross-silo design (few large clients, the paper's own regime) is where metric privacy is most likely deployed; the
+   design memo `research/cia_roadmap_v4/proposals/NOISE_CHANNEL.md` (`docs/cia-v4-proposals`) estimates, from committed
+   runs, that the noise level alone identifies the largest clients at AUC 0.72-0.76 at 6-8 clients; its pilot Q7-0 was
+   opened by decision 13.
 4. **Blind schedule inference with longer training (Q3-T).** The model predicts 0.57 at 100 rounds and 0.66 at 500; a
    100-round test would check the extrapolation out of sample.
 5. **Update alignment as a general every-round attacker.** It equals the loss attacker on full models (0.703 against
