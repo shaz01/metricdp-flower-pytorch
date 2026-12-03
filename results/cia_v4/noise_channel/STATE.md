@@ -1,0 +1,79 @@
+Package: Q7-0, noise-channel pilot (CIA roadmap v4, Agent L; design memo `research/cia_roadmap_v4/proposals/NOISE_CHANNEL.md` on `docs/cia-v4-proposals`)
+status: opened 2026-12-03 (ROADMAP Section 10 decision 13, recorded on `feature/cia-v4-every-round`); protocol and analysis code before any run
+gate: "Metric privacy's blind noise-level attacker reaches top-decile AUC at least 0.65 at 8 active clients, and global DP's loss attacker (all candidates) is below 0.95." (memo Section 4, verbatim)
+machine: CUDA laptop (GPU at 50 W)
+cost: 96 runs (deviation 1); memo estimate 3-6 GPU-h for 48, so about 6-12 GPU-h; re-measured on the first runs
+next: smoke run, then the 96 runs in tmux
+needs from others: none
+
+## Hypothesis
+
+In a federation of 8 active clients, metric privacy's noise level (set by the maximum pairwise client distance) moves
+by several percent with the largest clients, so a blind observer of the released updates can tell whether a large
+client took part (memo Section 2: top-decile oracle AUC 0.715-0.756 at 8 clients, estimated from 32-client runs).
+If the pilot confirms the channel while the loss attacker is not saturated, a matched-accuracy test (Q7) can ask
+whether metric privacy leaks more than global DP in small federations.
+
+## Design
+
+- EuroSAT, M2's regime (48 slots, label-Dirichlet 0.3, layout 42, 50 rounds, 5 local epochs, clip 5, equal weights),
+  randomized inclusion, `design_seed = 2`, `R = 32` design, all replicates 0-31 (deviation 1, PROTOCOL.md Section 1:
+  the memo's 16 cannot read the gate), every round logged
+  (`--checkpoint-every 1`).
+- **8 active clients:** `--in-count 8 --always-in-count 0`. The runner's block design puts 8 of the 32 candidates IN
+  per replicate; each block of 4 replicates includes every candidate once, so each candidate is IN in 8 and OUT in 24
+  (256 IN and 768 OUT trials).
+- Configurations (96 runs): `q7-vanilla` (no noise), `q7-mp-r1x` (metric privacy, noise ratio 0.001546) and
+  `q7-gdp-r1x` (global DP, noise ratio 0.001546), the 1x level of M2 and P3.
+- **No private randomness is shared between worlds:** each replicate draws its own client and noise seeds from
+  `(design_seed, j)`; a candidate's IN and OUT trials come from different replicates. Public randomness (layout,
+  initial model, evaluation sets) is shared.
+- No training code changes: the runner on `master` already has `--in-count`, `--always-in-count` and
+  `--checkpoint-every`, and logs the released update norm, the parameter count and metric privacy's noise std.
+
+## Attackers and metrics
+
+- **Loss attacker:** the v2 calibrated attacker on the target's shadow-loss trajectory at all 51 checkpoints (gated)
+  and at the standard 11 (reported).
+- **Blind noise-level attacker (gated):** per round `sigma_hat_t = ||Delta_t|| / sqrt(D)` from the logged released
+  update norm and parameter count; the feature is its mean over rounds 1-50 (A2's primary feature), given to every
+  candidate in the run and scored by the same calibrated attacker. A collapsed round counts as norm 0 (A2's
+  amendment). One dimension, because the attacker's pooled direction cancels on a 50-round run-level vector
+  (PROTOCOL.md Section 2; the vector is reported as a sensitivity check).
+- **Reported, not gated:** oracle noise attacker on metric privacy's logged noise std (round mean); combined attacker
+  (sum of the loss and blind-noise calibrated scores); the same blind feature on
+  global DP (its update-size effect); accuracy and lowest-client accuracy.
+- AUC over all candidates and over the 5 top-decile candidates; TPR at 1% and 5% FPR; intervals by P3's
+  leave-one-block-out jackknife (8 blocks of 4 replicates, 97.5%, t with 7 df), wide at this size and reported only.
+  The gate reads point estimates.
+
+## Gate (verbatim, memo Section 4)
+
+"Metric privacy's blind noise-level attacker reaches top-decile AUC at least 0.65 at 8 active clients, and global
+DP's loss attacker (all candidates) is below 0.95."
+- First condition fails: "no channel at 8 clients"; the direction closes.
+- Second condition fails: "saturated"; a 16-client pilot would be the only alternative and needs a new decision.
+- Both hold: "pilot passes"; Q7 (matched accuracy) needs a new owner decision.
+- Operational reading (fixed here, before any run): "global DP's loss attacker" is the 51-checkpoint calibrated
+  attacker, all candidates, point estimate; both conditions read on point estimates. No target is untestable in the
+  pilot (no matched-accuracy statistic).
+
+## Reproduce first
+
+Before any new number, `analyze.py` recomputes P3's 8-IN follow-up (`p3-gdp-r2x-in8`, 24 active) with P3's own
+`in_count_summary`: all-candidate AUC 0.694 [0.647, 0.742] (`results/cia_v3/robustness/analysis_follow_up.json`), to 3
+decimals, and stops otherwise.
+
+## Files
+
+| Path | Content |
+|---|---|
+| `results/cia_v4/noise_channel/` | STATE, PROTOCOL, `analyze.py`, `tests/`, `analysis.json`, FINDINGS, run folders in `results/` (complete, manifest, measurements, provenance, run JSON) |
+| `reports/cia_v4_q7_0_noise_channel.md` | report, after the gate |
+| Local only (`~/cia-laptop/`) | worker script, unit list, logs |
+
+## Log
+
+| Time | Entry |
+|---|---|
+| 2026-12-03 11:35 | Opened (decision 13). PROTOCOL.md, `analyze.py`, tests. Reproduce-first holds: P3's `p3-gdp-r2x-in8` 0.694 [0.647, 0.742] to 3 decimals. **Before any run, two design fixes found by the unit tests:** (1) the gated noise feature is the round mean of `sigma_hat` (the pooled direction cancels on the 50-round vector: planted channel 0.43); (2) deviation 1, all 32 replicates (96 runs): at 16 the attacker recovers 0.606 of a planted channel with a null spread of 0.522 +- 0.087; at 32, 0.719 and 0.498 +- 0.071. Gate unchanged. |
