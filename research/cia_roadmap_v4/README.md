@@ -12,6 +12,7 @@ Read in this order:
 | `NOVELTY_REFRESH.md` | Questions N1-N8 against the literature to 2026-11-28. Metric privacy is still unaudited (3 citing works, none evaluates it); the schedule-secrecy principle is known, the measured gap is not; personalization, correlated noise and FL-PATE have no client-inference evaluation at matched accuracy. Evidence in `tables/novelty_v4.csv`, BibTeX in `references_v4.bib` |
 | `DIRECTIONS.md` | Eight directions (G1-G8), scored, with the noise-side/signal-side observation that organizes them (`tables/direction_scores_v4.csv`) |
 | `PROPOSAL.md` | A new threat (cohort decoding: reading each round's cohort label mix from the released models to recover the sampling schedule) and a matching defense (histogram-balanced secret cohorts), with zero-GPU evidence (`diagnostics/cohort_decoding.py`) and gated tests (package Q6) |
+| `RESULTS_HANDOFF.md` | **R2, the cumulative v2-v4 results handoff** (draft until the owner closes Q2 and Q3; branch `docs/cia-v4-handoff`). Headline numbers checked against each package branch by `handoff/check_numbers.py` (`tables/handoff_v4_number_check.csv`, 92 of 92) |
 | `ROADMAP.md` | The v4 programme: owner decisions (proposed defaults), measurement standard v4, packages Q1-Q5 and R2 with gates and caps, agent prompts |
 
 Figures (`figures/`):

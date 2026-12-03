@@ -1,0 +1,335 @@
+# Research findings: client inference against metric privacy in federated learning (v2 to v4)
+
+Results handoff for CIA roadmap v4 (package R2), written 2026-12-03 by Agent L. Every experimental v4 package has
+reached its gate and been closed by the owner (ROADMAP Section 10 decisions 4, 6, 7, 12). **Draft until the owner closes
+Q2 (paper tables and figures) and Q3 (sampling write-up)**, which are waiting for review; their numbers are final. It
+is cumulative: it carries forward the v3 handoff (`research/cia_roadmap_v3/RESULTS_HANDOFF.md`, itself cumulative over
+v2) and adds every v4 result.
+
+**Purpose.** A self-contained input for planning what comes after v4. Every number is quoted from a committed report or
+analysis file (Section 10); the headline numbers are checked against their sources by `handoff/check_numbers.py`
+(`tables/handoff_v4_number_check.csv`: 92 of 92 match at the quoted precision, read from each package branch
+with `git show`). Nothing here is new; where this document goes beyond the reports (Section 9),
+it says so.
+
+**Where the v4 work lives.** Agent L never merges into `master` (ROADMAP Section 7). Each package's code, data and
+report are on its branch: `feature/cia-v4-every-round` (Q1; also STATUS and the ROADMAP decisions),
+`feature/cia-v4-paper` (Q2), `feature/cia-v4-sampling` (Q3), `feature/cia-v4-label-channel` (Q4),
+`feature/cia-v4-personalization` (Q5), `feature/cia-v4-cohort` (Q6a-0).
+
+## 0. Summary
+
+A published federated-learning (FL) defense, "metric privacy" (Sáinz-Pardo Díaz et al., *Knowledge-Based Systems*
+343:115993, 2026), scales server-side Gaussian noise by the maximum pairwise distance between client models. It
+reports better accuracy than global differential privacy (DP) and protection against client inference attacks (CIA)
+comparable to it. This project audited both claims, then searched for attacks and defenses that change the picture.
+
+**What holds (the audit), now including v4:**
+1. **At matched accuracy, metric privacy leaks like global DP, in three settings and with every round observed.**
+   EuroSAT at 0.740: -0.000 [-0.019, 0.018] with the standard attacker, +0.008 [-0.010, +0.027] with an every-round
+   attacker on both mechanisms (Q1). At 0.660 the every-round attacker finds it at most about 0.03 AUC leakier (+0.015
+   [+0.000, +0.030]), at the edge of the design's resolution. CIFAR-10 and the frozen-feature head are equivalent
+   (v3). `d'` ratios over all testable cells: 0.93-1.09.
+2. **The paper's protection claim fails in its own setting** (v3, A-7): calibrated AUC 0.973-1.000 under both
+   mechanisms; the paper's statistic is a single draw.
+
+**What does not hold (defenses), now including v4:**
+3. **Client subsampling protects only while the schedule is secret.** Under T-A (secret schedule) the composite leaks
+   about 0.10-0.13 AUC less than metric privacy on EuroSAT, against every schedule-blind attacker tried, including one
+   that decodes each round's cohort label mix (Q6a-0, bounded). Under T-B (schedule known) it leaks more (+0.097
+   [+0.042, +0.151]). It does not replicate on CIFAR-10 and gives nothing in the formal regime.
+4. **Hiding the label mix does not beat global DP** (Q4): the prior-neutral update is -0.032 [-0.079, +0.015] at 0.843
+   and +0.007 [-0.028, +0.043] at 0.714 on the frozen head; which classes a client has stays visible.
+5. **Personalization (body-only release) could not be evaluated** (Q5): no attacker built here reaches a client through
+   a released body without the client's head (body update alignment 0.521 on vanilla runs where the full-model
+   attacker reaches 0.703).
+
+**New attacks tried in v4:** the every-round attacker raises every mechanism by about 0.01-0.04 AUC but not the
+difference between them (Q1); the cohort-decoding attack is bounded (realized per-round `d'` 0.495 against 0.8
+needed; adds nothing over a blind attacker, Q6a-0); update alignment matches the loss attacker on full models (0.703
+against 0.702) but fails through a public probe head (Q5).
+
+**Paper form** (v4 decision 1, approved 2026-11-28): an audit paper with a "what does and does not beat it" section;
+no new-mechanism claim. v4's results support that form and add no positive defense.
+
+## 1. Setting
+
+Sections 1.1-1.4 of the v3 handoff are unchanged (mechanisms, threat model, measurement standard v2/v3, data and
+models). v4 adds:
+
+### 1.1 Threat models for sampling mechanisms (v4 decision 2)
+
+- **T-A, curious participant, secret schedule.** Sees every released global model and holds the target's shadow
+  sample (10% of its records); the server samples privately.
+- **T-B, schedule-knowing.** As T-A, plus the target's participation schedule (server, colluder, or a protocol that
+  reveals participation). v3 decision 8 stays true for T-B.
+
+### 1.2 Measurement standard v4 (ROADMAP Section 2)
+
+- A1's matched statistic, pair jackknife at 97.5% (gated), two-way bootstrap alongside; "beats" unchanged (at least
+  0.05 lower, interval below 0, `R = 32`).
+- **`d'` ratio** `d'(mechanism) / d'(reference)` with `d' = sqrt(2) Phi^-1(AUC)`, quoted only where the reference AUC
+  is at least 0.55.
+- **TPR at 1% and 5% FPR** as matched differences; with about 512 OUT trials per configuration, 1% FPR rests on about
+  5 false positives: reported, not interpreted.
+- Intervals near AUC 1 by a clipped pair bootstrap (A-7).
+- Every claim names its attacker and threat model; personalized mechanisms are compared in personalized-accuracy space.
+
+### 1.3 Programme history
+
+| Stage | Dates | Content |
+|---|---|---|
+| Reproduction | 2026-08 | Flower/PyTorch reproduction of the paper's mechanism |
+| Earlier CIA programme | to 2026-10-16 | Side channel, local-training defenses, theory (`research/cia_review_2026-10/SYNTHESIS.md`) |
+| Client-specific noise direction | closed 2026-10-09 | Noise shapes, densities, influence-directed noise: no gain |
+| Roadmap v2 | 2026-10-17 to 2026-10-30 | Measurement rebuilt (M0-M2), audit (A1, A2), defenses (B1, B4, B5, C1), Alzheimer |
+| Roadmap v3 | 2026-10-30 to 2026-11-09 | Paper's setting (P1), CIFAR-10 (P2), robustness (P3), formal regime (P5), label-channel memo (P6) |
+| Roadmap v4 | 2026-11-28 to 2026-12-03 | Zero-GPU diagnostics (Z1-Z3), every-round A-3 (Q1), paper tables (Q2), sampling write-up (Q3), label-channel screen (Q4), personalization (Q5), cohort decoding (Q6a-0) |
+
+## 2. Audit findings
+
+A-1, A-2, A-5, A-6 and A-7 are unchanged from the v3 handoff (Section 2 there); A-2 and A-7 are rebuilt under
+measurement standard v4 in `reports/cia_v4_paper_tables.md` (Sections 5-6) with no change of conclusion (the clipped
+bootstrap only removes A-7's upper bounds above 1).
+
+### A-3. At matched accuracy, metric privacy leaks like global DP (central result; updated)
+
+Metric privacy minus global DP, pair jackknife 97.5% (`reports/cia_v4_paper_tables.md` Section 3):
+
+| Setting | Attacker | Target | Difference [97.5%] | `d'` ratio | Outcome | Source |
+|---|---|---|---|---|---|---|
+| EuroSAT | standard, 11 checkpoints | 0.740 | -0.000 [-0.019, +0.018] | 1.00 | equivalent | v2 A1 |
+| EuroSAT | standard, 11 checkpoints | 0.660 | +0.015 [-0.016, +0.045] | 1.09 | no detectable difference | v2 A1 |
+| **EuroSAT** | **every round, 51, both** | **0.740** | **+0.008 [-0.010, +0.027]** | 1.04 | **equivalent** | v4 Q1 |
+| **EuroSAT** | **every round, 51, both** | **0.660** | **+0.015 [+0.000, +0.030]** | 1.09 | **"different" (edges within 0.001)** | v4 Q1 |
+| EuroSAT, Q1 runs | standard, 11 checkpoints | 0.740 / 0.660 | +0.002 [-0.018, +0.022] / +0.010 [-0.023, +0.043] | 1.01 / 1.06 | equivalent / no detectable difference | v4 Q1 |
+| CIFAR-10 | standard | 0.547 | -0.002 [-0.008, +0.005] | 0.98 | equivalent | v3 P2 |
+| CIFAR-10 | standard | 0.319 | -0.004 | - | not testable | v3 P2 |
+| Frozen head, 48 clients | standard | 0.843 / 0.714 | +0.008 [-0.001, +0.017] / -0.005 [-0.015, +0.004] | 1.06 / 0.93 | equivalent | v3 P5 |
+| Frozen head, 480 pseudo-clients | standard | 0.910 | -0.004 [-0.043, +0.035] | - | no detectable difference | v3 P5 |
+
+- **A-3 text for the paper (owner, v4 decision 4):** "With every round observed, metric privacy matches global DP at
+  0.740 (+0.008 [-0.010, +0.027]); at 0.660 it is at most about 0.03 AUC leakier (+0.015 [+0.000, +0.030]), a
+  difference at the edge of the design's resolution; under the 11-checkpoint attacker there is no detectable difference
+  at either target."
+- At 0.660 Q1's interval ends are +0.0003 and +0.0303: it excludes 0 and leaves [-0.03, +0.03] by less than 0.001
+  each. The two-way bootstrap ([-0.010, +0.042]) and the 11-checkpoint attacker contain 0.
+- Every round raises both mechanisms by similar amounts (gain 51 minus 11 per configuration: +0.007 to +0.041).
+  Pairing a 51-checkpoint attacker on one mechanism with an 11-checkpoint attacker on the other overstates the gap
+  (+0.044 [+0.004, +0.083] at 0.660).
+- Frozen head at 480 clients, 0.921: +0.239 [-0.137, +0.615] with global DP at chance (0.505): uninformative.
+- Private median on EuroSAT: no detectable difference (v3).
+
+### A-4. Metric privacy's noise level is a side channel in small federations (updated)
+
+Unchanged from v3 (3-8 clients: blind noise-level attacker 0.838 [0.779, 0.902]; two small Alzheimer federations 1.000
+and 0.875; the strong claim failed its gate). **v4, exploratory:** on Q1's committed metric-privacy runs (32 active
+clients), an attacker given the true per-round noise level is at chance (0.46-0.52), and adding it to the loss
+attacker changes nothing (`reports/cia_v4_paper_tables.md` Section 7). The channel is a small-cohort effect.
+
+## 3. Defense findings
+
+D-1, D-2, D-5 and D-6 are unchanged from the v3 handoff.
+
+### D-3 and D-4. Client subsampling and the composite, per threat model (v4 Q3, Z1, Q6a-0)
+
+Composite (subsampling at `q = 0.25` with logit adjustment) minus metric privacy on EuroSAT at 0.740 (Q3 write-up
+Section 3; `ANALYSIS.md` Z1):
+
+| Attacker on the composite | Threat | Composite AUC (two levels) | Difference [97.5%] |
+|---|---|---|---|
+| Standard, 11 checkpoints | T-A | 0.582 / 0.578 | -0.122 [-0.158, -0.086] |
+| All 51 rounds, no schedule | T-A | 0.600 / 0.556 | -0.132 [-0.186, -0.079] |
+| Best blind (mixture LR at the true shift) + 11 | T-A | 0.583 / 0.591 | -0.113 [-0.151, -0.075] |
+| Sampling-aware, 5-round windows | T-B | 0.630 / 0.640 | -0.065 [-0.120, -0.009] |
+| **Every round, schedule known** | **T-B** | **0.820 / 0.788** | **+0.097 [+0.042, +0.151]** |
+
+(This table re-scores P3's every-round runs; C1's published standard-attacker contrast on its own runs is -0.095
+[-0.137, -0.053] at 0.740 and -0.108 [-0.163, -0.053] at 0.660, `d'` ratios 0.51 and 0.39.)
+
+- **Why blind attackers fail (Z1).** In a sampled round the target's centred shadow-loss drop is +0.329 SD (+0.267 at
+  the higher noise); in an unsampled IN round -0.109 (-0.088); OUT rounds -0.001. A known schedule adds about `Tq`
+  aligned contrasts; without it only a mixture's extra variance is visible. A two-parameter Gaussian model predicts
+  0.828 / 0.779 with the schedule (observed 0.820 / 0.788) and 0.551 / 0.533 blind (observed 0.52-0.55), and that blind
+  inference grows with training length (0.571 at 100 rounds, 0.656 at 500, 0.715 at 1,000 at `r` 0.000773): an
+  extrapolation, not tested (Q3-T not opened).
+- **Cohort decoding is bounded (Q6a-0, frozen head, `ss-mu4`).** Decoding the cohort's label mix from per-class probe
+  losses gives a median realized per-round `d'` of 0.495 (gate 0.8; 0.605 without noise; 1.20 if the histogram were
+  observed). The decoded schedule adds nothing: 0.594 [0.557, 0.630] against the blind attacker's 0.592 [0.558,
+  0.627]; the known schedule gives 0.693 [0.661, 0.726].
+- **CIFAR-10 (v3 P2): does not replicate.** Every interval is below 0 but the 0.05 bar is met once (standard attacker
+  at 0.319, -0.055 [-0.086, -0.025]); at 0.547 -0.017 [-0.027, -0.007]; sampling-aware -0.007 and -0.040. Not only a
+  ceiling effect: `d'` ratios 0.86 and 0.77 against 0.51 and 0.39 on EuroSAT (Z3).
+- **Frozen head, 48 clients (v3 P5, v4 columns):** subsampling minus metric privacy +0.073 [+0.043, +0.102] at 0.843
+  and -0.001 [-0.042, +0.039] at 0.714 (T-A); +0.134 and +0.096 under T-B.
+- **Statement for the paper (Q3 write-up Section 5):** "Client subsampling's protection is conditional on a secret
+  sampling schedule. On EuroSAT, against loss-trajectory attackers that do not know the schedule, including attackers
+  that watch every round and one that decodes each round's cohort label mix, the composite leaks 0.11-0.13 AUC less
+  than metric privacy at matched accuracy. An attacker who knows the schedule reverses this (+0.097 [0.042, 0.151]).
+  The advantage does not replicate on CIFAR-10 at the 0.05 bar (-0.017 [-0.027, -0.007] at 0.547 under the standard
+  attacker), and on a frozen-feature head with a meaningful guarantee subsampling is no better than global DP (-0.007
+  [-0.050, 0.036] at 0.714) and worse with the schedule (+0.090 [0.040, 0.140])."
+
+### D-7. The prior-neutral update does not beat global DP (v4 Q4; frozen head)
+
+P6's label-channel defense (each client trains on a fixed class-balanced subset of the classes whose once-noised count
+passes a threshold) against global DP, LDPM, a data-minimization arm (DM), RR-Label and logit adjustment (LA), at P5's
+targets; 992 runs (`reports/cia_v4_q4_label_channel.md`).
+
+| Target | PN - GDP | PN - DM | Presence-only - shadow attacker on PN |
+|---|---|---|---|
+| 0.843 | -0.032 [-0.079, +0.015] | -0.049 [-0.113, +0.015] | -0.026 [-0.077, +0.025]: **presence channel open** |
+| 0.714 | +0.007 [-0.028, +0.043] | -0.003 [-0.045, +0.039] | -0.067 [-0.122, -0.012] |
+
+- **Gate: not testable**, because LDPM at the matched label guarantee reaches only 0.129-0.338 accuracy at the DP
+  levels (0.597 noise-free); condition 1 fails at both targets anyway.
+- The label-mix surrogate equals the shadow attacker on PN: what remains is label-set and label-mix information.
+- Data minimization alone does not reduce leakage (DM - GDP +0.017 / +0.011).
+- **Logit adjustment** is the only arm with an interval below 0 at both targets: -0.038 [-0.055, -0.022] at 0.843 and
+  -0.038 [-0.059, -0.017] at 0.714, short of the 0.05 bar.
+- Decision 7: the label-channel direction closes; the CNN stage does not open.
+
+### D-8. Personalization (FedRep, body-only release): not measurable with the attackers built (v4 Q5)
+
+EuroSAT in M2's regime; the head (last linear layer) stays local, only the body is released
+(`reports/cia_v4_q5_personalization.md`).
+
+| Runs | Attacker on the released body | AUC [97.5%] |
+|---|---|---|
+| Personalized, 8 replicates | body probe, 51 checkpoints (pilot gate) | 0.470 [0.396, 0.544] |
+| Vanilla, same 8 replicates (control) | body probe / full-model standard | 0.505 [0.320, 0.689] / 0.663 [0.580, 0.747] |
+| Vanilla, 16 replicates (Section 7) | body update alignment (V) / full-model loss / full-model alignment | 0.521 [0.489, 0.554] / 0.702 [0.655, 0.750] / 0.703 [0.626, 0.780] |
+| Personalized, 16 replicates | body update alignment / label-mix alignment | 0.507 [0.449, 0.565] / 0.558 [0.515, 0.601] |
+
+- Readings in order: "no leakage to defend", "probe attacker too weak", "body attacker still too weak". Paired effect of
+  personalization on body alignment: -0.014 [-0.098, +0.070].
+- On the full model, update alignment over all 50 rounds is as strong as the loss attacker (0.703 against 0.702); every
+  5th round alone it is at chance (0.501). Through a public probe head on the body it is at chance: a participant
+  without the clients' heads has, so far, no attacker on a released body.
+- Personalized accuracy 0.894 (lowest client 0.738) against vanilla's 0.802 (lowest client 0.596).
+- Whether body-only release is a defense stays unmeasured; decision 12 closed Q5.
+
+## 4. Formal regime (v2 B4, v3 P5, v4 Q4 and Q6a-0)
+
+Unchanged from v3: the full CNN allows no non-vacuous client-level guarantee; on the frozen-feature head global DP at
+`mu = 2` still lets the attacker reach 0.639 [0.598, 0.680] at the real 48 clients and is at chance at 480
+pseudo-clients; metric privacy equals global DP there; subsampling gives no advantage. v4 adds two negative results in
+this regime: the prior-neutral update (D-7) and the bounded cohort decoder (D-3/D-4). P5's numbers reproduce on the
+laptop (shadow losses within 7.3e-5 and 4.8e-5; one run per package one test record off, accepted as a tolerance in Q6a-0
+Amendment 1).
+
+## 5. Measurement findings (v3 P3, v4)
+
+Carried from v3: the IN count barely matters at a fixed active count; absolute AUC depends on `R` (about +0.035 at
+`R = 64`); randomized inclusion is a relative instrument (v3 decision 9). v4 adds:
+
+- **The `d'` scale (Z3).** A-3's equivalence holds on it (ratios 0.93-1.09); the composite's effect on CIFAR-10 is
+  genuinely weaker (0.86, 0.77 against 0.51, 0.39 on EuroSAT).
+- **Every round adds leakage under full participation too.** Metric privacy at 51 against 11 checkpoints on the same
+  runs: +0.025 [-0.000, +0.051] at 1x and +0.041 [+0.014, +0.068] at 2x (Z2); global DP +0.007 to +0.029 (Q1).
+- **Low FPR agrees with AUC** where it can be read (known-schedule composite TPR at 1% FPR 0.135 / 0.096; metric
+  privacy 0.033-0.059; blind composite 0.020-0.031), but rests on about 5 false positives.
+- **Fewer replicates lower the absolute AUC.** M2's vanilla runs restricted to 8 replicates give 0.647 [0.516, 0.778]
+  against 0.723 at `R = 32` (Q5). At 4 replicates the calibrated attacker's pooled covariance has no degrees of freedom.
+- **Runs are not bit-identical across GPUs.** Q1's laptop runs differ from M2's compute-server runs on the same seeds
+  (shadow-loss differences up to 0.28-0.48 at the 11 checkpoints) but agree within 0.004 AUC and 0.002 accuracy;
+  Q1's metric-privacy curve mixes machines.
+- **Correlated noise is not a candidate (Z3, analytic).** Under full participation DP-FTRL factorizations need
+  1.01-1.59x DP-FedAvg's noise to match model error at 50 rounds, and the measured client signal persists across
+  rounds (lag-1 autocorrelation of the drop gap -0.50 / -0.52, level offset built early), the case where correlated
+  noise leaks more at matched accuracy.
+
+## 6. Novelty status (`NOVELTY_REFRESH.md`, 2026-11-28)
+
+| # | Question | Verdict |
+|---|---|---|
+| N1 | Metric privacy audited since 2026-10-30? | **Not found** (3 citing works, none evaluates it) |
+| N2 | Single-draw problem of a pooled-checkpoint AUC (A-7) | Partial (Aerni 2024, Carlini 2022 set the principle) |
+| N3 | Schedule-aware reversal of subsampling and its dependence on secrecy | Partial: the principle is known; the matched-accuracy reversal and the measured blind/known gap were not found |
+| N4 | Correlated-noise mechanisms against CIA at matched accuracy | Mechanism published; evaluation not found |
+| N5 | Personalization as a CIA defense | Partial (Bietti 2022; Ma 2026 infers label distributions from the shared part) |
+| N6 | Client-level knowledge transfer (FL-PATE) against CIA | Mechanism published; evaluation not found |
+| N7 | New label-distribution defenses | Baselines unchanged (LDPM, RR-Label) |
+| N8 | New FL membership defenses a reviewer would cite | Related, record-level (CoFedMID 2026; Kokin 2026) |
+
+Not re-run after 2026-11-28. The cohort-decoding attack's literature hits are in `tables/cohort_novelty_hits.csv`.
+
+## 7. Threats to validity
+
+- **Attacker class:** loss- and gradient-alignment attackers on released global models, plus one label-mix decoder.
+  Update-level attackers are out of scope; side channels outside the released models are T-B by definition.
+- **Scale and data:** 48 slots (32 active), 50 rounds, one small CNN per dataset, one layout (42); v4's new runs use
+  one EuroSAT design (`design_seed = 2`, `R = 32`) or the frozen head (P5's design).
+- **Formal privacy:** every useful CNN setting has a vacuous guarantee; the frozen head is the exception.
+- **Power:** paired differences below about 0.03-0.04 cannot be resolved at `R = 32`; Q1's 0.660 outcome sits on this
+  limit. Q5's 8-replicate pilot and control are wide (e.g. 0.505 [0.320, 0.689]).
+- **Design dependence:** absolute AUC depends on the active count, `R` and the replicate subset (Section 5).
+- **Exploratory parts:** Z1's blind statistics were chosen in a session; the A-4 32-client check and Q5's 8-replicate
+  M2 comparison were computed after the gates.
+- **Training length:** blind schedule inference may grow with rounds (model prediction, untested).
+- **Personalization:** the attackers built could not validate on vanilla, so Q5 says nothing about whether body-only
+  release protects.
+
+## 8. Open decisions and roadmap state
+
+| Item | State |
+|---|---|
+| Paper form (v4 decision 1) | **Approved:** audit paper with a "what does and does not beat it" section |
+| Q1 every-round A-3 | Closed (decision 4) |
+| Q2 paper tables and figures | Report `reports/cia_v4_paper_tables.md` (42 matched rows, 41 reproduced, 1 not testable) and two figures; **waiting for the owner to close** |
+| Q3 sampling write-up | `results/cia_v4/sampling/WRITEUP.md`; **waiting for the owner to close**; Q3-T (100 rounds) not opened (decision 7) |
+| Q4 label channel | Closed, not testable (decision 7); direction closed |
+| Q5 personalization | Closed (decision 12) after pilot, control and the stronger body attacker |
+| Q6 cohort decoding | Q6a-0 bounded, accepted (decision 6); Q6a and Q6b closed |
+| Merges | None by Agent L; every v4 branch waits for the owner |
+| GPU | Idle; no GPU package open |
+
+## 9. Questions for future direction planning
+
+This section goes beyond the reports: it lists questions the results raise, not results.
+
+1. **Is the defense search over for this attacker class?** Every candidate so far rescales noise (metric privacy,
+   private median), dilutes participation (subsampling: T-A only), adds accuracy without measurable privacy (logit
+   adjustment: -0.038, short of 0.05) or leaves the label set visible (PN). The open levers are mechanisms that change
+   what a release carries about a client, not how it is noised (Z3).
+2. **Body-only release needs an attacker before it can be judged.** Candidates: an attacker that also sees the
+   personalized heads' outputs (a stronger threat model), or one that fits the head from the target's shadow sample
+   rather than public data. Both change the threat model and would need an owner decision.
+3. **Metric privacy's noise level in cross-silo FL.** A-4's side channel is strong at 3-8 clients and gone at 32. A
+   cross-silo design (few large clients, the paper's own regime) is where metric privacy is most likely deployed; a
+   design memo on that attack was listed in decision 12 and is not yet written.
+4. **Blind schedule inference with longer training (Q3-T).** The model predicts 0.57 at 100 rounds and 0.66 at 500; a
+   100-round test would check the extrapolation out of sample.
+5. **Update alignment as a general every-round attacker.** It equals the loss attacker on full models (0.703 against
+   0.702) using a different signal (consecutive-round updates); whether the two combine was not tested.
+6. **Many small owners.** The only regime where client-level DP both has a meaningful guarantee and protects (480
+   pseudo-clients on the frozen head) is untested on a full network.
+7. **A relative metric for randomized-inclusion audits**, since absolute AUC depends on the active count, `R` and the
+   replicate subset (Section 5); the `d'` ratio is one candidate but fails near 0.5.
+
+## 10. Artifact index
+
+v2 and v3 artifacts: Section 10 of the v3 handoff. v4:
+
+| Result | Report | Data and analysis | Branch |
+|---|---|---|---|
+| Z1-Z3 diagnostics, v3 number check | `research/cia_roadmap_v4/ANALYSIS.md` | `research/cia_roadmap_v4/diagnostics/`, `tables/` | `master` |
+| Novelty refresh | `research/cia_roadmap_v4/NOVELTY_REFRESH.md` | `tables/novelty_v4.csv`, `references_v4.bib` | `master` |
+| Cohort-decoding proposal | `research/cia_roadmap_v4/PROPOSAL.md` | `diagnostics/cohort_decoding.py` | `master` |
+| A-3 every round (Q1) | `reports/cia_v4_q1_every_round.md` | `results/cia_v4/every_round/` | `feature/cia-v4-every-round` |
+| Paper tables and figures (Q2) | `reports/cia_v4_paper_tables.md` | `results/cia_v4/paper/` | `feature/cia-v4-paper` |
+| D-3/D-4 per threat model (Q3) | `results/cia_v4/sampling/WRITEUP.md` | (quotes Z1, P2, P5, Q6a-0) | `feature/cia-v4-sampling` |
+| D-7 label channel (Q4) | `reports/cia_v4_q4_label_channel.md` | `results/cia_v4/label_channel/` | `feature/cia-v4-label-channel` |
+| D-8 personalization (Q5) | `reports/cia_v4_q5_personalization.md` | `results/cia_v4/personalization/` | `feature/cia-v4-personalization` |
+| Cohort decoding (Q6a-0) | `reports/cia_v4_q6a0_cohort_decoding.md` | `results/cia_v4/cohort/head/` | `feature/cia-v4-cohort` |
+| Owner decisions | `research/cia_roadmap_v4/ROADMAP.md` Section 10 | | `feature/cia-v4-every-round` |
+| This handoff's number check | | `handoff/check_numbers.py`, `tables/handoff_v4_number_check.csv` | `docs/cia-v4-handoff` |
+
+**Compute (v4):** Q1 about 34.3 GPU-h of occupancy (68.0 h summed run time) at the 50 W limit; Q5 pilot about 1.8 h,
+control about 1.8 h and Section 7 about 7.7 h of wall clock, two runs at once; Q4 about 13 CPU-minutes (992 runs);
+Q6a-0 about 1.5 CPU-minutes (160 runs); Q2, Q3 and the diagnostics CPU only.
+
+**Code (v4):** runner options `--personalization fedrep` and `--scoring {probe, alignment}` in
+`results/cia_v2/randomized_inclusion/runner.py` (`feature/cia-v4-personalization`, default off); table builder
+`results/cia_v4/paper/build_tables.py` and `figures.py`; frozen-head screens `results/cia_v4/label_channel/screen.py`
+and `results/cia_v4/cohort/head/cda_head.py`.
