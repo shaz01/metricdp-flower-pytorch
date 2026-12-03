@@ -2,7 +2,8 @@
 
 Roadmap v4, package Q3 (write-up, zero GPU), 2026-11-30. Draft text for the paper's "what does and does not beat it"
 section (ROADMAP Section 1 decisions 1-2). Every number is quoted from a committed analysis file; sources are listed
-in Section 6. No training was run for this document. The optional 100-round test (Q3-T) has not been run.
+in Section 6. No training was run for this document. The optional 100-round test (Q3-T) has not been run (not
+opened, decision 7). **Closed by the owner on 2026-12-03** (decision 13).
 
 ## 1. Claim in plain words
 
