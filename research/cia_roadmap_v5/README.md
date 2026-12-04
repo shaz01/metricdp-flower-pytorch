@@ -1,8 +1,8 @@
 # CIA roadmap v5 (proposed 2026-12-04)
 
 Follow-up to roadmap v4 (`research/cia_roadmap_v4/`, complete 2026-12-04, decision 16; start there with
-`SUMMARY.md`). Status: **proposed, awaiting owner approval of `ROADMAP.md` Section 1.** No agent starts until Section 10
-records the approval.
+`SUMMARY.md`). Status: **approved 2026-12-04** (`ROADMAP.md` Section 10 decision 1: one agent, Agent L, does every package including
+the paper draft W1; gated training runs pre-authorized).
 
 Read in this order:
 

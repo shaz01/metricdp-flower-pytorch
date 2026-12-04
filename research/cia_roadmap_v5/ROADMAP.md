@@ -1,7 +1,7 @@
 # Research roadmap v5: label-stratified aggregation, a premise test, and the paper in parallel
 
-Version 1, 2026-12-04. Status: **proposed, awaiting owner approval of Section 1.** No agent starts until Section 10
-records the approval. Target folder in the repository: `research/cia_roadmap_v5/`.
+Version 1, 2026-12-04. Status: **approved 2026-12-04 (Section 10 decision 1: one agent, Agent L, gated training runs
+pre-authorized).** Target folder in the repository: `research/cia_roadmap_v5/`.
 
 Built on:
 - `research/cia_roadmap_v4/SUMMARY.md` (v4 closed 2026-12-04, decision 16) and the cumulative
@@ -393,4 +393,4 @@ Decisions taken during v5 are recorded here, dated and numbered from 1.
 
 | # | Decision |
 |---|---|
-| | |
+| 1 | **2026-12-04: Section 1 approved, with decision 8 changed and training runs pre-authorized** (owner, in a Claude Code session on the laptop). Decisions 1-7 and 9-11 are binding as written. **Decision 8 becomes: one agent, Agent L, on the owner's Ubuntu Legion laptop, does every package including W1 (the audit paper draft, branch `docs/cia-paper-draft`).** Agent L runs autonomously in a tmux session. **Pre-authorization:** when a gate result is recorded under its frozen protocol, Agent L may treat that gate as decided and open the packages it unlocks without waiting for the owner: G-S1 passes, then S2 (pilot and screen) and S4; G-S2 passes, then S3, each within its Section 6 cap. This records the owner's authorization of those training runs. Agent L stops the affected package, writes `ESCALATION.md` and waits for the owner if a gate fails or is not testable (it then writes the closing report the kill rule asks for and moves on to its other open packages), if a package projects above 1.25x its cap, if the attacker is blind (Section 2, item 1), or if a protocol question is ambiguous. Q3-T is not pre-authorized (decision 9 stays: an owner decision). The owner still merges into `master`; Agent L never does, apart from this one setup fast-forward to `docs/cia-roadmap-v5`, done by the owner's session |

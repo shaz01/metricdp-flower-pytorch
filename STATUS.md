@@ -1,7 +1,7 @@
 # Project Status
 
 **Branch:** `master`
-**Last updated:** 2026-12-04 13:00, v4 Agent L (CUDA laptop): **CIA roadmap v4 complete and merged into `master`** (decision 16; all v4 branches and worktrees deleted; suite 1,026 passed, 2 skipped). Planning entry point `research/cia_roadmap_v4/SUMMARY.md`. Nothing running; no programme open.
+**Last updated:** 2026-12-04, owner session (CUDA laptop): **CIA roadmap v5 approved** (`research/cia_roadmap_v5/ROADMAP.md` Section 10 decision 1) and fast-forwarded into `master`; Agent L starts in tmux on the CUDA laptop.
 (`research/cia_review_2026-10/SYNTHESIS.md`) merged into `master`; the owner is choosing new directions from the
 synthesis. 2026-10-15: WP0-WP2 merged, D1 stopped. 2026-10-10: CIA literature review and agent roadmap added
 (`HANDOFF.md`, `research/cia_review_2026-10/`)
@@ -18,7 +18,11 @@ granularity — see `AGENTS.md`'s "Working across machines" section.
 
 ## Active work
 
-**No programme is open (2026-12-04).** CIA roadmap v4 is complete and merged (decision 16). For what comes next read
+**CIA roadmap v5 is open (approved 2026-12-04, `research/cia_roadmap_v5/ROADMAP.md` Section 10 decision 1).** One
+agent, Agent L, on the CUDA laptop does every package (W1 paper draft, A0, S0, V0, S1, then S2/S4 and S3 if their gates
+pass; gated training runs pre-authorized; Q3-T needs an owner decision). Nothing running yet.
+
+**v4 (closed 2026-12-04).** CIA roadmap v4 is complete and merged (decision 16). For what comes next read
 `research/cia_roadmap_v4/SUMMARY.md` (outcomes, closed directions, methods lessons, ranked open questions; the
 recommended next step is writing the audit paper), then `research/cia_roadmap_v4/RESULTS_HANDOFF.md` (cumulative v2-v4,
 114 of 114 numbers checked).
