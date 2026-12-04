@@ -109,8 +109,11 @@ If dispersion inflation and poisoning are in scope, the aggregate needs outlier 
 the updates with the largest mean angle to the others and lowers FedPoisonMIA's accuracy, though not to chance
 ([Mo 2025](https://doi.org/10.48550/arXiv.2507.00423)). A median-based acceptance rule also lowers client-side
 distribution inference, evaluated without matched accuracy at 10 clients
-([Xu 2024](https://doi.org/10.1145/3589335.3651555)). Contribution caps already failed as a passive defense here
-(D-6), so the case for robust rules is defensive against active attackers, not a gain against the passive one.
+([Xu 2024](https://doi.org/10.1145/3589335.3651555)). Theory for combining the two is recent: a 2026 preprint gives a minimax-optimal
+convergence bound for Byzantine-resilient FL under user-level DP
+([Xiang 2026](https://doi.org/10.48550/arXiv.2611.10898), not read in full). Contribution caps already failed as a
+passive defense here (D-6), so the case for robust rules is defensive against active attackers, not a gain against
+the passive one.
 
 ### Data-sharing augmentations
 
@@ -128,6 +131,8 @@ recommended.
 | X3 Release policy | defense (threat model) | Final-model-only and every-k-th release, scored on committed every-round runs | Zero GPU |
 | X4 Secret submodels | defense (T-A) | Random submodel assignment plus a decoding attacker, as Q6a-0 did for schedules | CPU head screen first |
 | X5 Label-channel attackers | attack suite | Virtual-client and weight-norm attackers added to A0 | CPU |
+
+In `ROADMAP.md` version 2, X1 and X2 keep their names, X3 became V1, X4 became V2 and X5 became A0 item 5.
 
 X1 is the strongest candidate: it is specific to metric privacy, follows from the published mechanism, and adds a
 second, independent failure to the audit paper (the first being A-3). X3 is free and settles how much of the leakage
