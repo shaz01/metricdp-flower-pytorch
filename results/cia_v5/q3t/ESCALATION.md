@@ -12,3 +12,5 @@ Options for the owner:
 3. **Composite at one level** (32 runs, about 9 GPU-h). The gate's "both levels" clause would become "one level".
 
 Agent L's recommendation: option 1. It tests the one sharp out-of-sample prediction within the cap.
+
+**Resolved 2026-12-04 evening by decision 3(c):** the composite only (64 runs, cap 25).

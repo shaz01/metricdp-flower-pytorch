@@ -42,3 +42,18 @@ That is above 1.25 x 25 = 31.25. **Q3-T stops before any GPU run; `ESCALATION.md
 ## Log
 
 - 2026-12-04: opened after S1 closed (decision 2(d)); projection above 1.25x the cap; escalated.
+
+## Decision 3 (owner, 2026-12-04 evening): composite only; escalation resolved
+
+ROADMAP Section 10 decision 3(c): the composite only (64 runs, about 17 GPU-h, cap 25, stop line 31.25); the matched
+statement against metric privacy at 100 rounds is dropped. GPU order (3(e)): after S2 and S4 part (i).
+
+## Protocol (fixed 2026-12-04, before any run)
+
+- Runs: P3's composite (`--privacy subsampled-global-dp --sampling-rate 0.25 --logit-adjustment-tau 1.0
+  --surrogates`) at `r` 0.000773 and 0.003092, `design_seed = 2`, `R = 32`, `--rounds 100 --checkpoint-every 1`.
+- Gate G-Q3 (as in the five bullets): Z1's best blind attacker on the composite at 100 rounds against the Gaussian
+  model's prediction using the contrast measured in the same runs; "confirmed" if the prediction lies inside the
+  attacker's level interval at both levels, otherwise "model rejected" with the values. Reported alongside: the
+  known-schedule (T-B) attacker and accuracy at 100 rounds (v3's P4 accuracy-ceiling question).
+- The metric privacy rows of the five bullets are dropped (no runs).
