@@ -1,7 +1,7 @@
 # Project Status
 
 **Branch:** `master`
-**Last updated:** 2026-12-04 12:20, v4 Agent L (CUDA laptop): Q7 closed by the owner (decision 15); noise-channel direction closed; R2 updated with Q7-0 and Q7 (114 of 114 numbers checked). No package open; nothing running. 2026-12-04 12:10: **Q7 gate: no detectable difference** (combined +0.012 [-0.029, +0.053] at 0.614, +0.000 [-0.039, +0.039] at 0.660; loss-only equivalent within 0.03); waiting for the owner; nothing running. 2026-12-03 23:05: **Q7 opened (decision 14) and running** in tmux `q7b`: phase 1 (metric privacy and global DP at 2x, 64 runs), then the pre-declared interim futility check, then phase 2 (96 runs) only if it continues. 2026-12-03 23:00: **Q7-0 gate: pilot passes** (metric privacy blind noise top decile 0.669 [0.461, 0.877] >= 0.65; global DP loss 0.780 < 0.95), but thin: interval contains chance and the noise adds +0.002 to the loss attacker; Q7 needs an owner decision; nothing running. 2026-12-03 11:20: decision 13: Q2 and Q3 closed, R2 final (`docs/cia-v4-handoff`); **Q7-0 noise-channel pilot running** in tmux `q7` (96 runs, metric privacy / global DP / vanilla at 8 active clients; branch `feature/cia-v4-noise-channel`), analysis queued. 2026-12-03 11:03: Q5 closed by the owner (decision 12). Writing done: Q2 figures (`feature/cia-v4-paper`, report Section 8); R2 results handoff draft (`docs/cia-v4-handoff`, `research/cia_roadmap_v4/RESULTS_HANDOFF.md`, number check 92 of 92); design memo on metric privacy's noise-level channel in small federations (`docs/cia-v4-proposals`, `research/cia_roadmap_v4/proposals/NOISE_CHANNEL.md`; proposed Q7-0 pilot needs an owner decision). Nothing running. 2026-12-03 10:42: Q5 Section 7 done: **body attacker still too weak** (body alignment on vanilla 0.521 vs full-model alignment 0.703 on the same runs); Q5 closes by its own rule, waiting for the owner; nothing running. 2026-12-02 21:14: Q5 Section 7 (update-alignment body attacker, decision 11) running in tmux `q5b`, 32 runs, analysis queued. 2026-12-02 20:52: Q5 control reading **probe attacker too weak** (control probe 0.505 vs full-model attacker 0.663 on the same runs): the pilot says nothing about personalization; nothing running; Q2 report written (`feature/cia-v4-paper`). 2026-12-02 17:00: Q5 reopened for the probe control (decision 10), 8 runs in tmux `q5c` with the analysis queued; Q2 report in progress. 2026-12-02 16:49: Q5 closed by the owner (decision 9; report on `feature/cia-v4-personalization`); every v4 package has reached its gate; next: Q2 report and figures, then R2. 2026-12-02 16:48: Q5 pilot gate **no leakage to defend** (body-probe attacker 0.470 [0.396, 0.544] < 0.65); the screen stops and the GPU is idle (decision 8); nothing running. 2026-12-01 22:30, v4 Agent L (CUDA laptop): owner decisions 4-7 (ROADMAP Section 10): Q1 closed (report `reports/cia_v4_q1_every_round.md`), Q6a-0 bounded accepted (report on `feature/cia-v4-cohort`), Q4 closed (report on `feature/cia-v4-label-channel`), Q5 pilot opened with 8 replicates and running in tmux `q5`; Q2 has Q1's every-round A-3 rows. 2026-12-01 21:46, v4 Agent L (CUDA laptop): Q1 complete (160 runs, about 34 GPU-h at 50 W) and G-Q1 computed: 0.740 equivalent at every round (+0.008 [-0.010, +0.027]), 0.660 different (+0.015 [+0.000, +0.030], both edges within 0.001 of the thresholds). 2026-11-30 18:55, v4 Agent L (CUDA laptop): Q1's accuracy-only trigger fired after `q1-gdp-r4x` completed (0.660 outside 13 of 16 leave-one-pair-out ranges); declared extension `q1-gdp-r8x` queued, 160 runs total, 37 done, about 27-28 h left at 50 W. 2026-11-30 11:45, v4 Agent L (CUDA laptop): Q1 running in tmux `q1` (5/128, about 28 h left at the 50 W GPU limit; owner waived the GPU-hour caps, ROADMAP decision 3); Q6a-0 bounded, Q4 not testable (PN fails condition 1), both waiting for the owner; Q2 tables built (44 comparisons reproduced), Q3 write-up drafted, Q5 pilot code ready (runs after Q1). 2026-11-30 02:30, v4 Agent L (CUDA laptop): setup done (master fast-forwarded to the v4 roadmap; suite green; diagnostics reproduce); Q6a-0 gate computed: **bounded** (median realized CDA d' 0.495 < 0.8; Q6a does not open); Q1 cost run done, projection 31.7 GPU-h single-worker (above 26.25), throughput with 2 workers at the raised power limit still to measure; session paused by the owner, nothing running. 2026-11-28, roadmap v4 approved by the owner (`research/cia_roadmap_v4/ROADMAP.md` Section 10 decisions 1-2): one agent, Agent L, on the owner's Ubuntu Legion laptop. 2026-11-28 17:00, R1 part 1 merged (`research/cia_roadmap_v3/RESULTS_HANDOFF.md`, the cumulative v2 and v3 findings for future direction planning). Nothing runs on the compute server; work moves to another machine. Open: the owner's decision 1 (paper form), the P6 screen, R1 part 2. 2026-11-09 13:30, v3 P0-P3 closed by the owner and merged into `master` (`reports/cia_v3_p1_paper_setting.md`, `cia_v3_p2_cifar10.md`, `cia_v3_p3_robustness.md`); ROADMAP decisions 4-9; P4 off (P2 did not pass); R1 waits for the owner's decision 1. 2026-11-09 13:20, v3 Agent P: P2 and P3 complete with FINDINGS. P2: A-3 replicates on CIFAR-10, D-4 does not. P3: the every-round sampling-aware attacker (in scope, decision 8) finds the composite leakier than metric privacy on EuroSAT (+0.097 at 0.740); IN-count follow-up inconclusive, no correction (decision 9). 2026-11-06 21:45, v3 Agent P: P2 G-P2b computed (A-3 replicates at the one testable target; D-4 does not replicate under either attacker; provisional until G-P3(b)); owner reconsiders decision 1; P3 running. 2026-11-04 19:35, v3 Agent P: P2 stage b first half done (no replacement), second half running. 2026-11-02 10:45, v3 Agent P: P1 complete, FINDINGS written (G-P1: the published protection claim fails in its own setting; Table 13 a single draw), awaiting the owner; P2 passed G-P2a (vanilla CIFAR-10 AUC 0.998), pilot done, levels chosen, stage b approved in full (ROADMAP decision 6) and queued. 2026-10-31 12:55, v3 Agent P: G-P0 passed; owner raised P2's and P3's caps (ROADMAP decision 5); P1 (`feature/cia-v3-paper-setting`) and P2 stage a (`feature/cia-v3-cifar10`) running on shared GPUs. 2026-10-30, v3 P6 memo stage (design memo, ROADMAP decisions 2-3) closed by the owner and merged into `master`; screens not open. 2026-10-30, v3 P5 (client inference in the formal regime) closed by the owner and merged into `master` (`reports/cia_v3_p5_formal_cia.md`). 2026-10-30, roadmap v3 approved by the owner (Section 1 defaults) and merged into `master` (`research/cia_roadmap_v3/`); v2 results handoff corrected (`research/cia_roadmap_v3/HANDOFF_AUDIT.md`). 2026-10-30, C1 closed and merged (decision 17; `reports/cia_v2_composite.md`); roadmap v2 complete, results handoff `research/cia_roadmap_v2/RESULTS_HANDOFF.md`. 2026-10-29, B5 and B1 merged (`feature/cia-v2-mechanisms`); C1 opened (decision 14). 2026-10-26, AZ (Alzheimer replication) merged. 2026-10-23, B4 confirmatory run merged; B5 closed (report on `feature/cia-v2-mechanisms`); C1 waits (decision 12). 2026-10-20, owner decisions 7-11 (ROADMAP.md Section 10). CIA v2 Agent A packages M0, M1, M2, A1 and A2 merged into `master` (closed by the owner; reports `reports/cia_v2_m0_measurement.md`, `cia_v2_m1_shared_noise.md`, `cia_v2_m2_frontier.md`, `cia_v2_a1_matched_accuracy.md`, `cia_v2_a2_side_channel.md`). 2026-10-17, CIA v2 B4 (formal regime) and the client-level accountant merged into `master` (Agent C, closed by the owner; report `reports/cia_v2_formal_regime.md`); Agent A's M0 (G-M0 passed) came along as a dependency of B4's audit. CIA roadmap v2 approved (`research/cia_roadmap_v2/`). 2026-10-16: CIA programme closed: WP3, WP6, the consensus-KL follow-up and the programme synthesis
+**Last updated:** 2026-12-04 13:00, v4 Agent L (CUDA laptop): **CIA roadmap v4 complete and merged into `master`** (decision 16; all v4 branches and worktrees deleted; suite 1,026 passed, 2 skipped). Planning entry point `research/cia_roadmap_v4/SUMMARY.md`. Nothing running; no programme open.
 (`research/cia_review_2026-10/SYNTHESIS.md`) merged into `master`; the owner is choosing new directions from the
 synthesis. 2026-10-15: WP0-WP2 merged, D1 stopped. 2026-10-10: CIA literature review and agent roadmap added
 (`HANDOFF.md`, `research/cia_review_2026-10/`)
@@ -18,60 +18,15 @@ granularity — see `AGENTS.md`'s "Working across machines" section.
 
 ## Active work
 
-**CIA roadmap v4: approved by the owner 2026-11-28** (`research/cia_roadmap_v4/ROADMAP.md` Section 10 decisions 1-2).
-Agent L (owner's Ubuntu Legion laptop) runs Q1 on the GPU and Q6a-0 and Q4 on CPU first; prompt in ROADMAP.md Section 7.
-- **Agent L, 2026-11-30 (CUDA laptop, GPU at 50 W; long runs in tmux):** branches pushed, nothing merged.
-  - Setup: `results/cia_v4/MACHINE.md` (on `feature/cia-v4-every-round`); Ray needs `TPU_VISIBLE_CHIPS=`.
-  - **Q1 (`feature/cia-v4-every-round`): closed by the owner 2026-12-01 (decision 4),** report `reports/cia_v4_q1_every_round.md`. 160 runs (with the triggered
-    `q1-gdp-r8x`), done 2026-12-01 20:52, about 34 GPU-h at 50 W. G-Q1 (51 checkpoints, MP minus GDP): 0.740
-    **equivalent at every round** +0.008 [-0.010, +0.027]; 0.660 **different** +0.015 [+0.0003, +0.0303] (two-way
-    bootstrap and the 11-checkpoint view contain 0). `results/cia_v4/every_round/FINDINGS.md`.
-  - **Q6a-0 (`feature/cia-v4-cohort`): bounded, accepted by the owner (decision 6)** (median CDA d' 0.495 < 0.8 at
-    `ss-mu4`; decoded-schedule attacker 0.594 vs blind 0.592). Q6a and Q6b stay closed. Report
-    `reports/cia_v4_q6a0_cohort_decoding.md`.
-  - **Q4 (`feature/cia-v4-label-channel`): not testable, closed by the owner (decision 7)**; PN fails condition 1 at both
-    targets (-0.032 [-0.079, +0.015] at 0.843; +0.007 at 0.714); presence channel open at 0.843. The label-channel
-    direction closes; report `reports/cia_v4_q4_label_channel.md`.
-  - **Q2 (`feature/cia-v4-paper`):** `build_tables.py` reproduces all 41 testable committed matched comparisons (42 rows,
-    including Q1's 4 every-round A-3 rows; Q1 merged into this branch), A-7 and A-2 to 3 decimals, with `d'` ratios,
-    matched TPR at 1%/5% FPR and A-7's clipped intervals. Report `reports/cia_v4_paper_tables.md` (decision 10) and
-    figures (`figures.py`: A-3 at 11 and 51 checkpoints, D-4 by threat model; 2026-12-03) wait for the owner to close Q2.
-  - **R2 (`docs/cia-v4-handoff`), draft 2026-12-03:** `research/cia_roadmap_v4/RESULTS_HANDOFF.md`, cumulative v2-v4;
-    `handoff/check_numbers.py` checks 92 of 92 headline numbers against the package branches. Final (decision 13 closed Q2 and Q3).
-  - **Q7-0 (`feature/cia-v4-noise-channel`), opened 2026-12-03 (decision 13): gate "pilot passes"** (report
-    `reports/cia_v4_q7_0_noise_channel.md`); Q7 needs an owner decision. Design: metric privacy's noise level at
-    8 active clients; 96 runs (deviation 1: all 32 replicates, stated before any run); gate on the blind noise attacker's
-    top-decile AUC (at least 0.65) and global DP's loss attacker (below 0.95).
-  - **Memo (`docs/cia-v4-proposals`), 2026-12-03:** `research/cia_roadmap_v4/proposals/NOISE_CHANNEL.md`. From committed
-    runs: metric privacy's noise level alone identifies the largest clients at AUC 0.72-0.76 at 6-8 clients (chance at
-    32). Proposed Q7-0 (8-client pilot, about 3-6 GPU-h) needs an owner decision.
-  - **Q3 (`feature/cia-v4-sampling`):** `WRITEUP.md` (D-4 under T-A and T-B, Gaussian model, Q6a-0 bound). Q3-T not
-    opened (decision 7).
-  - **Q5 (`feature/cia-v4-personalization`): pilot gate "no leakage to defend"** (2026-12-02): the 51-checkpoint
-    body-probe attacker on personalized vanilla gives 0.470 [0.396, 0.544] < 0.65; M2's vanilla on the same 8
-    replicates gives 0.647 (exploratory), so the design still sees a leaking release. The screen stops; GPU idle
-    (decision 8). `results/cia_v4/personalization/FINDINGS.md`. Closed by the owner (decision 9), report
-    `reports/cia_v4_q5_personalization.md`; **reopened for one control** (decision 10: the probe attacker on
-    non-personalized vanilla, 8 runs, PROTOCOL.md Section 6), done 18:43: reading **probe attacker too weak** (control probe
-    0.505 [0.320, 0.689] against 0.663 for the full-model attacker on the same runs). **Section 7 opened** (decision 11):
-    update-alignment body attacker, 32 runs, done 2026-12-03 04:51: **body attacker still too weak** (V 0.521
-    [0.489, 0.554] < 0.65; full-model alignment 0.703 and full-model loss 0.702 on the same runs). Q5 closes by
-    Section 7.4; waiting for the owner.
-- **Inputs:** `research/cia_roadmap_v3/RESULTS_HANDOFF.md` (v2+v3 results; 38 of 38 headline numbers match their
-  committed sources, `research/cia_roadmap_v4/tables/handoff_v3_number_check.csv`).
-- **Zero-GPU diagnostics** (`research/cia_roadmap_v4/ANALYSIS.md`, `diagnostics/diagnostics.py`, reproduce-first):
-  - Z1: attackers that see every round but not the sampling schedule cannot recover the composite's leakage (composite
-    minus metric privacy -0.113 to -0.117 at 0.740, against +0.097 with the schedule).
-  - Z2: watching every round adds +0.025 / +0.041 AUC against metric privacy; global DP was never scored at every
-    round.
-  - Z3: correlated noise needs more noise under full participation; the CIFAR-10 non-replication is not only a ceiling
-    effect.
-- **Proposed v4:** Q1 every-round global DP leg (about 15 GPU-h, cap 21); Q2 paper tables and figures; Q3 subsampling
-  under two threat models; Q4 label-channel head screen (CPU); Q5 personalization pilot and screen (cap 40). Owner
-  decisions 1-9 accepted (paper form: audit paper with a defense-boundaries section; T-A/T-B split).
-- **Proposed new threat and defense (Q6, `research/cia_roadmap_v4/PROPOSAL.md`):** a cohort-decoding attack (a participant
-  reads each round's cohort label mix from per-class probe losses to recover the sampling schedule) and
-  histogram-balanced secret cohorts. CPU step first; GPU steps gated, cap 20 GPU-h (decision 9).
+**No programme is open (2026-12-04).** CIA roadmap v4 is complete and merged (decision 16). For what comes next read
+`research/cia_roadmap_v4/SUMMARY.md` (outcomes, closed directions, methods lessons, ranked open questions; the
+recommended next step is writing the audit paper), then `research/cia_roadmap_v4/RESULTS_HANDOFF.md` (cumulative v2-v4,
+114 of 114 numbers checked).
+
+**CIA roadmap v4 (closed):** approved 2026-11-28, complete 2026-12-04; one agent (Agent L) on the CUDA laptop. Q1
+equivalent at 0.740 with every round observed; Q2 paper tables and figures; Q3 subsampling is a threat-model question;
+Q4 label channel not testable (closed); Q5 personalization not measurable; Q6a-0 cohort decoding bounded; Q7-0/Q7
+metric privacy's noise channel readable but no leakier at 8 clients. Reports `reports/cia_v4_*.md`.
 
 **CIA roadmap v3 (closed):** approved by the owner 2026-10-30 (`research/cia_roadmap_v3/ROADMAP.md` Section 1 defaults; decision 1 in Section 10). Agent P (P0-P4, R1) on the compute server, Agent F (P5, P6 memo) on the owner PC; prompts in ROADMAP.md Section 7.
 - **Results:**
@@ -314,6 +269,8 @@ found during the redo). After that, Phase 2 (mechanism redesign) is the next maj
 
 ### Currently running
 
+**Nothing running (2026-12-04 13:00).** The CUDA laptop's v4 worker scripts (`~/cia-laptop/`) were local only and have been removed.
+
 Owner decisions 7-17 (2026-10-20 to 2026-10-30, all by the agent that ran Agent A's packages): AZ, B4's confirmatory run, B5, B1 and C1 are closed and merged (see "What's established"). **C1 closed and merged** (decision 17, report `reports/cia_v2_composite.md`): the composite (client subsampling at q = 0.25 with logit adjustment) passes G-C1 against metric privacy at both targets and holds against both adaptive attackers; the gain comes from subsampling. **Roadmap v2 is complete;** the owner runs the literature and novelty check separately from `research/cia_roadmap_v2/RESULTS_HANDOFF.md` and has not yet chosen between an audit paper and a new-defense paper. Nothing is running. B2 and B3 stay deprioritized or on hold. GPU 0 is left to other users. Roadmap v2 used about 190 GPU-h (about 178 before C1, C1 about 11.5 of its 15 GPU-h cap).
 
 Update this table whenever a machine picks up new work: add a row, edit the Status column
@@ -360,6 +317,12 @@ section.
 | `a1-chain.sh` (compute server, GPUs 0 and 1, two workers each, idle and unclaimed at launch; branch `feature/cia-v2-frontier`) | CIA v2 A1 main runs, 7 configurations x 32 = 224 runs | done 2026-10-20 08:26 (about 21.7 GPU-h); G-A1 recorded |
 
 ## What's established on `master`
+
+- **CIA roadmap v4 (2026-12-04)** (`research/cia_roadmap_v4/SUMMARY.md`, `RESULTS_HANDOFF.md`; reports
+  `reports/cia_v4_*.md`; data `results/cia_v4/`; ROADMAP v4 decisions 1-16). A-3 holds with every round observed
+  (+0.008 [-0.010, +0.027] at 0.740) and at 8 active clients (+0.012 [-0.029, +0.053], +0.000 [-0.039, +0.039]);
+  subsampling's advantage depends on a secret schedule; the label-channel, personalization, cohort-decoding and
+  noise-channel directions are closed. Runner options `--personalization fedrep`, `--scoring {probe, alignment}`.
 
 - **CIA v3 P0-P3 (2026-11-09)** (`reports/cia_v3_p1_paper_setting.md`, `cia_v3_p2_cifar10.md`, `cia_v3_p3_robustness.md`;
   data `results/cia_v3/{infra,paper_setting,cifar10,robustness}/`; ROADMAP v3 decisions 4-9).

@@ -1,5 +1,9 @@
 # Handoff: next research phase against client inference attacks
 
+> **Update 2026-12-04: roadmap v4 complete** (decision 16) and merged into `master`. No programme is open. Start with
+> **`research/cia_roadmap_v4/SUMMARY.md`** (outcomes, closed directions, ranked open questions; recommended next step:
+> write the audit paper), then `research/cia_roadmap_v4/RESULTS_HANDOFF.md`.
+>
 > **Update 2026-11-28: roadmap v4 approved** (Section 10 decisions 1-2; one agent, Agent L, on the owner's Ubuntu
 > Legion laptop; prompt in `research/cia_roadmap_v4/ROADMAP.md` Section 7). Start with
 > **`research/cia_roadmap_v4/README.md`**: the v3 results handoff (`research/cia_roadmap_v3/RESULTS_HANDOFF.md`)
