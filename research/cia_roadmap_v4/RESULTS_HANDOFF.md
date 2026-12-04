@@ -7,7 +7,7 @@ v2) and adds every v4 result.
 
 **Purpose.** A self-contained input for planning what comes after v4. Every number is quoted from a committed report or
 analysis file (Section 10); the headline numbers are checked against their sources by `handoff/check_numbers.py`
-(`tables/handoff_v4_number_check.csv`: 92 of 92 match at the quoted precision, read from each package branch
+(`tables/handoff_v4_number_check.csv`: 114 of 114 match at the quoted precision, read from each package branch
 with `git show`). Nothing here is new; where this document goes beyond the reports (Section 9),
 it says so.
 
