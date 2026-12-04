@@ -36,4 +36,5 @@ closed (2026-12-04). CPU only; the GPU stage needs a new decision. Agent L, CUDA
 
 ## Log
 
-- 2026-12-04: worktree opened, STATE written.
+- 2026-12-04: worktree opened, STATE written; tuning recorded; 256 screen runs; **G-V2 fails** (best -0.033 [-0.054,
+  -0.013], d = 4 at 0.714; T-B leaks more than global DP). Closed: `ESCALATION.md`, `reports/cia_v5_v2_secret_submodels.md`.
