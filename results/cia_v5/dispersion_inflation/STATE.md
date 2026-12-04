@@ -101,3 +101,4 @@ closes).
   matched accuracy. Global DP is unaffected by the attacker (+0.006 [+0.003, +0.010], the attacker's own update).
 - 2026-12-04: EuroSAT stage at 12/96 runs after about 2.9 h (about 0.24 GPU-h per run; projection about 23 GPU-h,
   within 1.25x the cap). Drop rule for repair (a) checked at 64 runs.
+- 2026-12-04: full test suite on this branch: 1,023 passed, 3 skipped; the 5 tests of `results/cia_v2/measurement/tests/test_noise_independence.py` errored after their shared Flower simulation hung for an hour beside the two X1 GPU workers and was stopped by hand; rerun alone they pass (5 passed in 96 s).
