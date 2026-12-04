@@ -9,6 +9,7 @@ Read in this order:
 | File | What it is |
 |---|---|
 | `ROADMAP.md` | The v5 programme: why a v5 (Section 0), owner decisions with proposed defaults (Section 1), measurement standard v5, packages W1, A0, S0-S4, V0, Q3-T and R3 with gates and caps, the LSMA mechanism and its toy evidence (Section 4), directions considered (Section 5), compute, agent prompt, literature scan (Section 9) |
+| `DEFENSES_AND_ATTACKS_REVIEW.md` | Literature review (2026-12-04): defenses beyond noise calibration (hidden intermediate models, secret per-client randomness, robust aggregation) and attacks aimed at metric privacy, led by **dispersion inflation** (one participant inflates the distance statistic computed on raw, unclipped models and drives the noise towards zero); candidate packages X1-X5 |
 | `scripts/toy_lsma.py` | Zero-GPU toy simulation behind `ROADMAP.md` Section 4.3: FedAvg, within-client class balancing and label-stratified mean aggregation (LSMA) on synthetic label-skewed data. Design evidence only |
 | `tables/toy_lsma_sweep.csv` | Toy noise sweep: accuracy and attack AUC per rule and noise level (per-target AUCs included) |
 | `tables/toy_lsma_matched.csv` | Toy AUC at matched accuracy (0.60, 0.64, 0.655) and paired differences with target-bootstrap intervals |
