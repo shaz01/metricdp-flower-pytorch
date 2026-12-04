@@ -59,7 +59,7 @@ Matched accuracy against global DP (A1 statistic, 97.5%; `d'` ratio):
 
 Reading:
 - The attack works on the configured level: one participant cuts the noise 4-5x and lifts AUC by 0.16-0.18 at mu 2
-  and 4, with TPR at 5% FPR up 3-4x. It does not remove the protection entirely on this design.
+  and 4, with TPR at 5% FPR up 2.5-4x. It does not remove the protection entirely on this design.
 - Inflating every round mostly moves metric privacy along global DP's curve (less noise also buys accuracy), as the
   roadmap expected. Inflating in alternate rounds does not: the low-noise rounds leak and the noisy rounds hold
   accuracy back, so at matched accuracy metric privacy then leaks clearly more than global DP. A one-line change in
