@@ -66,6 +66,9 @@ Package A0 of `research/cia_roadmap_v5/ROADMAP.md` (Section 3), Agent L, CUDA la
 
 - 2026-12-04: worktree opened, STATE written.
 - 2026-12-04: 288 head re-runs (about 10 CPU-minutes, 16 workers), analysis, power check, report.
+- 2026-12-04 (item 5): 288 re-runs with heads kept (equal to A0's losses, max difference 0.0); WLIA validated (0.747)
+  and beats D-1 on vanilla (+0.052 [+0.016, +0.088]) but not under noise; virtual-client validated (0.709), never
+  beats D-1. Neither joins (`item5.json`, report section).
 
 ## Item 5 (roadmap version 2, decision 12; written before its first code change, 2026-12-04)
 

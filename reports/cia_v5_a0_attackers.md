@@ -151,3 +151,36 @@ used; its mean half-width at S1's 0.843 target, 0.042, agrees with the committed
 The attacker suite for v5 is: the v4 calibrated attacker on every checkpoint (2d), the class-resolved loss attacker
 (2a), the label-mix surrogate (2b, as committed for Q4), and the sample-size attacker (2c); update alignment is not
 added. None of the new attackers changes A-3. Defense screens need `R = 64` to read a 0.05 difference.
+
+## Item 5: label-channel attackers from the literature (roadmap version 2, 2026-12-04)
+
+Protocol: `results/cia_v5/attackers/STATE.md` (item 5). Data: `results/cia_v5/attackers/item5.json`, runs in
+`results/item5_runs/` (288 head re-runs of P5's design with the heads kept). The re-runs equal the committed A0 re-runs'
+pooled shadow losses exactly (maximum difference 0.0), and P5's global DP mu 2 AUC is 0.639 as published.
+
+Both attackers are our adaptations of papers not read in full: the virtual-client attacker (after Ma 2025) regresses
+each released update on single-class virtual-client updates from public records (non-negative least squares) and
+projects the estimated label distribution on the target's centered label share; the weight-norm attacker (after WLIA)
+projects each round's per-class change in classifier row norms and biases on that share. Each feature set is
+calibrated over the 10 rounds.
+
+| Config | Accuracy | Standard | D-1 surrogate | WLIA | Virtual client | WLIA - D-1 | Virtual - D-1 |
+|---|---|---|---|---|---|---|---|
+| vanilla | 0.929 | 0.921 | 0.695 | 0.747 | 0.709 | +0.052 [+0.016, +0.088] | +0.014 [-0.033, +0.061] |
+| gdp mu 0.5 | 0.460 | 0.505 | 0.544 | 0.475 | 0.485 | -0.069 [-0.129, -0.009] | -0.059 [-0.134, +0.016] |
+| gdp mu 1 | 0.711 | 0.576 | 0.578 | 0.476 | 0.498 | -0.102 [-0.159, -0.044] | -0.080 [-0.150, -0.010] |
+| gdp mu 2 | 0.842 | 0.639 | 0.591 | 0.485 | 0.519 | -0.105 [-0.172, -0.039] | -0.071 [-0.117, -0.025] |
+| gdp mu 4 | 0.900 | 0.726 | 0.627 | 0.595 | 0.580 | -0.032 [-0.085, +0.021] | -0.047 [-0.095, +0.000] |
+| mp mu 0.5 | 0.477 | 0.513 | 0.545 | 0.475 | 0.470 | -0.070 [-0.137, -0.003] | -0.075 [-0.153, +0.004] |
+| mp mu 1 | 0.635 | 0.532 | 0.556 | 0.477 | 0.480 | -0.079 [-0.139, -0.018] | -0.076 [-0.148, -0.003] |
+| mp mu 2 | 0.830 | 0.631 | 0.588 | 0.486 | 0.517 | -0.102 [-0.165, -0.039] | -0.071 [-0.115, -0.027] |
+| mp mu 4 | 0.888 | 0.708 | 0.618 | 0.578 | 0.574 | -0.040 [-0.093, +0.014] | -0.044 [-0.089, +0.002] |
+
+AUC point estimates; differences with the pair jackknife at 97.5%. Rule: an attacker joins if it is validated on
+vanilla (>= 0.65) and beats the D-1 surrogate with the interval above 0 on vanilla and on at least one noisy
+configuration of each mechanism.
+
+**Outcome: neither joins.** Both are validated on vanilla (0.747, 0.709). WLIA beats the surrogate on vanilla only;
+under noise both fall below it, mostly to chance, because the per-class summaries they use are dominated by server
+noise spread over the whole head, whereas the surrogate's losses average over the noise. The suite is unchanged, and
+the label-channel reading of A-3 is not affected.
