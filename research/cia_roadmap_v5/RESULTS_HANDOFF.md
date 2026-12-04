@@ -22,8 +22,8 @@ STATUS), `feature/cia-v5-attackers` (A0), `feature/cia-v5-gossip-screen` (V0), `
    update and -0.088 [-0.122, -0.053] against the fixed-denominator control (`R = 64`, strongest of four attackers).
    At 0.714 it does not (+0.015 [-0.030, +0.059] against global DP); 0.900 is outside its curve. The `R = 32` reading
    agrees at 0.843 and disagrees at 0.714 (reported, not escalated; decision 2(b)).
-2. **The CNN stage and the premise test did not start**: both project above 1.25x their caps (S2 at least about 97
-   GPU-h against 81; S4 about 112-200 against 37.5) and wait on the owner, as does Q3-T (about 44 against 31.25).
+2. **The CNN stage (S2), the premise test (S4) and Q3-T** were rescoped by owner decision 3 after projecting above
+   their caps, and are queued on the GPU (Section A9).
 3. **Release policy (V1): hiding intermediate models helps global DP and metric privacy equally**, so it changes no
    comparison: the final-only view cuts matched AUC by -0.095 [-0.138, -0.053] (global DP) and -0.105 [-0.142,
    -0.067] (metric privacy) at 0.740, the composite only -0.022 [-0.065, +0.020]. A-3 holds in every view.
@@ -127,13 +127,13 @@ Analytic linear-Gaussian screen. In the primary (heterogeneous) setting the only
 accuracy (exponential) raises the median distant target's AUC from 0.721 to 1.000; neighbours are exposed in every
 testable case. With homogeneous data the ring would pass (0.507). Closed as a paper discussion point (decision 2(c)).
 
-## A9. Open decisions (owner)
+## A9. Decisions and queue
 
-- S2: `R = 64` at about 97 GPU-h (LSMA, references, pilot), with logit adjustment about 137, or `R = 32` at about 50
-  within the cap (`results/cia_v5/lsma_cnn/ESCALATION.md`).
-- S4: part (i) only (about 16-29 GPU-h), or on EuroSAT (about 7), or a larger cap (`results/cia_v5/premise/ESCALATION.md`).
-- Q3-T: the composite only (about 17 GPU-h) or a larger cap (`results/cia_v5/q3t/ESCALATION.md`).
-- Closing V2 (`ESCALATION.md` on its branch) and merging the finished branches.
+Owner decision 3 (2026-12-04 evening) answered the escalations: S2 runs at `R = 32` on P3's design with the committed
+references (cap 65), with a fixed extension to `R = 64` if G-S2 does not pass but LSMA is at least 0.03 below both
+references at a gated target; S4 part (i) runs on EuroSAT (cap 10), part (ii) only if G-S2 passes; Q3-T runs the
+composite only (cap 25); V2's close is acknowledged. GPU order: X1's EuroSAT stage, X2, S2, S4 part (i), Q3-T
+(chained on the laptop). Their results are added here as they land.
 
 # Part B: v2 to v4 (carried forward verbatim from `research/cia_roadmap_v4/RESULTS_HANDOFF.md`)
 
