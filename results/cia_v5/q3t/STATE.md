@@ -1,0 +1,44 @@
+# Q3-T blind schedule inference at 100 rounds: state
+
+Optional package Q3-T of `research/cia_roadmap_v5/ROADMAP.md` (Section 3; spec in `research/cia_roadmap_v4/ROADMAP.md`
+Q3), authorized by decision 2(d) after S1 closes (S1 closed 2026-12-04), cap 25 GPU-h. Agent L, CUDA laptop. Branch
+`feature/cia-v5-q3t`.
+
+## Five bullets (written before the first code change)
+
+- **Hypothesis.** The two-parameter Gaussian model (v4 Z1) predicts that a schedule-blind attacker on the composite
+  (subsampling at `q = 0.25` with logit adjustment) gains with training length: blind AUC about 0.571 at 100 rounds
+  for `r` 0.000773 and 0.547 for `r` 0.003092, against 0.551 / 0.533 at 50.
+- **Design.** As P3 (`design_seed = 2`, `R = 32` in complementary pairs, every round logged), at 100 rounds: the
+  composite at its two levels and metric privacy at two levels (about 128 runs). **No private randomness is shared
+  between worlds**: each replicate has its own client, noise and sampling seeds; a candidate's IN and OUT trials come
+  from different replicates; the sampling schedule is private randomness of the replicate.
+- **Attackers and metrics.** Vanilla validation: M2's vanilla runs of the design (AUC 0.723). Z1's blind attackers (top-k
+  drops, drop variance, mixture likelihood ratio) plus the standard attacker, and the known-schedule attacker (T-B),
+  calibrated as in v4. AUC with the pair jackknife at 97.5%, TPR at 1% and 5% FPR, `d'` ratio, and the matched
+  composite minus metric privacy difference at 100 rounds.
+- **Gate rule (v4 ROADMAP Q3, verbatim).** "Gate G-Q3: the best of Z1's blind attackers on the composite at 100 rounds,
+  compared with the Gaussian model's prediction using the contrast measured in the same runs. "Confirmed" if the
+  prediction lies inside the attacker's level interval at both levels; otherwise "model rejected", with the measured
+  values reported." A level whose attacker interval cannot be computed is not testable. Rare-class targets: not
+  applicable.
+- **Files.** `results/cia_v5/q3t/` (protocol, analysis, tests), `reports/cia_v5_q3t.md`; the runner as committed
+  (`--rounds 100`).
+
+## Cost projection and stop (2026-12-04)
+
+Measured on this laptop (v4 Q1): 0.21 GPU-h per 50-round every-round run with full participation. At 100 rounds:
+metric privacy about 0.42 GPU-h per run; the composite trains a quarter of the clients per round but still scores
+every round, about 0.27 GPU-h per run (P2's composite-to-full ratio, 35 against 55 min).
+
+| Item | Runs | GPU-h |
+|---|---|---|
+| Composite, 2 levels x 32 | 64 | 17 |
+| Metric privacy, 2 levels x 32 | 64 | 27 |
+| Total | 128 | 44 |
+
+That is above 1.25 x 25 = 31.25. **Q3-T stops before any GPU run; `ESCALATION.md`.**
+
+## Log
+
+- 2026-12-04: opened after S1 closed (decision 2(d)); projection above 1.25x the cap; escalated.
