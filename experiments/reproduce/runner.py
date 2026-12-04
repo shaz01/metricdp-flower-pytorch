@@ -122,6 +122,11 @@ def _parser() -> argparse.ArgumentParser:
                         help="CIA v2 B5: at most this many training records per client per round (0 = off)")
     parser.add_argument("--logit-adjustment-tau", type=float, default=0.0,
                         help="CIA v2 B5: logit-adjusted local loss with the client's label prior (0 = off)")
+    parser.add_argument("--personalization", choices=("none", "fedrep"), default="none",
+                        help="CIA v4 Q5: FedRep-style personalization (local heads, body-only release)")
+    parser.add_argument("--personal-state-dir", default="",
+                        help="CIA v4 Q5: directory for the clients' local heads (fedrep only)")
+    parser.add_argument("--head-epochs", type=int, default=1, help="CIA v4 Q5: head epochs per round (fedrep only)")
     parser.add_argument(
         "--lr-schedule",
         choices=("none", "cosine"),
@@ -463,6 +468,12 @@ def build_run_config(args: argparse.Namespace) -> dict[str, Any]:
         config["contribution-cap"] = args.contribution_cap
     if args.logit_adjustment_tau:
         config["logit-adjustment-tau"] = args.logit_adjustment_tau
+    if args.personalization == "fedrep":  # CIA v4 Q5; absent otherwise, so existing configs are unchanged
+        if not args.personal_state_dir:
+            raise ValueError("--personalization fedrep needs --personal-state-dir")
+        config["personalization"] = "fedrep"
+        config["personal-state-dir"] = str(args.personal_state_dir)
+        config["head-epochs"] = args.head_epochs
     if args.require_all_clients:
         config["require-all-clients"] = True
     return config
