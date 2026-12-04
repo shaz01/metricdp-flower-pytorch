@@ -40,3 +40,23 @@ run; `ESCALATION.md`.**
 ## Log
 
 - 2026-12-04: opened by G-S1; projection above 1.25x the cap; escalated.
+
+## Decision 3 (owner, 2026-12-04 evening): part (i) on EuroSAT; escalation resolved
+
+ROADMAP Section 10 decision 3(b): part (i) runs on EuroSAT (the D-1 premise test on vanilla with the feature-skewed
+EuroSAT partition, 32 runs, cap 10 GPU-h, stop line 12.5). Part (ii) (LSMA against global DP at matched accuracy on
+the same partition) runs only if G-S2 passes, cap 15. GPU order (3(e)): after S2. The design bullet's CIFAR-10 is
+replaced by EuroSAT accordingly; everything else in the five bullets stands.
+
+## Protocol for part (i) (fixed 2026-12-04, before any run)
+
+- Partition: P3's EuroSAT design (`design_seed = 2`, `R = 32`, 32 candidates, layout seed 42) with a fixed per-client
+  feature transform (`results/cia_v5/premise/data.py`: per-channel gains in [0.7, 1.3], brightness offset in
+  [-0.1, 0.1], Gaussian blur sigma in [0, 1.5], drawn once per client from a public seed). It applies to each client's
+  training and shadow records; the public test split and the label-matched surrogates are untransformed.
+- Runs: vanilla, 32 replicates, `--surrogates`, the standard 11 checkpoints.
+- Measurement: the real-shadow attacker's AUC (must reach 0.65: vanilla validation) and the D-1 surrogate attacker's
+  AUC, both calibrated; their gap with the pair jackknife at 97.5%; the same gap on the unskewed partition (M2's
+  vanilla runs, which carry surrogates) for reference; TPR at 1% and 5% FPR.
+- Rule (verbatim, ROADMAP S4): "No pass or fail: the result bounds the paper's claim. If the surrogate attacker falls
+  far below the real one, LSMA's claim is restricted to label-skew-dominated settings, and the paper says so."

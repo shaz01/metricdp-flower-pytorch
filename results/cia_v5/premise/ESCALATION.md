@@ -12,3 +12,5 @@ Options for the owner:
 
 Agent L's recommendation: option 1, or option 2 if S2 runs on EuroSAT anyway, since then the premise and the defense
 use the same model.
+
+**Resolved 2026-12-04 evening by decision 3(b):** part (i) on EuroSAT (cap 10); part (ii) only if G-S2 passes (cap 15).
