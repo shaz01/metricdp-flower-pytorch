@@ -1,7 +1,7 @@
 # Project Status
 
-**Branch:** `master`
-**Last updated:** 2026-12-04, owner session (CUDA laptop): **CIA roadmap v5 approved** (`research/cia_roadmap_v5/ROADMAP.md` Section 10 decision 1) and fast-forwarded into `master`; Agent L starts in tmux on the CUDA laptop.
+**Branch:** `feature/cia-v5-lsma` (Agent L's home branch for v5 STATUS updates)
+**Last updated:** 2026-12-04 15:00, Agent L (CUDA laptop): A0 and S0 complete; S1 (LSMA head screen) tuning running.
 (`research/cia_review_2026-10/SYNTHESIS.md`) merged into `master`; the owner is choosing new directions from the
 synthesis. 2026-10-15: WP0-WP2 merged, D1 stopped. 2026-10-10: CIA literature review and agent roadmap added
 (`HANDOFF.md`, `research/cia_review_2026-10/`)
@@ -20,7 +20,16 @@ granularity — see `AGENTS.md`'s "Working across machines" section.
 
 **CIA roadmap v5 is open (approved 2026-12-04, `research/cia_roadmap_v5/ROADMAP.md` Section 10 decision 1).** One
 agent, Agent L, on the CUDA laptop does every package (W1 paper draft, A0, S0, V0, S1, then S2/S4 and S3 if their gates
-pass; gated training runs pre-authorized; Q3-T needs an owner decision). Nothing running yet.
+pass; gated training runs pre-authorized; Q3-T needs an owner decision).
+- **A0 attacker suite** (`feature/cia-v5-attackers`, complete, waits for the owner): Q1's +0.008 reproduced; alignment
+  plus loss adds nothing (+0.015 [-0.021, +0.050]); the class-resolved attacker equals the standard one on the head, so
+  A-3 stands; power: `R = 32` cannot read a 0.05 gate between differently trained arms, `R = 64` can. S2 at `R = 64`
+  exceeds its cap: escalated (`results/cia_v5/attackers/ESCALATION.md`). Report `reports/cia_v5_a0_attackers.md`.
+- **S0 LSMA design** (`feature/cia-v5-lsma`, complete): `research/cia_roadmap_v5/lsma/DESIGN.md`, `metricdp_pytorch/lsma.py`,
+  `lsma_strategy.py` (default off), tests.
+- **S1 LSMA head screen** (`feature/cia-v5-lsma`, running): protocol frozen (`results/cia_v5/lsma/PROTOCOL.md`, `R = 64`,
+  8 arms); tuning on the tuning layout, then about 2,500 CPU runs.
+- **Next:** V0 (gossip analytic screen) and W1 (paper draft, `docs/cia-paper-draft`) while S1 runs.
 
 **v4 (closed 2026-12-04).** CIA roadmap v4 is complete and merged (decision 16). For what comes next read
 `research/cia_roadmap_v4/SUMMARY.md` (outcomes, closed directions, methods lessons, ranked open questions; the
@@ -273,7 +282,7 @@ found during the redo). After that, Phase 2 (mechanism redesign) is the next maj
 
 ### Currently running
 
-**Nothing running (2026-12-04 13:00).** The CUDA laptop's v4 worker scripts (`~/cia-laptop/`) were local only and have been removed.
+**v5 (Agent L):** background jobs under `~/cia-laptop/v5/` (local), logs `~/cia-laptop/v5/logs/`.
 
 Owner decisions 7-17 (2026-10-20 to 2026-10-30, all by the agent that ran Agent A's packages): AZ, B4's confirmatory run, B5, B1 and C1 are closed and merged (see "What's established"). **C1 closed and merged** (decision 17, report `reports/cia_v2_composite.md`): the composite (client subsampling at q = 0.25 with logit adjustment) passes G-C1 against metric privacy at both targets and holds against both adaptive attackers; the gain comes from subsampling. **Roadmap v2 is complete;** the owner runs the literature and novelty check separately from `research/cia_roadmap_v2/RESULTS_HANDOFF.md` and has not yet chosen between an audit paper and a new-defense paper. Nothing is running. B2 and B3 stay deprioritized or on hold. GPU 0 is left to other users. Roadmap v2 used about 190 GPU-h (about 178 before C1, C1 about 11.5 of its 15 GPU-h cap).
 
@@ -284,6 +293,8 @@ section.
 
 | Command | What | Status |
 | --- | --- | --- |
+| `run_job.sh ... results.cia_v5.lsma.screen tune --execute --workers 16` (CUDA laptop, CPU; branch `feature/cia-v5-lsma`) | S1 LSMA and control tuning, 544 runs on the tuning layout (accuracy only) | running since 2026-12-04 14:55 |
+| `run_job.sh ... results.cia_v5.attackers.head_runs run --execute --workers 16` (CUDA laptop, CPU; branch `feature/cia-v5-attackers`) | A0: 288 frozen-head re-runs with per-class logging | done 2026-12-04 13:52 (288/288; reproduce P5 within 4.8e-5) |
 | tmux `q7b`: `~/cia-laptop/q7-worker.sh w1`, `w2` with `units-q7-phase1.txt`; `q7b-after.sh` (interim check, then phase 2 workers and the Q7 gate) (CUDA laptop, GPU 50 W; branch `feature/cia-v4-noise-channel`) | Q7: phase 1 `q7-mp-r2x`, `q7-gdp-r2x` (64 runs); interim futility check (PROTOCOL.md 6.5); phase 2 `q7-mp-r4x`, `q7-gdp-r4x`, `q7-gdp-r8x` (96) if it continues | done 2026-12-04 10:00 (160/160, 0 failures; interim not testable, continued); gate: no detectable difference |
 | tmux `q7`: `~/cia-laptop/q7-worker.sh w1`, `w2` with `units-q7.txt`; `q7-after.sh` (CUDA laptop, GPU 50 W; branch `feature/cia-v4-noise-channel`) | Q7-0: 96 runs (`q7-mp-r1x`, `q7-gdp-r1x`, `q7-vanilla`; 8 active clients, replicates 0-31), every round; `analyze.py` queued | done 2026-12-03 17:46 (96/96, 0 failures); gate: pilot passes |
 | tmux `q5b`: `~/cia-laptop/q5b-worker.sh w1`, `w2`; `q5b-after.sh` (CUDA laptop, GPU 50 W; branch `feature/cia-v4-personalization`) | Q5 Section 7: 32 runs (`q5b-vanilla`, `q5b-pfl-vanilla`, replicates 0-15), update-alignment scoring; `analyze.py alignment` queued | done 2026-12-03 04:51 (0 failures); reading: body attacker still too weak |
