@@ -269,6 +269,17 @@ def make_run_strategy(config: Mapping[str, Any]):
         if str(config["privacy"]) != "metric-privacy":
             raise ValueError("metric-distance-on-clipped applies to metric-privacy only")
         strategy.distance_on_clipped = True
+    if int(config.get("canary-count", 0)) > 0:  # CIA v5 X2: canary audit; absent otherwise
+        from metricdp_pytorch.seeded_noise import Canaries
+
+        if not hasattr(strategy, "_noisy_copy"):
+            raise ValueError("canaries need a seeded server-side DP strategy")
+        strategy.canaries = Canaries(int(config["canary-count"]), int(config.get("canary-unobserved", 200)),
+                                     int(config["canary-seed"]), float(config.get("clipping-norm", 5.0)))
+        if bool(config.get("canary-in-distance", False)):
+            if str(config["privacy"]) != "metric-privacy":
+                raise ValueError("canary-in-distance applies to metric-privacy only")
+            strategy.canaries_in_distance = True
     seeds = run_seeds(config)
     if seeds.noise_explicit:
         set_noise_seed(strategy, seeds.noise)

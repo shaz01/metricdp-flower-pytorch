@@ -99,6 +99,9 @@ CIFAR10_CANDIDATES = CIFAR10_TOP_DECILE + (24, 11, 16, 37, 5, 23, 2, 1, 17, 3, 6
                                            19, 9, 20, 41, 33)
 
 
+CANARY_UNOBSERVED = 200  # v5 X2
+CANARY_SEED = 2026120406  # v5 X2: public to the auditor, separate from every noise seed
+
 @dataclass(frozen=True)
 class DatasetProfile:
     """What differs between datasets; the design (slots, alpha, layout seed, rounds, R) does not."""
@@ -212,6 +215,8 @@ class InclusionRun(Combo):
     inflation_lambda: float = 0.0  # v5 X1 (T-C): the first always-in non-candidate inflates the distance (0 = off)
     inflation_mode: str = "always"  # v5 X1: "always" or "alternate" (odd rounds)
     distance_on_clipped: bool = False  # v5 X1 repair (a): metric privacy's distance on clipped models
+    canary_count: int = 0  # v5 X2: observed canaries (0 = off)
+    canary_in_distance: bool = False  # v5 X2: metric privacy's d_t includes the canaries
 
     @property
     def inflation_client(self):
@@ -254,6 +259,11 @@ class InclusionRun(Combo):
                     repr(self.inflation_lambda), "--inflation-mode", self.inflation_mode)
         if self.distance_on_clipped:  # v5 X1 repair (a)
             args = (*args, "--metric-distance-on-clipped")
+        if self.canary_count:  # v5 X2
+            args = (*args, "--canary-count", str(self.canary_count), "--canary-unobserved", str(CANARY_UNOBSERVED),
+                    "--canary-seed", str(CANARY_SEED))
+            if self.canary_in_distance:
+                args = (*args, "--canary-in-distance")
         if self.personalization == "fedrep":  # v4 Q5
             args = (*args, "--personalization", "fedrep", "--head-epochs", str(FEDREP_HEAD_EPOCHS),
                     "--personal-state-dir", str(Path(kwargs["output_dir"]) / PERSONAL_HEADS))
@@ -263,7 +273,8 @@ class InclusionRun(Combo):
 def build_runs(*, config, privacy, noise_ratio, replicates, design_seed, replicate_subset=None, rounds=None,
                dataset="eurosat", alpha=None, contribution_cap=0, logit_tau=0.0, sampling_rate=1.0, in_count=None,
                checkpoint_every=0, always_in_count=None, personalization="none", scoring="loss",
-               inflation_lambda=0.0, inflation_mode="always", distance_on_clipped=False):
+               inflation_lambda=0.0, inflation_mode="always", distance_on_clipped=False, canary_count=0,
+               canary_in_distance=False):
     if privacy not in PRIVACY_MODES:
         raise ValueError(f"privacy must be one of {PRIVACY_MODES}")
     if personalization not in ("none", "fedrep"):
@@ -274,6 +285,10 @@ def build_runs(*, config, privacy, noise_ratio, replicates, design_seed, replica
         raise ValueError("inflation_lambda must be >= 0 and inflation_mode 'always' or 'alternate'")
     if distance_on_clipped and privacy != "metric-privacy":
         raise ValueError("distance_on_clipped applies to metric-privacy only")
+    if canary_in_distance and (privacy != "metric-privacy" or not canary_count):
+        raise ValueError("canary_in_distance needs metric-privacy and canaries")
+    if canary_count and privacy not in ("global-dp", "metric-privacy"):
+        raise ValueError("canaries need global-dp or metric-privacy")
     if privacy == "vanilla" and noise_ratio:
         raise ValueError("vanilla takes no noise")
     if privacy != "vanilla" and not noise_ratio > 0:
@@ -312,7 +327,8 @@ def build_runs(*, config, privacy, noise_ratio, replicates, design_seed, replica
             contribution_cap=contribution_cap, logit_tau=logit_tau, sampling_rate=sampling_rate, in_count=in_count,
             checkpoint_every=checkpoint_every, always_in_count=always_in_count, personalization=personalization,
             scoring=scoring, inflation_lambda=inflation_lambda, inflation_mode=inflation_mode,
-            distance_on_clipped=distance_on_clipped,
+            distance_on_clipped=distance_on_clipped, canary_count=canary_count,
+            canary_in_distance=canary_in_distance,
         ))
     return runs
 
@@ -378,6 +394,9 @@ def manifest(run, surrogates):
                                "size": "lambda sqrt(2) x own update size (mean layer-wise metric)"}
     if run.distance_on_clipped:  # v5 X1 repair (a) only
         pinned["distance_on_clipped"] = True
+    if run.canary_count:  # v5 X2 only
+        pinned["canaries"] = {"observed": run.canary_count, "unobserved": CANARY_UNOBSERVED, "seed": CANARY_SEED,
+                              "in_distance": run.canary_in_distance}
     if run.scoring != "loss":  # v4 Q5 control and Section 7 only
         pinned["scoring"] = {"method": "body probe and full model",
                              "probe": {"model": "multinomial logistic regression", "C": PROBE_C,
@@ -806,6 +825,8 @@ def main():
                         help="v5 X1 (T-C): the first always-in non-candidate inflates metric privacy's distance")
     parser.add_argument("--inflation-mode", choices=("always", "alternate"), default="always")
     parser.add_argument("--distance-on-clipped", action="store_true", help="v5 X1 repair (a)")
+    parser.add_argument("--canary-count", type=int, default=0, help="v5 X2: observed canaries (0 = off)")
+    parser.add_argument("--canary-in-distance", action="store_true", help="v5 X2: canaries in metric privacy's d_t")
     parser.add_argument("--smoke-rounds", type=int, help="1-5 rounds into an --output outside results/")
     parser.add_argument("--execute", action="store_true")
     parser.add_argument("--max-parallel-clients", type=int, default=8)
@@ -827,7 +848,8 @@ def main():
                       checkpoint_every=args.checkpoint_every, always_in_count=args.always_in_count,
                       personalization=args.personalization, scoring=args.scoring,
                       inflation_lambda=args.inflation_lambda, inflation_mode=args.inflation_mode,
-                      distance_on_clipped=args.distance_on_clipped)
+                      distance_on_clipped=args.distance_on_clipped, canary_count=args.canary_count,
+                      canary_in_distance=args.canary_in_distance)
     print(json.dumps({"runs": len(runs), "execute": args.execute, "rounds": runs[0].hyperparams.rounds if runs else rounds,
                       "complete": sum((args.output / r.run_name() / "complete.json").exists() for r in runs),
                       "plan": [{"run_name": r.run_name(), "included": r.included, "client_seed": r.client_seed,

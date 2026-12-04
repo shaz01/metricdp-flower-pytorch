@@ -110,6 +110,7 @@ class MetricPrivacyServerSideFixedClipping(
         # CIA v5 X1 repair (a), opt-in: measure the distance between clipped client models (theta + clip(u)), so one
         # participant cannot inflate it beyond about 2C. Default off: the paper's distance on the submitted models.
         self.distance_on_clipped = False
+        self.canaries_in_distance = False  # CIA v5 X2
 
     def __repr__(self) -> str:
         """Return a concise strategy description."""
@@ -147,6 +148,12 @@ class MetricPrivacyServerSideFixedClipping(
         models = [model for _, model in client_models]
         if self.distance_on_clipped:
             models = [clipped_model(model, self.current_arrays, self.clipping_norm) for model in models]
+        if self.canaries is not None and self.canaries_in_distance:  # CIA v5 X2, Section 2 item 8 (opt-in)
+            template = self.current_arrays.to_numpy_ndarrays()
+            models = models + [ArrayRecord(dict(zip(self.current_arrays.keys(), [Array(np.asarray(a)) for a in m],
+                                                    strict=True)))
+                               for m in self.canaries.models(template)]
+            client_ids = client_ids + [-1 - j for j in range(self.canaries.observed)]
 
         distances = pairwise_model_distances(models)
         pair_client_i = [

@@ -38,3 +38,14 @@ A0's power check (cap 5 GPU-h). Agent L, CUDA laptop. Branch `feature/cia-v5-can
 ## Log
 
 - 2026-12-04: worktree opened, STATE written. The GPU is busy with X1's EuroSAT stage; X2's runs queue behind it.
+- 2026-12-04, amendment 1 (before any GPU run, after a 2-round smoke test only): the validation uses the
+  **all-iterates** estimate. The final-model estimate is `T C sqrt(D) / (N ||Delta||)` and is a lower bound whenever
+  real training movement adds to `||Delta||`, so it cannot be expected to match the formal `mu`; per-round increments
+  are noise-dominated on this design (noise norm about 4.2 per round at 1x), so the all-iterates estimate should
+  recover `sqrt(T) / z` on global DP. Rule: the all-iterates `mu_hat` on global DP within 30% of the formal `mu` at
+  each level, else "estimator blind" and escalation. The final-model estimate is reported as the one-shot number.
+  Smoke test (metric privacy 1x, canaries in `d_t`, 2 rounds): 132 models in `d_t` (32 clients, 100 canaries),
+  observed mean cosine 0.027 and 0.035 against unobserved sd 0.0017.
+- Cost: a full run without per-round shadow scoring is projected at about 0.12-0.16 GPU-h (committed every-round
+  runs: 0.24), so 27 runs at about 3.2-4.3 GPU-h. Measured on the first three runs; if they project above 6.25 GPU-h
+  the stage stops and escalates.
