@@ -209,6 +209,8 @@ class InclusionRun(Combo):
     always_in_count: int | None = None  # v3 P3 follow-up: non-candidate slots that take part (None = all)
     personalization: str = "none"  # v4 Q5: "fedrep" keeps heads local and scores a body probe
     scoring: str = "loss"  # v4 Q5: "probe" (control) or "alignment" (PROTOCOL.md Section 7) scoring; training unchanged
+    class_logging: bool = False  # v5 S2: per-class shadow losses and per-class mean test log-probabilities
+    local_steps: int = 0  # v5 S2 pilot: optimizer steps per local training (per class under LSMA); 0 = epochs
 
     @property
     def checkpoints(self):
@@ -242,12 +244,15 @@ class InclusionRun(Combo):
         if self.personalization == "fedrep":  # v4 Q5
             args = (*args, "--personalization", "fedrep", "--head-epochs", str(FEDREP_HEAD_EPOCHS),
                     "--personal-state-dir", str(Path(kwargs["output_dir"]) / PERSONAL_HEADS))
+        if self.local_steps:  # v5 S2 pilot
+            args = (*args, "--local-steps", str(self.local_steps))
         return (*args, "--log-noise-diagnostics") if self.privacy != "vanilla" else args
 
 
 def build_runs(*, config, privacy, noise_ratio, replicates, design_seed, replicate_subset=None, rounds=None,
                dataset="eurosat", alpha=None, contribution_cap=0, logit_tau=0.0, sampling_rate=1.0, in_count=None,
-               checkpoint_every=0, always_in_count=None, personalization="none", scoring="loss"):
+               checkpoint_every=0, always_in_count=None, personalization="none", scoring="loss",
+               class_logging=False, local_steps=0):
     if privacy not in PRIVACY_MODES:
         raise ValueError(f"privacy must be one of {PRIVACY_MODES}")
     if personalization not in ("none", "fedrep"):
@@ -291,7 +296,7 @@ def build_runs(*, config, privacy, noise_ratio, replicates, design_seed, replica
             client_seed=client_seed, noise_seed=noise_seed, noise_ratio=noise_ratio, dataset=dataset, alpha=alpha,
             contribution_cap=contribution_cap, logit_tau=logit_tau, sampling_rate=sampling_rate, in_count=in_count,
             checkpoint_every=checkpoint_every, always_in_count=always_in_count, personalization=personalization,
-            scoring=scoring,
+            scoring=scoring, class_logging=class_logging, local_steps=local_steps,
         ))
     return runs
 
@@ -351,6 +356,10 @@ def manifest(run, surrogates):
         pinned["personalization"] = {"method": run.personalization, "head_epochs": FEDREP_HEAD_EPOCHS,
                                      "probe": {"model": "multinomial logistic regression", "C": PROBE_C,
                                                "max_iter": PROBE_MAX_ITER, "split_seed": LAYOUT_SEED}}
+    if run.local_steps:  # v5 S2 pilot only
+        pinned["local_steps"] = run.local_steps
+    if run.class_logging:  # v5 S2 only
+        pinned["class_logging"] = "per-class shadow losses and per-class mean test log-probabilities per checkpoint"
     if run.scoring != "loss":  # v4 Q5 control and Section 7 only
         pinned["scoring"] = {"method": "body probe and full model",
                              "probe": {"model": "multinomial logistic regression", "C": PROBE_C,
@@ -403,6 +412,41 @@ def _shadow_log_prior(loader, num_classes):
 
     counts = torch.bincount(torch.tensor(_labels_from_dataset(loader.dataset)), minlength=num_classes).float()
     return ((counts + 1) / (counts.sum() + num_classes)).log()
+
+
+def _class_losses(model, loader, device, classes):
+    """v5 S2: mean loss of the loader's class-``c`` records per class (None where it has none)."""
+    import torch
+
+    from metricdp_pytorch.utils.device import to_device
+
+    model.to(device)
+    model.eval()
+    total, count = np.zeros(classes), np.zeros(classes)
+    with torch.no_grad():
+        for images, labels in loader:
+            images, labels = to_device(images, device), to_device(labels, device)
+            losses = -torch.log(model(images).gather(1, labels[:, None]).clamp_min(1e-12))[:, 0]
+            np.add.at(total, labels.cpu().numpy(), losses.cpu().numpy())
+            np.add.at(count, labels.cpu().numpy(), 1)
+    return [float(t / n) if n else None for t, n in zip(total, count)]
+
+
+def _class_logprob_means(model, loader, device):
+    """v5 S2: per-class mean log-probability over the public test loader (the sample-size attacker's probe)."""
+    import torch
+
+    from metricdp_pytorch.utils.device import to_device
+
+    model.to(device)
+    model.eval()
+    total, count = None, 0
+    with torch.no_grad():
+        for images, _ in loader:
+            logp = torch.log(model(to_device(images, device)).clamp_min(1e-12))
+            total = logp.sum(0) if total is None else total + logp.sum(0)
+            count += len(images)
+    return (total / count).cpu().tolist()
 
 
 def _loss_and_accuracy(model, loader, device):
@@ -529,11 +573,15 @@ def execute_run(run, output, max_parallel_clients, surrogates=False):
                 checkpoint.unlink()
                 continue
             test_loss, test_accuracy = _loss_and_accuracy(model, test_loader, device)
+            class_logprob = _class_logprob_means(model, test_loader, device) if run.class_logging else None
             for candidate, loaders in sets.items():
                 row = {"round": round_number, "candidate": candidate, "included": candidate in run.included,
                        "test_loss": test_loss, "test_accuracy": test_accuracy}
                 for view, loader in loaders.items():
                     row[f"{view}_loss"], row[f"{view}_accuracy"] = _loss_and_accuracy(model, loader, device)
+                if run.class_logging:  # v5 S2 only
+                    row["shadow_class_losses"] = _class_losses(model, loaders["shadow"], device, _num_classes(model))
+                    row["test_class_logprob"] = class_logprob
                 if run.logit_tau:  # C1: only runs trained with logit adjustment carry the defense-aware score
                     prior = _shadow_log_prior(loaders["shadow"], _num_classes(model))
                     row["shadow_adjusted_loss"] = _adjusted_loss(model, loaders["shadow"], device, prior, run.logit_tau)
@@ -775,6 +823,8 @@ def main():
                         help="v4 Q5: FedRep-style local heads; checkpoints scored with a body probe")
     parser.add_argument("--scoring", choices=SCORING_MODES, default="loss",
                         help="v4 Q5: probe (control) or alignment (PROTOCOL.md Section 7); training unchanged")
+    parser.add_argument("--class-logging", action="store_true", help="v5 S2: per-class shadow losses and test log-probs")
+    parser.add_argument("--local-steps", type=int, default=0, help="v5 S2 pilot: local optimizer steps (0 = epochs)")
     parser.add_argument("--smoke-rounds", type=int, help="1-5 rounds into an --output outside results/")
     parser.add_argument("--execute", action="store_true")
     parser.add_argument("--max-parallel-clients", type=int, default=8)
@@ -794,7 +844,8 @@ def main():
                       contribution_cap=args.contribution_cap, logit_tau=args.logit_adjustment_tau,
                       sampling_rate=args.sampling_rate, in_count=args.in_count,
                       checkpoint_every=args.checkpoint_every, always_in_count=args.always_in_count,
-                      personalization=args.personalization, scoring=args.scoring)
+                      personalization=args.personalization, scoring=args.scoring,
+                      class_logging=args.class_logging, local_steps=args.local_steps)
     print(json.dumps({"runs": len(runs), "execute": args.execute, "rounds": runs[0].hyperparams.rounds if runs else rounds,
                       "complete": sum((args.output / r.run_name() / "complete.json").exists() for r in runs),
                       "plan": [{"run_name": r.run_name(), "included": r.included, "client_seed": r.client_seed,

@@ -18,3 +18,6 @@ Options for the owner:
 Agent L's recommendation: option 3 (within the cap, pre-registered as `R = 32`, with the R = 64 extension decided
 from its result), or option 1 if the owner wants `R = 64`. Meanwhile Agent L implements the CNN LSMA client
 (zero GPU) and measures one LSMA run's cost on the GPU (about 0.2 GPU-h), so the decision rests on a measured number.
+
+**Resolved 2026-12-04 evening by decision 3(a):** `R = 32` with the committed references, cap 65; fixed extension rule
+to `R = 64` (`STATE.md`).

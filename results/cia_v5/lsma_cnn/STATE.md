@@ -62,3 +62,37 @@ as the owner decides.
   not 32, so the same ratio gives about 2x the per-class noise) and the server step (S1's `lsma1`/`lsmak` choice).
   No GPU run beyond the smoke test until the owner decides (`ESCALATION.md`).
 - 2026-12-04: full test suite on this branch (LSMA client code): 1,042 passed, 2 skipped.
+
+## Decision 3 (owner, 2026-12-04 evening): S2 at `R = 32`; escalation resolved
+
+ROADMAP Section 10 decision 3(a): S2 runs at `R = 32` on P3's design with the committed global DP and metric privacy
+references (LSMA 128 runs, logit adjustment 96, the pilot; cap 65 GPU-h, stop line 81). The gate is read at `R = 32`.
+**Extension rule (verbatim):** "if G-S2 does not pass at `R = 32` but, at a gated target, LSMA's point estimate is at
+least 0.03 below both global DP and metric privacy, Agent L extends to `R = 64` for LSMA, global DP and metric privacy
+only (logit adjustment and the control stay `R = 32` reported rows; about 50 GPU-h more, extension cap 60) and reads
+the gate at `R = 64`. If G-S2 passes at `R = 32`, or LSMA is less than 0.03 below either reference at every gated
+target, no extension." GPU order (3(e)): after X1's EuroSAT stage and X2, S2 first. `ESCALATION.md` is resolved.
+
+## Protocol (fixed 2026-12-04, before any S2 training run)
+
+- **Runs.** All on P3's design (`design_seed = 2`, replicates 0-31, 50 rounds, every round logged:
+  `--checkpoint-every 1`), with `--surrogates --class-logging`.
+  - Pilot (16 runs, replicates 0-3): class-sliced LSMA (5 local epochs per held class) and one-step LSMA
+    (`--local-steps 1` per class), each at no server noise (`r = 0`; counts still noised) and at `r = 0.003092`.
+    **Selection by accuracy only:** the variant with the higher mean final accuracy at `r = 0.003092` (tie:
+    class-sliced). **Level rule:** LSMA levels are `r` in {0, 0.001546, 0.003092, 0.006184}; if the chosen variant's
+    pilot accuracy at 0.003092 is below 0.66, they become {0, 0.000773, 0.001546, 0.003092}. Recorded in `pilot.json`.
+  - Screen: LSMA at its four levels (128 runs) and logit adjustment (global DP with `tau = 1`, C1's value) at
+    `r` 0.001546, 0.003092, 0.006184 (96 runs).
+  - References: committed Q1/P3 global DP (1x, 2x, 4x, 8x) and metric privacy (1x, 2x, 4x) with M2's vanilla.
+- **Attackers.** On LSMA and logit adjustment: 2a class-resolved (per-class shadow losses at every checkpoint, A0's
+  share weights, one-dimensional summary), 2b label-mix surrogate, 2c sample-size (round-to-round change of the
+  per-class mean test log-probabilities, A0's feature), 2d the standard calibrated attacker over 51 checkpoints. The
+  committed references log only pooled shadow losses, so global DP and metric privacy are scored with 2d (A0 showed
+  2a equal to 2d on both). LSMA's gate value is its strongest attacker at the target.
+- **Gate G-S2** at 0.740, 0.660 and 0.786: LSMA at least 0.05 below global DP and below metric privacy, 97.5%
+  intervals below 0; at least 0.03 below logit adjustment (the within-client baseline). The arm-5 control is not in
+  decision 3(a)'s run list, so its condition is not applied (reported as such). Vanilla check: M2's vanilla 0.723
+  (>= 0.65). Rare-class targets (a class with at most 3 holders) reported as their own row. A target outside a curve
+  is not testable.
+- **Cost check.** Measured on the pilot; if the pilot projects the screen above 81 GPU-h the stage stops.
