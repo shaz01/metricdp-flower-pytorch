@@ -57,3 +57,45 @@ global DP +0.08, +0.40, +0.41, -0.03, +0.26.
 - **The 50-round vector is at chance** (0.522 / 0.501), as the tests predicted (PROTOCOL.md Section 2).
 - **The loss attacker is not saturated at 8 clients** (0.765-0.780), unlike the paper's 3-client setting (A-7,
   0.973-1.000), so a matched-accuracy test has room.
+
+# Q7 findings: matched accuracy at 8 active clients (decision 14)
+
+160 new runs (metric privacy 2x, 4x; global DP 2x, 4x, 8x; 8 active, replicates 0-31) plus Q7-0's 1x runs, complete
+2026-12-04 10:00, 0 failures; `interim_analysis.json` and `q7_analysis.json`. Reproduce-first holds: P3 8-IN 0.694
+[0.647, 0.742]; Q7-0's gate statistics 0.669 / 0.780.
+
+**Accuracy** (mean final; lowest client): metric privacy 1x 0.706 (0.527), 2x 0.646 (0.450), 4x 0.569 (0.371); global DP
+1x 0.736 (0.565), 2x 0.702 (0.506), 4x 0.629 (0.427), 8x 0.515 (0.295). Targets (thirds of the overlap, accuracy only):
+**0.614 and 0.660**, both testable.
+
+**Interim check (Section 6.5):** after the 2x levels, target 0.704 (midpoint of the 1x-2x overlap) was **not testable**
+(at the top of metric privacy's range, outside some leave-one-block-out curves), so by the rule phase 2 ran. Its point
+estimate was -0.006 (metric privacy 0.767, global DP 0.772), below the +0.01 futility threshold.
+
+**Gate (combined attacker, metric privacy minus global DP, block jackknife 97.5%):**
+
+| Target | MP AUC | GDP AUC | Difference | Two-way | `d'` ratio |
+|---|---|---|---|---|---|
+| 0.614 | 0.738 | 0.727 | +0.012 [-0.029, +0.053] | [-0.032, +0.051] | 1.06 |
+| 0.660 | 0.750 | 0.750 | +0.000 [-0.039, +0.039] | [-0.043, +0.039] | 1.00 |
+
+**Reading: "no detectable difference"** (no target reaches +0.03 with its interval above 0; the intervals exceed +-0.03,
+so not "equivalent").
+
+**Reported, not gated:**
+
+| View | 0.614 | 0.660 |
+|---|---|---|
+| Loss only, all | +0.009 [-0.004, +0.023] | +0.007 [-0.008, +0.022] |
+| Noise only, all | +0.020 [-0.065, +0.106] | +0.002 [-0.093, +0.097] |
+| Combined, top decile | -0.015 [-0.128, +0.099] | -0.002 [-0.129, +0.124] |
+| Loss only, top decile | -0.049 [-0.130, +0.031] | -0.035 [-0.093, +0.024] |
+| Noise only, top decile | +0.117 [-0.153, +0.387] (MP 0.661, GDP 0.544) | +0.096 [-0.199, +0.391] (MP 0.668, GDP 0.572) |
+
+- **The loss-only view is equivalent within +-0.03 at both targets** (intervals [-0.004, +0.023] and [-0.008, +0.022]):
+  A-3's result holds at 8 active clients for the loss attacker, with tighter intervals than at 32.
+- **The noise channel is visible only on the largest clients and only on its own** (top decile 0.661-0.668 against
+  global DP's update size 0.544-0.572, intervals spanning 0). Added to the loss attacker it changes nothing: on the
+  largest clients the combined attacker is -0.015 / -0.002, because metric privacy's loss channel is weaker there
+  (-0.049 / -0.035).
+- Combined intervals are wider than loss-only (+-0.04 against +-0.015): the noise feature mostly adds variance.

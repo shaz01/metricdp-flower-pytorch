@@ -1,9 +1,9 @@
 Package: Q7-0 noise-channel pilot, then Q7 matched accuracy (CIA roadmap v4, Agent L; design memo `research/cia_roadmap_v4/proposals/NOISE_CHANNEL.md` on `docs/cia-v4-proposals`)
-status: Q7-0 "pilot passes"; **Q7 opened 2026-12-03 (decision 14)**: PROTOCOL.md Section 6 fixed before any Q7 run; phase 1 (2x levels, 64 runs) then the interim futility check (Section 6.5), then phase 2 (96 runs) if it continues
+status: Q7-0 "pilot passes"; **Q7 gate "no detectable difference"** (2026-12-04 10:01); waiting for the owner
 gate: "Metric privacy's blind noise-level attacker reaches top-decile AUC at least 0.65 at 8 active clients, and global DP's loss attacker (all candidates) is below 0.95." (memo Section 4, verbatim)
 machine: CUDA laptop (GPU at 50 W)
 cost: 96 runs (deviation 1); memo estimate 3-6 GPU-h for 48, so about 6-12 GPU-h; re-measured on the first runs
-next: phase 1 runs; interim reading; Q7 gate
+next: owner closes Q7
 needs from others: none
 
 ## Hypothesis
@@ -100,3 +100,5 @@ decimals, and stops otherwise.
 | 2026-12-03 11:45 | 6 of 96 complete, 0 failures. Steady state about 500 s per run with two at once (the first run, 389 s, was alone for its first 75 s); GPU at 100%, 50 W, 64 C. New estimate: done about 18:00. |
 | 2026-12-03 17:47 | 96 runs complete (17:46; 0 failures; median 488 s per run, two at once; 13.0 h summed run time). Queued analysis ran; reproduce-first holds (0.694). **Gate: pilot passes.** Metric privacy blind noise, top decile 0.669 [0.461, 0.877] (at least 0.65); global DP loss (51), all candidates 0.780 [0.760, 0.800] (below 0.95). Reported: blind equals oracle (0.581 / 0.669 against 0.582 / 0.668); global DP update size 0.609 / 0.589; combined minus loss on metric privacy +0.002 / +0.021; top-decile noise shifts +0.71, -4.18, -3.37, +3.24, +0.93%. FINDINGS.md; report `reports/cia_v4_q7_0_noise_channel.md`. |
 | 2026-12-03 23:20 | **Q7 opened** (decision 14). PROTOCOL.md Section 6 (levels, accuracy-only target rule, block-jackknife matched statistic, gate) and Section 6.5 (interim futility check, at the owner's request in chat: "if we dont have good results in mid training we can stop") fixed before any Q7 run. `analyze.py interim` / `q7`; 15 tests pass. Reproduce-first holds: P3 8-IN 0.694 and Q7-0's gate statistics 0.669 / 0.780 to 3 decimals. |
+| 2026-12-04 03:26 | Phase 1 complete (64 runs). Interim target 0.704 **not testable** (top of metric privacy's range, outside some leave-one-block-out curves): continue, by Section 6.5. Point estimate -0.006. Phase 2 workers started by `q7b-after.sh`. |
+| 2026-12-04 10:01 | Phase 2 complete (10:00; 160 Q7 runs, 0 failures; median 491 s per run with two at once; 21.7 h summed run time). Reproduce-first holds. Targets 0.614 and 0.660, both testable. **Gate: no detectable difference** (combined +0.012 [-0.029, +0.053] and +0.000 [-0.039, +0.039]). Loss-only equivalent within +-0.03 at both targets (+0.009 [-0.004, +0.023], +0.007 [-0.008, +0.022]). Noise-only top decile +0.117 / +0.096 with intervals spanning 0. FINDINGS.md; report Section 8. |

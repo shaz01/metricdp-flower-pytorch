@@ -1,9 +1,9 @@
-# CIA roadmap v4, Q7-0: metric privacy's noise level at 8 active clients (pilot)
+# CIA roadmap v4, Q7-0 and Q7: metric privacy's noise level at 8 active clients
 
 Package Q7-0 (ROADMAP Section 10 decision 13, recorded on `feature/cia-v4-every-round`; design memo
 `research/cia_roadmap_v4/proposals/NOISE_CHANNEL.md` on `docs/cia-v4-proposals`), Agent L, branch
-`feature/cia-v4-noise-channel`, on the CUDA laptop (GPU at 50 W). Gate reading "pilot passes"; Q7 (matched accuracy)
-needs a new owner decision. Not merged by Agent L.
+`feature/cia-v4-noise-channel`, on the CUDA laptop (GPU at 50 W). Pilot gate "pilot passes"; Q7 (matched accuracy) opened by
+decision 14, reading "no detectable difference" (Section 8). Not merged by Agent L.
 
 All numbers come from committed artifacts in `results/cia_v4/noise_channel/`: `STATE.md` (design and log),
 `PROTOCOL.md` (fixed before any run), `analysis.json` (from `analyze.py`), `FINDINGS.md`, and the 96 runs in
@@ -80,3 +80,26 @@ Accuracy: metric privacy 0.706 (lowest client 0.527), global DP 0.736 (0.565), v
 ## 7. Cost
 
 96 runs, 11:14 to 17:46 (about 6.5 h wall clock, two at once, 13.0 h summed run time) at the 50 W limit.
+
+## 8. Q7: matched accuracy at 8 active clients (decision 14)
+
+Fixed before any Q7 run (`PROTOCOL.md` Section 6): global DP at 1x/2x/4x/8x and metric privacy at 1x/2x/4x (the pilot's
+1x runs reused; 160 new runs), targets at the thirds of the curves' accuracy overlap (accuracy only), A1's matched
+statistic with the leave-one-block-out jackknife, combined attacker (loss plus blind noise) gated. An interim futility
+check after the 2x levels was added at the owner's request before any run (Section 6.5). Source: `q7_analysis.json`,
+`interim_analysis.json`.
+
+| Target | Combined (gated) | Loss only | Noise only, top decile |
+|---|---|---|---|
+| 0.614 | +0.012 [-0.029, +0.053] | +0.009 [-0.004, +0.023] | +0.117 [-0.153, +0.387] |
+| 0.660 | +0.000 [-0.039, +0.039] | +0.007 [-0.008, +0.022] | +0.096 [-0.199, +0.391] |
+
+**Reading: "no detectable difference".** Metric privacy does not leak measurably more than global DP at matched
+accuracy in an 8-client federation. The loss attacker alone is equivalent within +-0.03 at both targets, so A-3 extends
+to 8 active clients. The noise channel is real for the largest clients when used alone (0.661-0.668 against global DP's
+update size 0.544-0.572), but combined with the loss attacker it adds variance, not leakage.
+
+The interim check could not be applied (its target, 0.704, was not testable at the top of metric privacy's range), so
+phase 2 ran by the rule; its point estimate was -0.006.
+
+Cost: 160 runs, 2026-12-03 23:02 to 2026-12-04 10:00 (about 11 h wall clock, two at once; 21.7 h summed run time).
