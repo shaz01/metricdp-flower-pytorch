@@ -54,7 +54,9 @@ GRIDS = {
     "lsmak": [dict(k=k, local_lr=lr, server_lr=s, clip_multiplier=c) for k in (2, 8) for lr in (0.05, 0.2)
               for s in (1.0, 3.0, 10.0) for c in (0.5, 1.0)],
 }
-EXTRA_LEVELS: dict[str, tuple[float, ...]] = {}  # declared extension, filled only by PROTOCOL.md Section 2's rule
+EXTRA_LEVELS: dict[str, tuple[float, ...]] = {}
+# Post-gate diagnostic (reported, never gated): LSMA with exact holder counts (no count noise), same tuning as lsma.
+DIAGNOSTIC_ARMS = ("lsmax",)  # declared extension, filled only by PROTOCOL.md Section 2's rule
 
 
 # ---------------------------------------------------------------------------------------------- design and seeds
@@ -161,11 +163,11 @@ def holders_of(clients, active) -> dict[int, list[int]]:
 
 
 def lsma_train(head, init, clients, active, *, variant, params, clip, z, client_seed, noise_seed, count_rng,
-               control: bool, evaluate=None, record_thetas=False):
+               control: bool, evaluate=None, record_thetas=False, count_noise=lsma.COUNT_NOISE):
     """LSMA (``control=False``) or the arm-5 control (class sums over the fixed slot count ``len(active)``)."""
     holders = holders_of(clients, active)
     matrix = np.array([[c in holders[i] for c in range(CLASSES)] for i in active], dtype=bool)
-    released = lsma.release_counts(matrix, count_rng)
+    released = lsma.release_counts(matrix, count_rng, noise=count_noise)
     noise_rng = np.random.default_rng(noise_seed)
     theta = np.asarray(init, dtype=float).copy()
     history = {name: [] for name in (evaluate or {})}
@@ -354,12 +356,13 @@ def execute(job: Job) -> str:
     clients = list(fed["train"])
     stats: dict = {}
     arm, z = job.arm, z_of(job.level)
-    if arm in ("lsma", "ctrl"):
-        variant, chosen = tuned(arm, job.level)
+    if arm in ("lsma", "ctrl", "lsmax"):
+        variant, chosen = tuned("ctrl" if arm == "ctrl" else "lsma", job.level)
         out = lsma_train(head, fed["public"].theta, clients, active, variant=variant, params=chosen,
                          clip=chosen["clip"], z=z, client_seed=client_seed, noise_seed=noise_seed,
                          count_rng=mechanism_rng(job.replicate, 0, "counts"), control=arm == "ctrl",
-                         evaluate={"server_test": fed["server_test"]}, record_thetas=True)
+                         evaluate={"server_test": fed["server_test"]}, record_thetas=True,
+                         count_noise=0.0 if arm == "lsmax" else lsma.COUNT_NOISE)
         thetas, accuracy = out["thetas"], out["accuracy"]["server_test"]
         stats = {k: out[k] for k in ("released_counts", "true_counts", "clipped_fraction", "holders_per_client")}
         stats["mu_lsma_worst_case"] = lsma.lsma_mu(CLASSES, z, ROUNDS)
@@ -497,14 +500,20 @@ def arrays(records: list[dict]) -> dict:
     return a
 
 
+@lru_cache(maxsize=1)
+def _class_totals() -> np.ndarray:
+    from results.cia_v5.attackers.analyze import class_totals
+
+    return class_totals()
+
+
 def attack_scores(a: dict) -> dict[str, np.ndarray]:
     from experiments.cia.audit_attacks import (
         calibrated_scores, class_resolved_summary, class_share_weights, sample_size_feature,
     )
-    from results.cia_v5.attackers.analyze import class_totals
 
     member = a["member"]
-    w = class_share_weights(a["counts"], class_totals())
+    w = class_share_weights(a["counts"], _class_totals())
     return {"2a_class_resolved": calibrated_scores(class_resolved_summary(a["per_class"], w), member),
             "2b_label_mix": calibrated_scores(a["labelmix"], member),
             "2c_sample_size": calibrated_scores(sample_size_feature(a["probe"], w), member),
@@ -683,6 +692,8 @@ def main() -> None:
         p = sub.add_parser(name)
         p.add_argument("--execute", action="store_true")
         p.add_argument("--workers", type=int, default=16)
+    p = sub.add_parser("diagnostic-run")
+    p.add_argument("--workers", type=int, default=16)
     for name in ("select", "trigger", "analyze"):
         sub.add_parser(name)
     args = parser.parse_args()
@@ -702,6 +713,11 @@ def main() -> None:
         if args.execute:
             RUNS_DIR.mkdir(parents=True, exist_ok=True)
             _run(execute, pending, args.workers)
+    elif args.command == "diagnostic-run":
+        pending = [Job(a, lv, j) for a in DIAGNOSTIC_ARMS for lv in levels(a) for j in range(REPLICATES)
+                   if not Job(a, lv, j).path.exists()]
+        print(json.dumps({"diagnostic_pending": len(pending)}), flush=True)
+        _run(execute, pending, args.workers)
     elif args.command == "trigger":
         print(json.dumps(trigger(), indent=1))
     else:

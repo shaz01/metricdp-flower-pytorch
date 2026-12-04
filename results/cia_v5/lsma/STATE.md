@@ -51,3 +51,25 @@ S1 protocol: `results/cia_v5/lsma/PROTOCOL.md` (fixed before any S1 run).
 ## Log
 
 - 2026-12-04: worktree opened, STATE written.
+
+## Owner decisions recorded (ROADMAP Section 10)
+
+- Decision 2(b), 2026-12-04: LSMA gates are read at `R = 64` with the `R = 32` reading reported alongside; a
+  disagreement is reported, not escalated (PROTOCOL.md Section 1 amended before the analysis ran). S2 runs at `R = 64`,
+  cap 65 GPU-h, pre-authorized if G-S1 passes.
+- Decision 2(d): Q3-T authorized after S1 closes (cap 25 GPU-h).
+
+## Log (continued)
+
+- 2026-12-04: tuning 544/544 done, `lsmak` chosen (`tuning.json`); screen 2,496/2,496 runs done; paused by the owner,
+  resumed after decision 2; analysis started.
+
+## S1 outcome (2026-12-04)
+
+**G-S1 passes at 0.843** at `R = 64` and at `R = 32`: LSMA minus global DP -0.101 [-0.136, -0.065], minus metric
+privacy -0.107, minus PN -0.069, minus the control -0.088 (2d, the strongest on LSMA there). The vanilla check passed
+(0.926). Reproduction exact (Q4's PN row, P5's 0.639). 0.714 fails, 0.900 is not testable. Rare-class clause
+untestable (`ESCALATION.md`, informational). Post-gate diagnostics: the gain at 0.843 survives exact counts (-0.082
+against global DP); a class-relative attacker finds no residual leakage. Report `reports/cia_v5_s1_lsma_head.md`.
+S1 closed. Under decision 2(b), S2 (`feature/cia-v5-lsma-cnn`) and S4 (`feature/cia-v5-premise`) open.
+

@@ -23,8 +23,10 @@ client, purpose])`. Pairs are `(2p, 2p + 1)` over all 64 replicates (32 pairs; t
 mechanism streams; a candidate's IN and OUT trials come from different replicates.
 
 **Reading at `R = 32` too.** Roadmap decision 5 states "beats" at `R = 32`. The gate is read on all 64 replicates; the
-same gate on block 1 alone (P5's design) is reported. If the two readings disagree on pass/fail, S1 records
-"ambiguous", writes `ESCALATION.md` and does not open S2 or S4.
+same gate on block 1 alone (P5's design) is reported. ~~If the two readings disagree on pass/fail, S1 records
+"ambiguous", writes `ESCALATION.md` and does not open S2 or S4.~~ **Amended 2026-12-04 by owner decision 2(b) (ROADMAP
+Section 10), after the runs and before any analysis:** the gate is read at `R = 64`; the `R = 32` reading (block 1) is
+reported alongside, and a disagreement is reported, not escalated.
 
 ## 2. Arms
 
