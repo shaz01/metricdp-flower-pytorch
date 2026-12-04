@@ -1,0 +1,21 @@
+# CIA roadmap v5 (proposed 2026-12-04)
+
+Follow-up to roadmap v4 (`research/cia_roadmap_v4/`, complete 2026-12-04, decision 16; start there with
+`SUMMARY.md`). Status: **proposed, awaiting owner approval of `ROADMAP.md` Section 1.** No agent starts until Section 10
+records the approval.
+
+Read in this order:
+
+| File | What it is |
+|---|---|
+| `ROADMAP.md` | The v5 programme: why a v5 (Section 0), owner decisions with proposed defaults (Section 1), measurement standard v5, packages W1, A0, S0-S4, V0, Q3-T and R3 with gates and caps, the LSMA mechanism and its toy evidence (Section 4), directions considered (Section 5), compute, agent prompt, literature scan (Section 9) |
+| `scripts/toy_lsma.py` | Zero-GPU toy simulation behind `ROADMAP.md` Section 4.3: FedAvg, within-client class balancing and label-stratified mean aggregation (LSMA) on synthetic label-skewed data. Design evidence only |
+| `tables/toy_lsma_sweep.csv` | Toy noise sweep: accuracy and attack AUC per rule and noise level (per-target AUCs included) |
+| `tables/toy_lsma_matched.csv` | Toy AUC at matched accuracy (0.60, 0.64, 0.655) and paired differences with target-bootstrap intervals |
+
+Reproduce the toy tables (NumPy and pandas only, about 7 minutes on one CPU core), from this folder:
+
+```
+cd research/cia_roadmap_v5
+uv run --with numpy --with pandas python scripts/toy_lsma.py
+```
