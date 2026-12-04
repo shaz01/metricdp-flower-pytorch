@@ -49,3 +49,4 @@ A0's power check (cap 5 GPU-h). Agent L, CUDA laptop. Branch `feature/cia-v5-can
 - Cost: a full run without per-round shadow scoring is projected at about 0.12-0.16 GPU-h (committed every-round
   runs: 0.24), so 27 runs at about 3.2-4.3 GPU-h. Measured on the first three runs; if they project above 6.25 GPU-h
   the stage stops and escalates.
+- 2026-12-04: full test suite on this branch (code complete, before the GPU runs): 1,033 passed, 2 skipped.
