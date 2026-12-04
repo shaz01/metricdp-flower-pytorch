@@ -61,3 +61,4 @@ as the owner decides.
   Open for the pilot: the `--noise-ratio` mapping (LSMA divides by the noisy holder count, about 17 per class here,
   not 32, so the same ratio gives about 2x the per-class noise) and the server step (S1's `lsma1`/`lsmak` choice).
   No GPU run beyond the smoke test until the owner decides (`ESCALATION.md`).
+- 2026-12-04: full test suite on this branch (LSMA client code): 1,042 passed, 2 skipped.
