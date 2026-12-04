@@ -37,7 +37,8 @@ def analyze() -> dict:
         attackers[f"blind_{key}+every5"] = [z1.with_feature(c.audit, b[key]) for c, b in zip(every, blind)]
     levels = {name: {c.name: z1.level_auc(p) for c, p in zip(every, points)} for name, points in attackers.items()}
     signal = [z1.per_round_signal(c) for c in every]
-    model = {row["level"]: row for row in z1.analytic_model(signal, every[0].sampling_rate, rounds=(100,))}
+    rounds = max(every[0].audit.rounds)  # 100 for Q3-T
+    model = {row["level"]: row for row in z1.analytic_model(signal, every[0].sampling_rate, rounds=(rounds,))}
     gate = {}
     for c in every:
         only = {k: v[c.name] for k, v in levels.items() if k.startswith("blind_") and k.endswith("_only")}
