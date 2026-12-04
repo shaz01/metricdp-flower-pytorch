@@ -3,7 +3,8 @@
 Package Q7-0 (ROADMAP Section 10 decision 13, recorded on `feature/cia-v4-every-round`; design memo
 `research/cia_roadmap_v4/proposals/NOISE_CHANNEL.md` on `docs/cia-v4-proposals`), Agent L, branch
 `feature/cia-v4-noise-channel`, on the CUDA laptop (GPU at 50 W). Pilot gate "pilot passes"; Q7 (matched accuracy) opened by
-decision 14, reading "no detectable difference" (Section 8). Not merged by Agent L.
+decision 14, reading "no detectable difference" (Section 8); closed by the owner on 2026-12-04
+(decision 15). Not merged by Agent L.
 
 All numbers come from committed artifacts in `results/cia_v4/noise_channel/`: `STATE.md` (design and log),
 `PROTOCOL.md` (fixed before any run), `analysis.json` (from `analyze.py`), `FINDINGS.md`, and the 96 runs in

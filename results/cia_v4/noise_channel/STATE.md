@@ -1,9 +1,9 @@
 Package: Q7-0 noise-channel pilot, then Q7 matched accuracy (CIA roadmap v4, Agent L; design memo `research/cia_roadmap_v4/proposals/NOISE_CHANNEL.md` on `docs/cia-v4-proposals`)
-status: Q7-0 "pilot passes"; **Q7 gate "no detectable difference"** (2026-12-04 10:01); waiting for the owner
+status: **closed by the owner 2026-12-04** (ROADMAP Section 10 decision 15, recorded on `feature/cia-v4-every-round`); Q7-0 "pilot passes", Q7 "no detectable difference"; not merged by Agent L
 gate: "Metric privacy's blind noise-level attacker reaches top-decile AUC at least 0.65 at 8 active clients, and global DP's loss attacker (all candidates) is below 0.95." (memo Section 4, verbatim)
 machine: CUDA laptop (GPU at 50 W)
 cost: 96 runs (deviation 1); memo estimate 3-6 GPU-h for 48, so about 6-12 GPU-h; re-measured on the first runs
-next: owner closes Q7
+next: none
 needs from others: none
 
 ## Hypothesis
@@ -102,3 +102,4 @@ decimals, and stops otherwise.
 | 2026-12-03 23:20 | **Q7 opened** (decision 14). PROTOCOL.md Section 6 (levels, accuracy-only target rule, block-jackknife matched statistic, gate) and Section 6.5 (interim futility check, at the owner's request in chat: "if we dont have good results in mid training we can stop") fixed before any Q7 run. `analyze.py interim` / `q7`; 15 tests pass. Reproduce-first holds: P3 8-IN 0.694 and Q7-0's gate statistics 0.669 / 0.780 to 3 decimals. |
 | 2026-12-04 03:26 | Phase 1 complete (64 runs). Interim target 0.704 **not testable** (top of metric privacy's range, outside some leave-one-block-out curves): continue, by Section 6.5. Point estimate -0.006. Phase 2 workers started by `q7b-after.sh`. |
 | 2026-12-04 10:01 | Phase 2 complete (10:00; 160 Q7 runs, 0 failures; median 491 s per run with two at once; 21.7 h summed run time). Reproduce-first holds. Targets 0.614 and 0.660, both testable. **Gate: no detectable difference** (combined +0.012 [-0.029, +0.053] and +0.000 [-0.039, +0.039]). Loss-only equivalent within +-0.03 at both targets (+0.009 [-0.004, +0.023], +0.007 [-0.008, +0.022]). Noise-only top decile +0.117 / +0.096 with intervals spanning 0. FINDINGS.md; report Section 8. |
+| 2026-12-04 12:15 | **Closed by the owner** (decision 15); the noise-channel direction closes. |
