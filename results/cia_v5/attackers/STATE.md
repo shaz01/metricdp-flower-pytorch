@@ -96,3 +96,4 @@ Package A0 of `research/cia_roadmap_v5/ROADMAP.md` (Section 3), Agent L, CUDA la
 - **Files.** `results/cia_v5/attackers/item5.py`, `results/cia_v5/attackers/item5.json`,
   `results/cia_v5/attackers/results/item5_runs/`, `experiments/cia/audit_attacks.py` (the two feature functions,
   opt-in), tests, and a section in `reports/cia_v5_a0_attackers.md`.
+- 2026-12-04: full test suite on this branch: 1,033 passed, 3 skipped (after item 5).
