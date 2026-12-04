@@ -1,7 +1,7 @@
 # Project Status
 
 **Branch:** `master`
-**Last updated:** 2026-12-04, owner session (CUDA laptop): **CIA roadmap v5 approved** (`research/cia_roadmap_v5/ROADMAP.md` Section 10 decision 1) and fast-forwarded into `master`; Agent L starts in tmux on the CUDA laptop.
+**Last updated:** 2026-12-04, owner session (CUDA laptop): **CIA roadmap v5 version 2 approved** (Section 10 decision 2: X1/X2/V1/V2 added with GPU stages pre-authorized, S2 at `R = 64` with cap 65, V0 closed, Q3-T authorized after S1). Agent L continues in tmux on the CUDA laptop.
 (`research/cia_review_2026-10/SYNTHESIS.md`) merged into `master`; the owner is choosing new directions from the
 synthesis. 2026-10-15: WP0-WP2 merged, D1 stopped. 2026-10-10: CIA literature review and agent roadmap added
 (`HANDOFF.md`, `research/cia_review_2026-10/`)
@@ -20,7 +20,8 @@ granularity — see `AGENTS.md`'s "Working across machines" section.
 
 **CIA roadmap v5 is open (approved 2026-12-04, `research/cia_roadmap_v5/ROADMAP.md` Section 10 decision 1).** One
 agent, Agent L, on the CUDA laptop does every package (W1 paper draft, A0, S0, V0, S1, then S2/S4 and S3 if their gates
-pass; gated training runs pre-authorized; Q3-T needs an owner decision). Nothing running yet.
+pass; version 2 adds X1, X2, V1, V2; gated training runs pre-authorized, Q3-T authorized after S1; decisions 1-2). Agent L's
+branches: `feature/cia-v5-attackers`, `feature/cia-v5-gossip-screen`, `feature/cia-v5-lsma`, `docs/cia-paper-draft`.
 
 **v4 (closed 2026-12-04).** CIA roadmap v4 is complete and merged (decision 16). For what comes next read
 `research/cia_roadmap_v4/SUMMARY.md` (outcomes, closed directions, methods lessons, ranked open questions; the
