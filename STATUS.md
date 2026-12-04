@@ -1,7 +1,7 @@
 # Project Status
 
 **Branch:** `feature/cia-v5-lsma` (Agent L's home branch for v5 STATUS updates)
-**Last updated:** 2026-12-04 15:00, Agent L (CUDA laptop): A0 and S0 complete; S1 (LSMA head screen) tuning running.
+**Last updated:** 2026-12-04, Agent L (CUDA laptop): resumed after roadmap v5 version 2 (Section 10 decision 2); S1 runs complete (2,496), analysis next; V0 closed (decision 2c); W1 draft 1 pushed.
 (`research/cia_review_2026-10/SYNTHESIS.md`) merged into `master`; the owner is choosing new directions from the
 synthesis. 2026-10-15: WP0-WP2 merged, D1 stopped. 2026-10-10: CIA literature review and agent roadmap added
 (`HANDOFF.md`, `research/cia_review_2026-10/`)
@@ -20,16 +20,22 @@ granularity — see `AGENTS.md`'s "Working across machines" section.
 
 **CIA roadmap v5 is open (approved 2026-12-04, `research/cia_roadmap_v5/ROADMAP.md` Section 10 decision 1).** One
 agent, Agent L, on the CUDA laptop does every package (W1 paper draft, A0, S0, V0, S1, then S2/S4 and S3 if their gates
-pass; gated training runs pre-authorized; Q3-T needs an owner decision).
-- **A0 attacker suite** (`feature/cia-v5-attackers`, complete, waits for the owner): Q1's +0.008 reproduced; alignment
-  plus loss adds nothing (+0.015 [-0.021, +0.050]); the class-resolved attacker equals the standard one on the head, so
-  A-3 stands; power: `R = 32` cannot read a 0.05 gate between differently trained arms, `R = 64` can. S2 at `R = 64`
-  exceeds its cap: escalated (`results/cia_v5/attackers/ESCALATION.md`). Report `reports/cia_v5_a0_attackers.md`.
+pass; version 2 adds X1, X2, V1, V2; gated training runs pre-authorized, Q3-T authorized after S1; decisions 1-2).
+- **A0 attacker suite** (`feature/cia-v5-attackers`): Q1's +0.008 reproduced; alignment plus loss adds nothing
+  (+0.015 [-0.021, +0.050]); the class-resolved attacker equals the standard one on the head, so A-3 stands; power:
+  `R = 32` cannot read a 0.05 gate between differently trained arms, `R = 64` can. Escalation answered (decision 2b:
+  S2 at `R = 64`, cap 65). Report `reports/cia_v5_a0_attackers.md`. Open: item 5 (literature label-channel attackers)
+  and X2's canary sizing.
 - **S0 LSMA design** (`feature/cia-v5-lsma`, complete): `research/cia_roadmap_v5/lsma/DESIGN.md`, `metricdp_pytorch/lsma.py`,
   `lsma_strategy.py` (default off), tests.
-- **S1 LSMA head screen** (`feature/cia-v5-lsma`, running): protocol frozen (`results/cia_v5/lsma/PROTOCOL.md`, `R = 64`,
-  8 arms); tuning on the tuning layout, then about 2,500 CPU runs.
-- **Next:** V0 (gossip analytic screen) and W1 (paper draft, `docs/cia-paper-draft`) while S1 runs.
+- **S1 LSMA head screen** (`feature/cia-v5-lsma`): protocol frozen (`results/cia_v5/lsma/PROTOCOL.md`, `R = 64`,
+  8 arms); 544 tuning runs and 2,496 screen runs done; analysis and gate next.
+- **V0 gossip screen** (`feature/cia-v5-gossip-screen`): closed as a paper discussion point (decision 2c); G-V0 fails in
+  the heterogeneous primary setting. Report `reports/cia_v5_v0_gossip.md`.
+- **W1 paper draft** (`docs/cia-paper-draft`): draft 1 at `research/cia_paper_draft/PAPER.md`, every number traced to
+  v4 sources by `check_numbers.py`.
+- **Next (Section 7 order):** S1 gate; V1, X1-0, X1 head stage (CPU); V2 head screen; A0 item 5 and X2 sizing; GPU:
+  X1 EuroSAT stage, X2, Q3-T (and S2/S4 if G-S1 passes).
 
 **v4 (closed 2026-12-04).** CIA roadmap v4 is complete and merged (decision 16). For what comes next read
 `research/cia_roadmap_v4/SUMMARY.md` (outcomes, closed directions, methods lessons, ranked open questions; the
