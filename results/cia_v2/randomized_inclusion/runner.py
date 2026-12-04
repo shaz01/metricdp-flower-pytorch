@@ -50,7 +50,7 @@ SHADOW_FRACTION = 0.10
 FRONTIER_RATIO = 0.001546  # noise std / clipping norm at the v1 EuroSAT frontier (WP2, WP6)
 DATA_MODULE = "results.cia_v2.randomized_inclusion.data:create_data_module"
 MODEL_MODULE = "experiments.reproduce.eurosat_cnn:create_model"
-PRIVACY_MODES = ("vanilla", "global-dp", "metric-privacy", "private-median", "subsampled-global-dp")
+PRIVACY_MODES = ("vanilla", "global-dp", "metric-privacy", "private-median", "subsampled-global-dp", "lsma")  # lsma: v5 S2
 # WP3's private median (A1): initial median client distance and its public bounds. v1's EuroSAT metric-privacy runs at
 # 48 clients logged pairwise client distances with median 0.39-0.53, so client-to-global distances near 0.3.
 MEDIAN_QUANTILE, MEDIAN_QUANTILE_MIN, MEDIAN_QUANTILE_MAX = 0.3, 0.03, 1.0

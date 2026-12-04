@@ -53,3 +53,11 @@ as the owner decides.
 ## Log
 
 - 2026-12-04: opened by G-S1; projection above 1.25x the cap; escalated; implementation (zero GPU) continues.
+- 2026-12-04: zero-GPU preparation done while waiting: class-sliced LSMA client (`experiments/reproduce/client.py`,
+  `privacy = lsma`), server path (`experiments/reproduce/server.py`: holder matrix from the partition, counts released
+  once from the noise seed with purpose 6, as on the head), `client-ids` logged by `LSMAStrategy` (the randomized-
+  inclusion runner's completeness check), `lsma` accepted by the runner. 2-round smoke run (replicate 0, `r` 0.001546):
+  32 clients and 173 class contributions per round, 230 s including setup (metric privacy with canaries: 163 s).
+  Open for the pilot: the `--noise-ratio` mapping (LSMA divides by the noisy holder count, about 17 per class here,
+  not 32, so the same ratio gives about 2x the per-class noise) and the server step (S1's `lsma1`/`lsmak` choice).
+  No GPU run beyond the smoke test until the owner decides (`ESCALATION.md`).

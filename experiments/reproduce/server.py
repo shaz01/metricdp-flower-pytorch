@@ -237,6 +237,43 @@ def require_all_clients(strategy, expected: int):
     return strategy
 
 
+def lsma_holder_matrix(config: Mapping[str, Any]):
+    """CIA v5 S2: which classes each data client holds (at least ``lsma-holder-threshold`` records)."""
+    import numpy as np
+
+    from experiments.cia.datasets.shadow import _labels_from_dataset
+    from metricdp_pytorch import lsma
+
+    data_module = load_data_module(str(config["data-module"]), config)
+    rows = []
+    for partition_id in range(int(config["num-clients"])):
+        loader, _ = data_module.client_loaders(
+            partition_id, batch_size=int(config["batch-size"]), partition_mode=str(config["partition-mode"]),
+            num_partitions=int(config["num-clients"]), seed=run_seeds(config).layout,
+            partition_profile=str(config.get("partition-profile", "auto")),
+            dirichlet_alpha=float(config.get("dirichlet-alpha", 0.5)),
+            max_samples=int(config.get("max-client-samples", 0)))
+        rows.append(np.bincount(np.asarray(_labels_from_dataset(loader.dataset), dtype=int),
+                                minlength=int(config.get("num-classes", 10))))
+    return lsma.holder_sets(np.array(rows), int(config.get("lsma-holder-threshold", lsma.HOLDER_THRESHOLD)))
+
+
+def lsma_strategy(config: Mapping[str, Any]):
+    """CIA v5 S2: LSMA with the holder counts released once (noise seed, purpose 6, as on the head)."""
+    import numpy as np
+
+    from metricdp_pytorch import lsma
+    from metricdp_pytorch.strategy_factory import make_strategy
+
+    noise = float(config.get("lsma-count-noise", lsma.COUNT_NOISE))
+    released = lsma.release_counts(lsma_holder_matrix(config), np.random.default_rng([run_seeds(config).noise, 6]),
+                                   noise=noise)
+    return make_strategy("fedavg", "lsma", num_clients=int(config["num-clients"]),
+                         fraction_evaluate=float(config.get("fraction-evaluate", 1.0)),
+                         noise_multiplier=float(config.get("noise-multiplier", 0.0)),
+                         clipping_norm=float(config.get("clipping-norm", 5.0)), lsma_counts=released)
+
+
 def make_run_strategy(config: Mapping[str, Any]):
     """Build the configured strategy, with its server noise seeded and logged as configured."""
     influence = {}
@@ -254,6 +291,8 @@ def make_run_strategy(config: Mapping[str, Any]):
         strategy = private_median_strategy(config)
     elif str(config["privacy"]) == "subsampled-global-dp":
         strategy = subsampled_strategy(config)
+    elif str(config["privacy"]) == "lsma":  # CIA v5 S2 (opt-in)
+        strategy = lsma_strategy(config)
     else:
         strategy = create_paper_strategy(
             **influence,
