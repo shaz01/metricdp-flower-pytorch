@@ -1,7 +1,7 @@
 # Project Status
 
 **Branch:** `feature/cia-v5-lsma` (Agent L's home branch for v5 STATUS updates)
-**Last updated:** 2026-12-04, Agent L (CUDA laptop): resumed after roadmap v5 version 2 (Section 10 decision 2); S1 runs complete (2,496), analysis next; V0 closed (decision 2c); W1 draft 1 pushed.
+**Last updated:** 2026-12-04, Agent L (CUDA laptop): S1 closed (G-S1 passes at 0.843); V1 complete; X1-0 closed, X1 EuroSAT stage running on the GPU.
 (`research/cia_review_2026-10/SYNTHESIS.md`) merged into `master`; the owner is choosing new directions from the
 synthesis. 2026-10-15: WP0-WP2 merged, D1 stopped. 2026-10-10: CIA literature review and agent roadmap added
 (`HANDOFF.md`, `research/cia_review_2026-10/`)
@@ -21,21 +21,23 @@ granularity — see `AGENTS.md`'s "Working across machines" section.
 **CIA roadmap v5 is open (approved 2026-12-04, `research/cia_roadmap_v5/ROADMAP.md` Section 10 decision 1).** One
 agent, Agent L, on the CUDA laptop does every package (W1 paper draft, A0, S0, V0, S1, then S2/S4 and S3 if their gates
 pass; version 2 adds X1, X2, V1, V2; gated training runs pre-authorized, Q3-T authorized after S1; decisions 1-2).
-- **A0 attacker suite** (`feature/cia-v5-attackers`): Q1's +0.008 reproduced; alignment plus loss adds nothing
-  (+0.015 [-0.021, +0.050]); the class-resolved attacker equals the standard one on the head, so A-3 stands; power:
-  `R = 32` cannot read a 0.05 gate between differently trained arms, `R = 64` can. Escalation answered (decision 2b:
-  S2 at `R = 64`, cap 65). Report `reports/cia_v5_a0_attackers.md`. Open: item 5 (literature label-channel attackers)
-  and X2's canary sizing.
-- **S0 LSMA design** (`feature/cia-v5-lsma`, complete): `research/cia_roadmap_v5/lsma/DESIGN.md`, `metricdp_pytorch/lsma.py`,
-  `lsma_strategy.py` (default off), tests.
-- **S1 LSMA head screen** (`feature/cia-v5-lsma`): protocol frozen (`results/cia_v5/lsma/PROTOCOL.md`, `R = 64`,
-  8 arms); 544 tuning runs and 2,496 screen runs done; analysis and gate next.
-- **V0 gossip screen** (`feature/cia-v5-gossip-screen`): closed as a paper discussion point (decision 2c); G-V0 fails in
-  the heterogeneous primary setting. Report `reports/cia_v5_v0_gossip.md`.
-- **W1 paper draft** (`docs/cia-paper-draft`): draft 1 at `research/cia_paper_draft/PAPER.md`, every number traced to
-  v4 sources by `check_numbers.py`.
-- **Next (Section 7 order):** S1 gate; V1, X1-0, X1 head stage (CPU); V2 head screen; A0 item 5 and X2 sizing; GPU:
-  X1 EuroSAT stage, X2, Q3-T (and S2/S4 if G-S1 passes).
+- **A0 attacker suite** (`feature/cia-v5-attackers`): items 1-4 done (Q1's +0.008 reproduced; alignment plus loss
+  adds nothing; class-resolved = standard on the head; power: `R = 64` needed). Open: item 5 (literature
+  label-channel attackers) and X2's canary sizing. Report `reports/cia_v5_a0_attackers.md`.
+- **S0 LSMA design** (`feature/cia-v5-lsma`, complete).
+- **S1 LSMA head screen** (`feature/cia-v5-lsma`, **closed: G-S1 passes at 0.843**): LSMA minus global DP -0.101
+  [-0.136, -0.065], minus metric privacy -0.107, minus PN -0.069, minus the control -0.088 (`R = 64`; `R = 32`
+  agrees); 0.714 fails, 0.900 not testable; the rare-class clause is untestable on this panel (informational
+  `ESCALATION.md`). Report `reports/cia_v5_s1_lsma_head.md`. Opens S2 and S4 (decision 2(b)).
+- **V0** closed (decision 2(c)); **V1 release policy** (`feature/cia-v5-release-policy`, complete): final-only release
+  cuts matched AUC by 0.09-0.10 for global DP and metric privacy, 0.02 for the composite; no proposal. Report
+  `reports/cia_v5_v1_release_policy.md`.
+- **X1 dispersion inflation** (`feature/cia-v5-dispersion-inflation`): X1-0 closed (noise scales by
+  `d_honest / d_inflated`; prediction: `lambda >= 5` removes the configured protection at 1x-4x). EuroSAT stage
+  running (96 runs, cap 20 GPU-h); head stage next on CPU.
+- **W1 paper draft** (`docs/cia-paper-draft`): draft 1 pushed.
+- **Next:** S2 implementation (CNN LSMA client) and S4 while X1 holds the GPU; X1 head stage, V2 head screen, A0 item 5
+  on CPU; then GPU queue S2, S4, Q3-T, X2.
 
 **v4 (closed 2026-12-04).** CIA roadmap v4 is complete and merged (decision 16). For what comes next read
 `research/cia_roadmap_v4/SUMMARY.md` (outcomes, closed directions, methods lessons, ranked open questions; the
@@ -299,7 +301,9 @@ section.
 
 | Command | What | Status |
 | --- | --- | --- |
-| `run_job.sh ... results.cia_v5.lsma.screen tune --execute --workers 16` (CUDA laptop, CPU; branch `feature/cia-v5-lsma`) | S1 LSMA and control tuning, 544 runs on the tuning layout (accuracy only) | running since 2026-12-04 14:55 |
+| `~/cia-laptop/v5/x1_worker.sh 0 15`, `16 31` (CUDA laptop, GPU; branch `feature/cia-v5-dispersion-inflation`) | X1 EuroSAT stage: `x1-mp-r2x-inf10`, `x1-mp-r4x-inf10`, `x1-mpclip-r4x-inf10`, 96 every-round runs | running since 2026-12-04 14:40 (first launch failed on GPU memory with 8 clients per worker; relaunched with 4) |
+| `run_job.sh ... results.cia_v5.lsma.screen run`, `diagnostic-run` (CUDA laptop, CPU; branch `feature/cia-v5-lsma`) | S1: 2,496 screen runs, 320 exact-count diagnostic runs | done 2026-12-04; G-S1 passes |
+| `run_job.sh ... results.cia_v5.lsma.screen tune --execute --workers 16` (CUDA laptop, CPU; branch `feature/cia-v5-lsma`) | S1 LSMA and control tuning, 544 runs on the tuning layout (accuracy only) | done 2026-12-04 |
 | `run_job.sh ... results.cia_v5.attackers.head_runs run --execute --workers 16` (CUDA laptop, CPU; branch `feature/cia-v5-attackers`) | A0: 288 frozen-head re-runs with per-class logging | done 2026-12-04 13:52 (288/288; reproduce P5 within 4.8e-5) |
 | tmux `q7b`: `~/cia-laptop/q7-worker.sh w1`, `w2` with `units-q7-phase1.txt`; `q7b-after.sh` (interim check, then phase 2 workers and the Q7 gate) (CUDA laptop, GPU 50 W; branch `feature/cia-v4-noise-channel`) | Q7: phase 1 `q7-mp-r2x`, `q7-gdp-r2x` (64 runs); interim futility check (PROTOCOL.md 6.5); phase 2 `q7-mp-r4x`, `q7-gdp-r4x`, `q7-gdp-r8x` (96) if it continues | done 2026-12-04 10:00 (160/160, 0 failures; interim not testable, continued); gate: no detectable difference |
 | tmux `q7`: `~/cia-laptop/q7-worker.sh w1`, `w2` with `units-q7.txt`; `q7-after.sh` (CUDA laptop, GPU 50 W; branch `feature/cia-v4-noise-channel`) | Q7-0: 96 runs (`q7-mp-r1x`, `q7-gdp-r1x`, `q7-vanilla`; 8 active clients, replicates 0-31), every round; `analyze.py` queued | done 2026-12-03 17:46 (96/96, 0 failures); gate: pilot passes |
