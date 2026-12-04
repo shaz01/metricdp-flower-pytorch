@@ -1,9 +1,8 @@
 # Research findings: client inference against metric privacy in federated learning (v2 to v4)
 
 Results handoff for CIA roadmap v4 (package R2), written 2026-12-03 by Agent L. Every package of the v4 roadmap has
-reached its gate and been closed by the owner (ROADMAP Section 10 decisions 4, 6, 7, 12, 13); final since decision 13
-closed Q2 and Q3. One later pilot, Q7-0 (decision 13, from the design memo in Section 9 question 3), was running when
-this was finalized; its result is not in this handoff. It is cumulative: it carries forward the v3 handoff (`research/cia_roadmap_v3/RESULTS_HANDOFF.md`, itself cumulative over
+reached its gate and been closed by the owner (ROADMAP Section 10 decisions 4, 6, 7, 12, 13, 15), including the later
+noise-channel packages Q7-0 and Q7 (decisions 13-15; updated 2026-12-04). It is cumulative: it carries forward the v3 handoff (`research/cia_roadmap_v3/RESULTS_HANDOFF.md`, itself cumulative over
 v2) and adds every v4 result.
 
 **Purpose.** A self-contained input for planning what comes after v4. Every number is quoted from a committed report or
@@ -44,6 +43,10 @@ comparable to it. This project audited both claims, then searched for attacks an
 5. **Personalization (body-only release) could not be evaluated** (Q5): no attacker built here reaches a client through
    a released body without the client's head (body update alignment 0.521 on vanilla runs where the full-model
    attacker reaches 0.703).
+
+6. **A-3 extends to 8-client federations** (Q7): at matched accuracy metric privacy is no different from global DP
+   (+0.012 [-0.029, +0.053] at 0.614, +0.000 [-0.039, +0.039] at 0.660, combined loss and noise attacker); the loss
+   attacker alone is equivalent within +-0.03. Its noise level is readable for the largest clients but adds nothing.
 
 **New attacks tried in v4:** the every-round attacker raises every mechanism by about 0.01-0.04 AUC but not the
 difference between them (Q1); the cohort-decoding attack is bounded (realized per-round `d'` 0.495 against 0.8
@@ -127,6 +130,21 @@ Unchanged from v3 (3-8 clients: blind noise-level attacker 0.838 [0.779, 0.902];
 and 0.875; the strong claim failed its gate). **v4, exploratory:** on Q1's committed metric-privacy runs (32 active
 clients), an attacker given the true per-round noise level is at chance (0.46-0.52), and adding it to the loss
 attacker changes nothing (`reports/cia_v4_paper_tables.md` Section 7). The channel is a small-cohort effect.
+
+**v4 Q7-0 and Q7, 8 active clients (EuroSAT, M2's regime, `R = 32`; `reports/cia_v4_q7_0_noise_channel.md`).** A
+participant reads metric privacy's noise level exactly from the released updates (blind 0.669 against oracle 0.668,
+top decile). Alone it separates the largest clients' worlds (top decile 0.669 at 1x; against global DP's update size
+0.544-0.572 at matched accuracy), but the shifts go both ways (+3.2% to -4.2%), and combined with the loss attacker it
+adds nothing at matched accuracy:
+
+| Target | Combined (gated) | Loss only | Noise only, top decile |
+|---|---|---|---|
+| 0.614 | +0.012 [-0.029, +0.053] | +0.009 [-0.004, +0.023] | +0.117 [-0.153, +0.387] |
+| 0.660 | +0.000 [-0.039, +0.039] | +0.007 [-0.008, +0.022] | +0.096 [-0.199, +0.391] |
+
+Reading "no detectable difference" (decision 15 closed the direction). Metric privacy minus global DP, block
+jackknife 97.5% (the 8-IN design has no complementary pairs). The memo's counterfactual estimate (0.72-0.76 at 6-8
+clients) was close for the noise channel alone but did not carry to leakage at matched accuracy.
 
 ## 3. Defense findings
 
@@ -283,7 +301,7 @@ Not re-run after 2026-11-28. The cohort-decoding attack's literature hits are in
 | Q5 personalization | Closed (decision 12) after pilot, control and the stronger body attacker |
 | Q6 cohort decoding | Q6a-0 bounded, accepted (decision 6); Q6a and Q6b closed |
 | Merges | None by Agent L; every v4 branch waits for the owner |
-| Q7-0 noise-channel pilot | **Opened (decision 13), running** at the time of writing: metric privacy's noise level at 8 active clients (`results/cia_v4/noise_channel/PROTOCOL.md`; 96 runs). Q7 (matched accuracy) needs a further decision |
+| Q7-0 and Q7 noise channel | Closed (decision 15): pilot passes; Q7 "no detectable difference"; direction closed (`results/cia_v4/noise_channel/PROTOCOL.md`; 96 + 160 runs) |
 
 ## 9. Questions for future direction planning
 
@@ -299,8 +317,9 @@ This section goes beyond the reports: it lists questions the results raise, not 
 3. **Metric privacy's noise level in cross-silo FL.** A-4's side channel is strong at 3-8 clients and gone at 32. A
    cross-silo design (few large clients, the paper's own regime) is where metric privacy is most likely deployed; the
    design memo `research/cia_roadmap_v4/proposals/NOISE_CHANNEL.md` (`docs/cia-v4-proposals`) estimates, from committed
-   runs, that the noise level alone identifies the largest clients at AUC 0.72-0.76 at 6-8 clients; its pilot Q7-0 was
-   opened by decision 13.
+   runs, that the noise level alone identifies the largest clients at AUC 0.72-0.76 at 6-8 clients; the pilot and the
+   matched-accuracy test (Q7-0, Q7) found the channel readable but no leakier than global DP at matched accuracy
+   (A-4). Open only at 3-5 clients, where the loss attacker already saturates (A-7).
 4. **Blind schedule inference with longer training (Q3-T).** The model predicts 0.57 at 100 rounds and 0.66 at 500; a
    100-round test would check the extrapolation out of sample.
 5. **Update alignment as a general every-round attacker.** It equals the loss attacker on full models (0.703 against
@@ -325,12 +344,14 @@ v2 and v3 artifacts: Section 10 of the v3 handoff. v4:
 | D-7 label channel (Q4) | `reports/cia_v4_q4_label_channel.md` | `results/cia_v4/label_channel/` | `feature/cia-v4-label-channel` |
 | D-8 personalization (Q5) | `reports/cia_v4_q5_personalization.md` | `results/cia_v4/personalization/` | `feature/cia-v4-personalization` |
 | Cohort decoding (Q6a-0) | `reports/cia_v4_q6a0_cohort_decoding.md` | `results/cia_v4/cohort/head/` | `feature/cia-v4-cohort` |
+| Noise channel at 8 clients (Q7-0, Q7) | `reports/cia_v4_q7_0_noise_channel.md`; memo `research/cia_roadmap_v4/proposals/NOISE_CHANNEL.md` (`docs/cia-v4-proposals`) | `results/cia_v4/noise_channel/` | `feature/cia-v4-noise-channel` |
 | Owner decisions | `research/cia_roadmap_v4/ROADMAP.md` Section 10 | | `feature/cia-v4-every-round` |
 | This handoff's number check | | `handoff/check_numbers.py`, `tables/handoff_v4_number_check.csv` | `docs/cia-v4-handoff` |
 
 **Compute (v4):** Q1 about 34.3 GPU-h of occupancy (68.0 h summed run time) at the 50 W limit; Q5 pilot about 1.8 h,
 control about 1.8 h and Section 7 about 7.7 h of wall clock, two runs at once; Q4 about 13 CPU-minutes (992 runs);
-Q6a-0 about 1.5 CPU-minutes (160 runs); Q2, Q3 and the diagnostics CPU only.
+Q6a-0 about 1.5 CPU-minutes (160 runs); Q7-0 96 runs (about 6.5 h wall clock, 13.0 h summed) and Q7 160 runs (about
+11 h wall clock, 21.7 h summed) at 50 W; Q2, Q3 and the diagnostics CPU only.
 
 **Code (v4):** runner options `--personalization fedrep` and `--scoring {probe, alignment}` in
 `results/cia_v2/randomized_inclusion/runner.py` (`feature/cia-v4-personalization`, default off); table builder

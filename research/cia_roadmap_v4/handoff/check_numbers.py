@@ -27,6 +27,7 @@ PAPER = "feature/cia-v4-paper"
 PFL = "feature/cia-v4-personalization"
 COHORT = "feature/cia-v4-cohort"
 LABEL = "feature/cia-v4-label-channel"
+NOISE = "feature/cia-v4-noise-channel"
 MASTER = "master"
 
 
@@ -62,6 +63,8 @@ Q5C = "results/cia_v4/personalization/control_analysis.json"
 Q5S = "results/cia_v4/personalization/alignment_analysis.json"
 Q6 = "results/cia_v4/cohort/head/analysis.json"
 Q4 = "results/cia_v4/label_channel/analysis.json"
+Q70 = "results/cia_v4/noise_channel/analysis.json"
+Q7 = "results/cia_v4/noise_channel/q7_analysis.json"
 Z1 = "research/cia_roadmap_v4/tables/z1_schedule_blind.csv"
 Z1L = "research/cia_roadmap_v4/tables/z1_attacker_levels.csv"
 Z1S = "research/cia_roadmap_v4/tables/z1_per_round_signal.csv"
@@ -161,6 +164,19 @@ def checks():
          lambda: js(PFL, Q5S, *vanilla, "full_shadow_alignment", "every_5th_round", "auc_all", "estimate")))
     add(("Q5 personalized accuracy", "0.894", lambda: js(PFL, Q5S, "accuracy", "pfl_personalized")))
     add(("Q5 vanilla accuracy", "0.802", lambda: js(PFL, Q5S, "accuracy", "vanilla_full_model_global")))
+    # Q7-0 and Q7
+    add(("Q7-0 blind noise top decile", "0.669",
+         lambda: js(NOISE, Q70, "q7-mp-r1x", "blind_noise", "top_decile", "estimate")))
+    add(("Q7-0 oracle noise top decile", "0.668",
+         lambda: js(NOISE, Q70, "q7-mp-r1x", "oracle_noise", "top_decile", "estimate")))
+    for i, (comb, loss) in enumerate((("+0.012 [-0.029, +0.053]", "+0.009 [-0.004, +0.023]"),
+                                      ("+0.000 [-0.039, +0.039]", "+0.007 [-0.008, +0.022]"))):
+        out += interval(comb, lambda k, i=i: js(NOISE, Q7, "combined", i, "gate", k))
+        out += interval(loss, lambda k, i=i: js(NOISE, Q7, "loss", i, "gate", k))
+    out += interval("+0.117 [-0.153, +0.387]", lambda k: js(NOISE, Q7, "noise_top_decile", 0, "gate", k))
+    out += interval("+0.096 [-0.199, +0.391]", lambda k: js(NOISE, Q7, "noise_top_decile", 1, "gate", k))
+    add(("Q7 target 1", "0.614", lambda: js(NOISE, Q7, "targets", 0)))
+    add(("Q7 target 2", "0.660", lambda: js(NOISE, Q7, "targets", 1)))
     return out
 
 
