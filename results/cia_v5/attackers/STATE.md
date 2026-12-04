@@ -66,3 +66,30 @@ Package A0 of `research/cia_roadmap_v5/ROADMAP.md` (Section 3), Agent L, CUDA la
 
 - 2026-12-04: worktree opened, STATE written.
 - 2026-12-04: 288 head re-runs (about 10 CPU-minutes, 16 workers), analysis, power check, report.
+
+## Item 5 (roadmap version 2, decision 12; written before its first code change, 2026-12-04)
+
+- **Hypothesis.** Two label-channel attackers from the literature, adapted to the client-inference statistic, may
+  extract more of the label-mix signal than the D-1 surrogate attacker (label-matched public records, `2b`):
+  (i) a virtual-client label-distribution attacker (after Ma 2025): each round, single-class virtual clients trained
+  on public records from the previous head give per-class update directions; the released update is regressed on them
+  (non-negative least squares) to estimate the round's aggregate label distribution; the feature is its projection on
+  the target's centered label share. (ii) A classifier-weight-norm attacker (after WLIA): the per-class change of the
+  classifier rows' norms (and of the biases) each round, projected on the target's centered label share. Both papers
+  were not read in full; the adaptations are ours and are labelled as such.
+- **Design.** P5's frozen-head design (48 clients, 32 candidates, `R = 32` complementary pairs, P5's seeds): global DP
+  and metric privacy at mu 0.5, 1, 2, 4 and vanilla, re-run on CPU with the heads recorded (the committed A0 re-runs
+  did not keep heads). Reproduction: pooled shadow losses equal the committed A0 re-runs to 1e-4, and P5's 0.639
+  first. **No private randomness is shared between worlds** (P5's per-replicate seeds; candidates' IN and OUT trials
+  from different replicates); the virtual clients use public records only.
+- **Attackers and metrics.** Validation on vanilla (each new attacker must reach 0.65 to count as validated). Each
+  feature set calibrated over the 10 rounds with `calibrated_scores`. AUC with the pair jackknife at 97.5%, TPR at 1%
+  and 5% FPR, and the paired difference (new attacker minus the D-1 surrogate) per configuration by
+  `pair_jackknife_difference`.
+- **Rule (ROADMAP A0 item 5, verbatim).** "They join the suite if they beat the D-1 surrogate attacker on committed
+  runs." Read as: a validated attacker joins if its AUC exceeds the surrogate's with the 97.5% interval above 0 on
+  vanilla and on at least one noisy configuration of each mechanism. Not testable: an attacker that is not validated
+  on vanilla is reported as blind and does not join. Rare-class targets: none in this panel (S1).
+- **Files.** `results/cia_v5/attackers/item5.py`, `results/cia_v5/attackers/item5.json`,
+  `results/cia_v5/attackers/results/item5_runs/`, `experiments/cia/audit_attacks.py` (the two feature functions,
+  opt-in), tests, and a section in `reports/cia_v5_a0_attackers.md`.
