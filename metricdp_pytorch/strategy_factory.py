@@ -31,7 +31,7 @@ AGGREGATION_METHODS = (
 )
 PRIVACY_MODES = ("vanilla", "global-dp", "metric-privacy")
 # Opt-in only; deliberately NOT part of PRIVACY_MODES, which existing sweeps iterate.
-EXPERIMENTAL_PRIVACY_MODES = ("influence-noise",)
+EXPERIMENTAL_PRIVACY_MODES = ("influence-noise", "lsma")
 
 # How FedAvg-family strategies weight client updates. "num-examples" (Flower's default,
 # size-weighted) keeps every existing run unchanged. "equal" gives every client weight 1/n:
@@ -263,10 +263,12 @@ def make_strategy(
     seed: int | None = None,
     weighting: str = "num-examples",
     proximal_mu: float | None = None,
+    lsma_counts=None,
 ) -> Strategy:
     """Construct an aggregation strategy and apply the selected DP wrapper.
 
-    ``proximal_mu`` (FedProx only) defaults to ``FEDPROX_MU``.
+    ``proximal_mu`` (FedProx only) defaults to ``FEDPROX_MU``. ``privacy="lsma"`` (roadmap v5, opt-in) needs
+    ``lsma_counts``, the once-released holder counts, and replaces the aggregation (FedAvg selection only).
     """
     if proximal_mu is not None and aggregation != "fedprox":
         raise ValueError("proximal_mu applies only to the fedprox aggregation.")
@@ -293,6 +295,12 @@ def make_strategy(
             clipping_norm=clipping_norm,
             num_sampled_clients=num_clients,
         )
+    if privacy == "lsma":
+        if lsma_counts is None or aggregation != "fedavg":
+            raise ValueError("lsma requires lsma_counts and the fedavg aggregation")
+        from metricdp_pytorch.lsma_strategy import LSMAStrategy
+        return LSMAStrategy(released_counts=lsma_counts, noise_multiplier=noise_multiplier,
+                            clipping_norm=clipping_norm, seed=seed, fraction_evaluate=fraction_evaluate)
     if privacy == "influence-noise":
         if influence_fraction is None or influence_cap is None or seed is None:
             raise ValueError("influence-noise requires influence_fraction, influence_cap and seed")

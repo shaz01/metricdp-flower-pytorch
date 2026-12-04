@@ -90,3 +90,45 @@ def test_fixed_denominator_control():
     lsma_out = lsma.aggregate(contributions, np.array([1.0, 2.0]), clip_bound=10.0, noise_multiplier=0.0, rng=None,
                               size=D)
     np.testing.assert_allclose(lsma_out, 1.0)
+
+
+def _flower_replies(current, class_models):
+    from flwr.app import Array, ArrayRecord, Message, MetricRecord, RecordDict
+
+    from metricdp_pytorch.lsma_strategy import class_record_name
+
+    out = []
+    for node_id, per_class in enumerate(class_models, start=1):
+        request = Message(content=RecordDict(), message_type="train", dst_node_id=node_id)
+        records = {"arrays": current, "metrics": MetricRecord({"client-id": node_id - 1, "num-examples": 1})}
+        for c, arrays in per_class.items():
+            records[class_record_name(c)] = ArrayRecord({k: Array(np.asarray(v)) for k, v in arrays.items()})
+        out.append(Message(content=RecordDict(records), reply_to=request))
+    return out
+
+
+def test_flower_strategy_matches_the_numpy_server_step():
+    from flwr.app import Array, ArrayRecord
+
+    from metricdp_pytorch.strategy_factory import make_strategy
+
+    rng = np.random.default_rng(6)
+    base = {"w": rng.normal(size=(2, 3)), "b": rng.normal(size=2)}
+    current = ArrayRecord({k: Array(v) for k, v in base.items()})
+    class_models = [{c: {k: v + rng.normal(size=v.shape) for k, v in base.items()} for c in cs}
+                    for cs in ([0, 1], [1], [0, 2])]
+    counts = np.array([2.0, 2.0, 1.0])
+    strategy = make_strategy("fedavg", "lsma", num_clients=3, fraction_evaluate=0.0, noise_multiplier=0.0,
+                             clipping_norm=100.0, seed=0, lsma_counts=counts)
+    strategy.current_arrays = current
+    arrays, metrics = strategy.aggregate_train(1, _flower_replies(current, class_models))
+    flat = lambda d: np.concatenate([np.asarray(d[k]).ravel() for k in ("w", "b")])
+    contributions = {}
+    for per_class in class_models:
+        for c, m in per_class.items():
+            contributions.setdefault(c, []).append(flat(m) - flat(base))
+    expected = flat(base) + lsma.aggregate(contributions, counts, clip_bound=100.0, noise_multiplier=0.0, rng=None,
+                                           size=8)
+    got = np.concatenate([arrays[k].numpy().ravel() for k in ("w", "b")])
+    np.testing.assert_allclose(got, expected)
+    assert metrics["lsma-contributions"] == 5
