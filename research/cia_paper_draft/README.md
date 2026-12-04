@@ -7,3 +7,5 @@
 - Figures are v4's committed `results/cia_v4/paper/figures/` (Figure 1 `a3_every_round`, Figure 2 `d4_threat_models`).
   Each carries one plain-language claim.
 - The appendix of `PAPER.md` lists what the owner still has to add: related work, authors, venue and the settings table.
+
+Full test suite on this branch (2026-12-04): 1,026 passed, 2 skipped.
