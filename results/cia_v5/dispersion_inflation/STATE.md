@@ -89,3 +89,15 @@ closes).
 
 - 2026-12-04: worktree opened, STATE written.
 - 2026-12-04: X1-0 test and prediction done; EuroSAT stage opened.
+- 2026-12-04: frozen-head stage done (896 runs, `head.py`, `head_analysis.json`; P5's 0.639 reproduced first).
+  Outcome rule: "configured protection removed" at no level (vanilla 0.921; strongest attacked arm, `mpinf` mu 4,
+  0.865). The attack still works on the configured level: inflating every round cuts metric privacy's noise about
+  4-5x and lifts AUC from 0.631 to 0.810 at mu 2 (accuracy 0.830 to 0.916). At matched accuracy, inflating every
+  round moves metric privacy along global DP's curve (+0.024 [-0.001, +0.050] at 0.843; not testable at 0.714).
+  Alternate-round inflation leaks more than global DP at matched accuracy: +0.099 [+0.051, +0.148] at 0.843 and
+  +0.083 [+0.038, +0.128] at 0.714 (the low-noise rounds leak, the others buy no accuracy). Repair (a) cuts the
+  attack's effect (mu 2: AUC 0.592 attacked against 0.565 unattacked) and repair (b) removes it (0.560 against 0.558);
+  both cost accuracy unattacked at a given `z` (mu 2: 0.688 and 0.736 against 0.830) but sit on global DP's curve at
+  matched accuracy. Global DP is unaffected by the attacker (+0.006 [+0.003, +0.010], the attacker's own update).
+- 2026-12-04: EuroSAT stage at 12/96 runs after about 2.9 h (about 0.24 GPU-h per run; projection about 23 GPU-h,
+  within 1.25x the cap). Drop rule for repair (a) checked at 64 runs.
