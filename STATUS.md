@@ -1,7 +1,7 @@
 # Project Status
 
 **Branch:** `feature/cia-v5-lsma` (Agent L's home branch for v5 STATUS updates)
-**Last updated:** 2026-12-04 17:20, Agent L (CUDA laptop): S1 closed (G-S1 passes at 0.843); V1 complete; V2 closed (G-V2 fails); A0 item 5 done (neither literature attacker joins); X1 head stage done; S2, S4 and Q3-T escalated (projections above 1.25x their caps); X1 EuroSAT stage on the GPU, X2 canary runs queued behind it.
+**Last updated:** 2026-12-04 evening, Agent L (CUDA laptop): owner decision 3 recorded (S2 at R = 32 with a fixed R = 64 extension rule; S4 part (i) on EuroSAT; Q3-T composite only; V2 close acknowledged). GPU queue chained: X1 EuroSAT (running) -> X2 -> S2 pilot and screen -> S4 part (i) -> Q3-T. Done: S1 (G-S1 passes at 0.843), V1, V2 (closed), A0 incl. item 5, X1 head stage, R3 draft.
 (`research/cia_review_2026-10/SYNTHESIS.md`) merged into `master`; the owner is choosing new directions from the
 synthesis. 2026-10-15: WP0-WP2 merged, D1 stopped. 2026-10-10: CIA literature review and agent roadmap added
 (`HANDOFF.md`, `research/cia_review_2026-10/`)
@@ -294,8 +294,7 @@ found during the redo). After that, Phase 2 (mechanism redesign) is the next maj
 |---|---|---|---|
 | CUDA laptop (GPU) | X1 EuroSAT stage, 2 workers (lambda 10; mp 2x/4x, repair (a) 4x; 96 runs, ends about 2026-12-05 midday) | feature/cia-v5-dispersion-inflation | ~/cia-laptop/v5/logs/x1_w1.log, x1_w2.log |
 | CUDA laptop (GPU, queued) | X2 canary audit, 27 runs, starts when X1's workers exit | feature/cia-v5-canary-audit | ~/cia-laptop/v5/logs/x2.log |
-| CUDA laptop (CPU) | X1 frozen-head stage (896 runs): done | feature/cia-v5-dispersion-inflation | ~/cia-laptop/v5/logs/x1_head.log |
-| CUDA laptop (CPU) | V2 head screen (256 runs): done, G-V2 fails | feature/cia-v5-secret-submodels | ~/cia-laptop/v5/logs/v2_run.log |
+| CUDA laptop (GPU, queued) | Chained queue after X2: S2 pilot (16) and screen (224, R = 32), S4 part (i) (32), Q3-T composite (64) | feature/cia-v5-lsma-cnn, feature/cia-v5-premise, feature/cia-v5-q3t | ~/cia-laptop/v5/logs/queue.log |
 
 **v5 (Agent L):** background jobs under `~/cia-laptop/v5/` (local), logs `~/cia-laptop/v5/logs/`.
 
