@@ -42,7 +42,10 @@ Package V0 of `research/cia_roadmap_v5/ROADMAP.md` (Section 3), Agent L, CUDA la
 
 G-V0 **fail** under the primary setting (only the exponential graph is testable: median far AUC 1.000 against central
 0.721); with homogeneous data the ring (0.507) and the ring lattice (0.621) would pass. Escalated as ambiguous
-(`ESCALATION.md`); report `reports/cia_v5_v0_gossip.md`. Package closed pending the owner's decision.
+(`ESCALATION.md`); report `reports/cia_v5_v0_gossip.md`.
+
+**Closed 2026-12-04 by owner decision 2(c)** (ROADMAP Section 10): V0 closes as a discussion point for the paper
+(G-V0 fails in the heterogeneous primary setting; neighbours always exposed); no calibration of `h`.
 
 ## Deviation
 
@@ -53,3 +56,4 @@ G-V0 **fail** under the primary setting (only the exponential graph is testable:
 
 - 2026-12-04: worktree opened, STATE written.
 - 2026-12-04: screen run (36 settings x 5 graphs), 4 tests pass; outcome fail (primary), escalated.
+- 2026-12-04: closed by owner decision 2(c); full test suite passed on this branch (1,028 passed, 4 skipped).

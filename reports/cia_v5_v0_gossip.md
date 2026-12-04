@@ -60,8 +60,8 @@ model has no calibrated value of `h`.
 - The only setting where G-V0 passes is homogeneous data on slowly mixing graphs, and there only for non-neighbours;
   neighbours are fully exposed.
 - **Outcome: fail under the primary setting, escalated as ambiguous** (`results/cia_v5/gossip/ESCALATION.md`): the
-  heterogeneity scale `h` decides the result and is not calibrated. Recommended reading: close V0 as a discussion point
-  for the paper (the result in the heterogeneous regime matches our data).
+  heterogeneity scale `h` decides the result and is not calibrated. The owner closed V0 as a discussion point for the
+  paper (decision 2(c), 2026-12-04).
 
 ## Caveats
 

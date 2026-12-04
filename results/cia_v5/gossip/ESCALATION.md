@@ -13,3 +13,5 @@
 - **Owner decision needed:** close V0 as a paper discussion point (my recommendation: our regime is strongly
   heterogeneous, and neighbours are always exposed), or calibrate `h` from the EuroSAT layout (a CPU-only follow-up).
 - Report: `reports/cia_v5_v0_gossip.md`. No training or GPU was used.
+
+**Answered 2026-12-04 (decision 2(c)):** V0 closed as a paper discussion point; no `h` calibration.
