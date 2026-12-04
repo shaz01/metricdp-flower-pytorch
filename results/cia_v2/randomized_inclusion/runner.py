@@ -209,6 +209,14 @@ class InclusionRun(Combo):
     always_in_count: int | None = None  # v3 P3 follow-up: non-candidate slots that take part (None = all)
     personalization: str = "none"  # v4 Q5: "fedrep" keeps heads local and scores a body probe
     scoring: str = "loss"  # v4 Q5: "probe" (control) or "alignment" (PROTOCOL.md Section 7) scoring; training unchanged
+    inflation_lambda: float = 0.0  # v5 X1 (T-C): the first always-in non-candidate inflates the distance (0 = off)
+    inflation_mode: str = "always"  # v5 X1: "always" or "alternate" (odd rounds)
+    distance_on_clipped: bool = False  # v5 X1 repair (a): metric privacy's distance on clipped models
+
+    @property
+    def inflation_client(self):
+        """v5 X1: the attacker, the lowest-numbered non-candidate slot, active in every replicate."""
+        return min(set(range(SLOTS)) - set(self.profile.candidates))
 
     @property
     def checkpoints(self):
@@ -239,6 +247,13 @@ class InclusionRun(Combo):
             args = (*args, "--contribution-cap", str(self.contribution_cap))
         if self.logit_tau:
             args = (*args, "--logit-adjustment-tau", repr(self.logit_tau))
+        if self.inflation_lambda:  # v5 X1
+            if self.inflation_client not in self.active:
+                raise ValueError("the inflating client must be active")
+            args = (*args, "--inflation-client", str(self.inflation_client), "--inflation-lambda",
+                    repr(self.inflation_lambda), "--inflation-mode", self.inflation_mode)
+        if self.distance_on_clipped:  # v5 X1 repair (a)
+            args = (*args, "--metric-distance-on-clipped")
         if self.personalization == "fedrep":  # v4 Q5
             args = (*args, "--personalization", "fedrep", "--head-epochs", str(FEDREP_HEAD_EPOCHS),
                     "--personal-state-dir", str(Path(kwargs["output_dir"]) / PERSONAL_HEADS))
@@ -247,13 +262,18 @@ class InclusionRun(Combo):
 
 def build_runs(*, config, privacy, noise_ratio, replicates, design_seed, replicate_subset=None, rounds=None,
                dataset="eurosat", alpha=None, contribution_cap=0, logit_tau=0.0, sampling_rate=1.0, in_count=None,
-               checkpoint_every=0, always_in_count=None, personalization="none", scoring="loss"):
+               checkpoint_every=0, always_in_count=None, personalization="none", scoring="loss",
+               inflation_lambda=0.0, inflation_mode="always", distance_on_clipped=False):
     if privacy not in PRIVACY_MODES:
         raise ValueError(f"privacy must be one of {PRIVACY_MODES}")
     if personalization not in ("none", "fedrep"):
         raise ValueError("personalization must be 'none' or 'fedrep'")
     if scoring not in SCORING_MODES:
         raise ValueError(f"scoring must be one of {SCORING_MODES}")
+    if inflation_lambda < 0 or inflation_mode not in ("always", "alternate"):
+        raise ValueError("inflation_lambda must be >= 0 and inflation_mode 'always' or 'alternate'")
+    if distance_on_clipped and privacy != "metric-privacy":
+        raise ValueError("distance_on_clipped applies to metric-privacy only")
     if privacy == "vanilla" and noise_ratio:
         raise ValueError("vanilla takes no noise")
     if privacy != "vanilla" and not noise_ratio > 0:
@@ -291,7 +311,8 @@ def build_runs(*, config, privacy, noise_ratio, replicates, design_seed, replica
             client_seed=client_seed, noise_seed=noise_seed, noise_ratio=noise_ratio, dataset=dataset, alpha=alpha,
             contribution_cap=contribution_cap, logit_tau=logit_tau, sampling_rate=sampling_rate, in_count=in_count,
             checkpoint_every=checkpoint_every, always_in_count=always_in_count, personalization=personalization,
-            scoring=scoring,
+            scoring=scoring, inflation_lambda=inflation_lambda, inflation_mode=inflation_mode,
+            distance_on_clipped=distance_on_clipped,
         ))
     return runs
 
@@ -351,6 +372,12 @@ def manifest(run, surrogates):
         pinned["personalization"] = {"method": run.personalization, "head_epochs": FEDREP_HEAD_EPOCHS,
                                      "probe": {"model": "multinomial logistic regression", "C": PROBE_C,
                                                "max_iter": PROBE_MAX_ITER, "split_seed": LAYOUT_SEED}}
+    if run.inflation_lambda:  # v5 X1 only
+        pinned["inflation"] = {"client": run.inflation_client, "lambda": run.inflation_lambda,
+                               "mode": run.inflation_mode,
+                               "size": "lambda sqrt(2) x own update size (mean layer-wise metric)"}
+    if run.distance_on_clipped:  # v5 X1 repair (a) only
+        pinned["distance_on_clipped"] = True
     if run.scoring != "loss":  # v4 Q5 control and Section 7 only
         pinned["scoring"] = {"method": "body probe and full model",
                              "probe": {"model": "multinomial logistic regression", "C": PROBE_C,
@@ -775,6 +802,10 @@ def main():
                         help="v4 Q5: FedRep-style local heads; checkpoints scored with a body probe")
     parser.add_argument("--scoring", choices=SCORING_MODES, default="loss",
                         help="v4 Q5: probe (control) or alignment (PROTOCOL.md Section 7); training unchanged")
+    parser.add_argument("--inflation-lambda", type=float, default=0.0,
+                        help="v5 X1 (T-C): the first always-in non-candidate inflates metric privacy's distance")
+    parser.add_argument("--inflation-mode", choices=("always", "alternate"), default="always")
+    parser.add_argument("--distance-on-clipped", action="store_true", help="v5 X1 repair (a)")
     parser.add_argument("--smoke-rounds", type=int, help="1-5 rounds into an --output outside results/")
     parser.add_argument("--execute", action="store_true")
     parser.add_argument("--max-parallel-clients", type=int, default=8)
@@ -794,7 +825,9 @@ def main():
                       contribution_cap=args.contribution_cap, logit_tau=args.logit_adjustment_tau,
                       sampling_rate=args.sampling_rate, in_count=args.in_count,
                       checkpoint_every=args.checkpoint_every, always_in_count=args.always_in_count,
-                      personalization=args.personalization, scoring=args.scoring)
+                      personalization=args.personalization, scoring=args.scoring,
+                      inflation_lambda=args.inflation_lambda, inflation_mode=args.inflation_mode,
+                      distance_on_clipped=args.distance_on_clipped)
     print(json.dumps({"runs": len(runs), "execute": args.execute, "rounds": runs[0].hyperparams.rounds if runs else rounds,
                       "complete": sum((args.output / r.run_name() / "complete.json").exists() for r in runs),
                       "plan": [{"run_name": r.run_name(), "included": r.included, "client_seed": r.client_seed,

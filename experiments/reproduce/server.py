@@ -265,6 +265,10 @@ def make_run_strategy(config: Mapping[str, Any]):
             clipping_norm=float(config.get("clipping-norm", 5.0)),
             weighting=str(config.get("aggregation-weighting", "num-examples")),
         )
+    if bool(config.get("metric-distance-on-clipped", False)):  # CIA v5 X1 repair (a); absent otherwise
+        if str(config["privacy"]) != "metric-privacy":
+            raise ValueError("metric-distance-on-clipped applies to metric-privacy only")
+        strategy.distance_on_clipped = True
     seeds = run_seeds(config)
     if seeds.noise_explicit:
         set_noise_seed(strategy, seeds.noise)

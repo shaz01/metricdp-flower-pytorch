@@ -61,3 +61,26 @@ def test_inflated_model_scales_noise_by_distance_ratio_and_moves_only_its_own_cl
     _, agg_attacked = run_round(theta, attacked_models, 0.0)
     expected = (clip(inflated_update) - clip(updates[-1])) / (HONEST + 1)
     np.testing.assert_allclose(agg_attacked - agg_honest, expected, atol=1e-6)
+
+
+def test_repair_a_caps_the_inflated_distance_by_clipping():
+    rng = np.random.default_rng(1)
+    theta = rng.normal(size=6)
+    updates = [0.1 * rng.normal(size=6) for _ in range(HONEST)]
+    attacked = [theta + u for u in updates] + [theta + 1000.0 * rng.normal(size=6)]
+    plain, _ = run_round(theta, attacked, 0.3)
+
+    strategy = MetricPrivacyServerSideFixedClipping(strategy=FedAvg(), noise_multiplier=0.3, clipping_norm=CLIP,
+                                                    num_sampled_clients=len(attacked))
+    strategy.distance_on_clipped = True
+    strategy.current_arrays = record(theta)
+    replies = []
+    for node, m in enumerate(attacked, start=1):
+        request = Message(content=RecordDict(), message_type="train", dst_node_id=node)
+        content = RecordDict({"arrays": record(m), "metrics": MetricRecord({"num-examples": 1, "client-id": node - 1})})
+        replies.append(Message(content=content, reply_to=request))
+    strategy.aggregate_train(1, replies)
+    # Clipped models lie within C of theta in L2 over all arrays, so any pairwise mean layer distance is at most 2C.
+    assert strategy.current_distance <= 2 * CLIP + 1e-9
+    assert plain.current_distance > 100
+    assert strategy.current_noise_stdv > 50 * plain.current_noise_stdv

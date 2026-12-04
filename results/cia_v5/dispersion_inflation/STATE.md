@@ -62,6 +62,29 @@ closes).
 - First-order prediction: the feedback of lower noise on later distances is ignored. The EuroSAT stage measures it.
 - Decision 2(a): X1-0 closed, so the EuroSAT stage (cap 20 GPU-h) is pre-authorized and opens now.
 
+## EuroSAT stage protocol (fixed 2026-12-04, before any run)
+
+- Runs (P3/Q1 design: `--replicates 32 --design-seed 2 --checkpoint-every 1`, every round logged, same seeds as the
+  committed unattacked runs, so attacked and unattacked runs are paired):
+  - `x1-mp-r2x-inf10`: `--privacy metric-privacy --noise-ratio 0.003092 --inflation-lambda 10` (32 runs);
+  - `x1-mp-r4x-inf10`: `--privacy metric-privacy --noise-ratio 0.006184 --inflation-lambda 10` (32 runs);
+  - `x1-mpclip-r4x-inf10`: as `x1-mp-r4x-inf10` plus `--distance-on-clipped` (repair (a), 32 runs).
+  Output `results/cia_v5/dispersion_inflation/results/`.
+- Attacker (T-C): the lowest-numbered non-candidate slot (slot 0, active in every replicate) returns `theta + u + v`.
+  `v` has a random Gaussian direction per floating-point array and size `lambda sqrt(2) s` in the strategy's mean
+  layer-wise metric, where `s` is its own update size. **Deviation from the ROADMAP's wording** ("a multiple of the
+  median honest pairwise distance"): a participant cannot see the others' models, so `sqrt(2) s` is its estimate of
+  that distance. The smoke run (2 rounds, replicate 0, 4x) gave a max distance of 5.5-5.8 against a median of
+  0.50-0.55. `lambda = 10` because X1-0 predicts removal for `lambda >= 5`. Its direction stream is
+  `default_rng([client_seed, slot, round, 7])`, private per replicate.
+- Unattacked references: committed P3 `p3-mp-r2x` and Q1 `q1-mp-r4x` (same seeds); vanilla M2 `vanilla` (11
+  checkpoints, same design); global DP Q1 1x-8x and M2 16x for matched accuracy.
+- Outcome rule as above, at 2x and 4x, standard 11-checkpoint attacker (the vanilla runs have 11), with the 51-round
+  attacker reported for the attacked runs.
+- Cost projection from v4 Q1's occupancy (34.3 GPU-h for 160 every-round runs, 0.21 GPU-h per run): 96 runs, about
+  20.6 GPU-h. This is above the 10-15 estimate but within 1.25x the cap of 20, so the stage proceeds. It is
+  monitored, and repair (a) is dropped if the first 64 runs exceed 14 GPU-h.
+
 ## Log
 
 - 2026-12-04: worktree opened, STATE written.

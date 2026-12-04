@@ -63,6 +63,17 @@ def maximum_pairwise_model_distance(models: Sequence[ArrayRecord]) -> float:
     return max(pairwise_model_distances(models))
 
 
+def clipped_model(model: ArrayRecord, current: ArrayRecord, clipping_norm: float) -> ArrayRecord:
+    """``current + clip(model - current, C)`` with the L2 norm over all arrays, as the server's fixed clipping."""
+    if current is None:
+        raise RuntimeError("distance_on_clipped needs the round's current arrays")
+    base = current.to_numpy_ndarrays()
+    delta = [np.asarray(m, dtype=float) - b for m, b in zip(model.to_numpy_ndarrays(), base, strict=True)]
+    norm = float(np.sqrt(sum(float(np.sum(d ** 2)) for d in delta)))
+    scale = min(1.0, clipping_norm / norm) if norm > 0 else 1.0
+    return ArrayRecord({k: Array(np.asarray(b + scale * d)) for k, b, d in zip(model.keys(), base, delta, strict=True)})
+
+
 class MetricPrivacyServerSideFixedClipping(
     SeededNoiseMixin, DifferentialPrivacyServerSideFixedClipping
 ):
@@ -96,6 +107,9 @@ class MetricPrivacyServerSideFixedClipping(
         self.current_noise_stdv: float | None = None
         self.current_round_diagnostics: dict[str, float | int] = {}
         self.noise_round_diagnostics: dict[str, float | list[float]] = {}
+        # CIA v5 X1 repair (a), opt-in: measure the distance between clipped client models (theta + clip(u)), so one
+        # participant cannot inflate it beyond about 2C. Default off: the paper's distance on the submitted models.
+        self.distance_on_clipped = False
 
     def __repr__(self) -> str:
         """Return a concise strategy description."""
@@ -131,6 +145,8 @@ class MetricPrivacyServerSideFixedClipping(
         client_models.sort(key=lambda item: item[0])
         client_ids = [client_id for client_id, _ in client_models]
         models = [model for _, model in client_models]
+        if self.distance_on_clipped:
+            models = [clipped_model(model, self.current_arrays, self.clipping_norm) for model in models]
 
         distances = pairwise_model_distances(models)
         pair_client_i = [
