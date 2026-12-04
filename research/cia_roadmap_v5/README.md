@@ -1,9 +1,9 @@
-# CIA roadmap v5 (approved 2026-12-04; version 2 additions pending approval)
+# CIA roadmap v5 (approved 2026-12-04; version 2 approved the same day)
 
 Follow-up to roadmap v4 (`research/cia_roadmap_v4/`, complete 2026-12-04, decision 16; start there with
 `SUMMARY.md`). Status: **approved 2026-12-04** (`ROADMAP.md` Section 10 decision 1: one agent, Agent L, does every package including
 the paper draft W1; gated training runs pre-authorized). Version 2's additions (X1, X2, V1, V2, A0 item 5; Section 1
-decisions 12-14) await a Section 10 decision.
+decisions 12-14) approved in Section 10 decision 2.
 
 Read in this order:
 
