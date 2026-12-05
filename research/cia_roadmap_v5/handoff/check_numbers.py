@@ -30,6 +30,7 @@ X10 = ("feature/cia-v5-dispersion-inflation", "results/cia_v5/dispersion_inflati
 X1E = ("feature/cia-v5-dispersion-inflation", "results/cia_v5/dispersion_inflation/eurosat_analysis.json")
 A5 = ("feature/cia-v5-attackers", "results/cia_v5/attackers/item5.json")
 X2 = ("feature/cia-v5-canary-audit", "results/cia_v5/canary_audit/analysis.json")
+S2P = ("feature/cia-v5-lsma-cnn", "results/cia_v5/lsma_cnn/pilot.json")
 
 
 @lru_cache(maxsize=None)
@@ -117,6 +118,10 @@ def checks():
         out += listed(q, lambda c=c: js(X1E, "configs", c, "attacked_minus_vanilla"))
     for c, acc in (("x1-mp-r2x-inf10", "0.678"), ("x1-mp-r4x-inf10", "0.606")):
         add((f"{c} unattacked accuracy", acc, lambda c=c: js(X1E, "configs", c, "unattacked_accuracy")))
+    # S2 pilot
+    for k, q in (("sliced|r0.003092", "0.114"), ("onestep|r0.003092", "0.113"), ("sliced|free", "0.151"),
+                 ("onestep|free", "0.139")):
+        add((f"S2 pilot {k}", q, lambda k=k: js(S2P, "accuracy", k)))
     # X2
     for c, r in (("x2-gdp-r1x", "0.91"), ("x2-gdp-r2x", "0.97"), ("x2-gdp-r4x", "0.99")):
         add((f"{c} validation ratio", r, lambda c=c: js(X2, "validation", c, "ratio")))

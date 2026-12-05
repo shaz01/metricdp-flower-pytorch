@@ -22,8 +22,9 @@ STATUS), `feature/cia-v5-attackers` (A0), `feature/cia-v5-gossip-screen` (V0), `
    update and -0.088 [-0.122, -0.053] against the fixed-denominator control (`R = 64`, strongest of four attackers).
    At 0.714 it does not (+0.015 [-0.030, +0.059] against global DP); 0.900 is outside its curve. The `R = 32` reading
    agrees at 0.843 and disagrees at 0.714 (reported, not escalated; decision 2(b)).
-2. **LSMA does not train the EuroSAT CNN (S2)**: both client variants stay at chance accuracy (0.111-0.116 at round
-   50), so G-S2 is not testable. Decision 4 closes S2 as a negative result: LSMA's claim is limited to fixed features
+2. **LSMA does not train the EuroSAT CNN (S2)**: both client variants stay near chance accuracy (mean final 0.114
+   and 0.113 at `r` = 0.003092, 0.151 and 0.139 with no server noise; no run above 0.281 at any round), so G-S2 is
+   not testable. Decision 4 closes S2 as a negative result: LSMA's claim is limited to fixed features
    (S1); S3 and S4 part (ii) do not run. A warm-start pilot (accuracy only) runs after S4 part (i) and Q3-T.
 3. **Release policy (V1): hiding intermediate models helps global DP and metric privacy equally**, so it changes no
    comparison: the final-only view cuts matched AUC by -0.095 [-0.138, -0.053] (global DP) and -0.105 [-0.142,
@@ -174,6 +175,9 @@ part (ii) do not run. (b) A warm-start pilot is pre-authorized (cap 4 GPU-h, acc
 0.003092): global DP for the first 10 rounds, then LSMA to round 50; reading: final accuracy at least 0.70 and whether
 LSMA keeps learning after the switch. Any follow-up screen is a new owner decision. (c) It runs after S4 part (i) and
 Q3-T. Protocol: `results/cia_v5/lsma_cnn/warm_start/STATE.md` (branch `feature/cia-v5-lsma-cnn`).
+
+**S2 closed (2026-12-05).** The pilot completed (16 of 16 runs); closing report `reports/cia_v5_s2_lsma_cnn.md`
+(branch `feature/cia-v5-lsma-cnn`), with the warm-start section pending.
 
 **Decision 5 (2026-12-05 evening).** (a) X1 and X2 enter the audit paper draft now: Section 8 of
 `research/cia_paper_draft/PAPER.md` (branch `docs/cia-paper-draft`), the active attacker under T-C kept apart from the
