@@ -68,3 +68,7 @@ runs failed at launch. Fixed: LSMA accepts r >= 0.
 
 Per decision 3(b), S4 part (ii) runs only if G-S2 passes, so it does not run. The GPU moves on to S4 part (i) and then
 Q3-T.
+
+**Resolved 2026-12-05 evening by decision 4:** (a) S2 closes as a negative result (G-S2 not testable; LSMA's claim is
+limited to fixed features, S1); S3 and S4 part (ii) do not run. (b) A warm-start pilot (cap 4 GPU-h, accuracy only)
+is pre-authorized: `results/cia_v5/lsma_cnn/warm_start/STATE.md`. (c) It runs after S4 part (i) and Q3-T.

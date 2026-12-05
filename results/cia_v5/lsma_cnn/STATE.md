@@ -73,6 +73,15 @@ only (logit adjustment and the control stay `R = 32` reported rows; about 50 GPU
 the gate at `R = 64`. If G-S2 passes at `R = 32`, or LSMA is less than 0.03 below either reference at every gated
 target, no extension." GPU order (3(e)): after X1's EuroSAT stage and X2, S2 first. `ESCALATION.md` is resolved.
 
+## Decision 4 (owner, 2026-12-05 evening): S2 closed as a negative result
+
+- (a) G-S2 is not testable (LSMA at chance accuracy on the EuroSAT CNN); S2 closes as a negative result for the
+  paper's defenses section, and LSMA's claim is limited to fixed features (S1). S3 and S4 part (ii) do not run.
+  Closing report: `reports/cia_v5_s2_lsma_cnn.md`.
+- (b) Warm-start pilot pre-authorized (cap 4 GPU-h, accuracy only, no gate, no screen):
+  `results/cia_v5/lsma_cnn/warm_start/STATE.md`.
+- (c) GPU order: the current queue (S2 pilot completion, S4 part (i), Q3-T), then the warm-start pilot.
+
 ## Protocol (fixed 2026-12-04, before any S2 training run)
 
 - **Runs.** All on P3's design (`design_seed = 2`, replicates 0-31, 50 rounds, every round logged:
@@ -97,3 +106,4 @@ target, no extension." GPU order (3(e)): after X1's EuroSAT stage and X2, S2 fir
   is not testable.
 - **Cost check.** Measured on the pilot; if the pilot projects the screen above 81 GPU-h the stage stops.
 - 2026-12-05 17:44-18:35: pilot started; noise-free configs failed at launch (runner rejected r = 0 for LSMA; fixed). Noisy pilot runs stay at chance (6 complete, 0.111-0.116 at round 50); CPU one-round check confirms the stall. G-S2 not testable; ESCALATION.md (second escalation). Pilot being completed as pre-registered; S2 screen not started; queue continues with S4 part (i) and Q3-T.
+- 2026-12-05 19:40: decision 4 recorded; escalation 2 resolved. Warm-start switch implemented (opt-in `--lsma-warm-rounds`), smoke-tested (rounds 1-2 global DP reproduce Q1 replicate 0: 0.095, 0.187), tests pass; stage queued after Q3-T.
