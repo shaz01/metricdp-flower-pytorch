@@ -21,3 +21,50 @@ from its result), or option 1 if the owner wants `R = 64`. Meanwhile Agent L imp
 
 **Resolved 2026-12-04 evening by decision 3(a):** `R = 32` with the committed references, cap 65; fixed extension rule
 to `R = 64` (`STATE.md`).
+
+# S2 escalation 2 (Agent L, 2026-12-05 evening): LSMA does not train the EuroSAT CNN; G-S2 not testable
+
+**What happened.** The pilot started at 17:44 (after X1 and X2). Both LSMA variants stay at chance accuracy:
+
+| Variant (r = 0.003092) | Runs complete | Accuracy at round 0 / 10 / 25 / 50 |
+|---|---|---|
+| Class-sliced (5 local epochs per held class) | 2 of 4 | 0.120 / 0.116 / 0.116 / 0.116 (both) |
+| One-step (`--local-steps 1` per held class) | 4 of 4 | 0.120 / 0.111-0.116 / 0.111-0.116 / 0.111-0.116 |
+
+The model predicts one class for every input from round 1 on. Global DP at r = 0.003092 on the same design learns
+(0.12, 0.10, 0.19, 0.10, 0.31 at rounds 0-3 and 5, 0.50 at 10, 0.75 at 50); vanilla reaches 0.803. A noise-free
+2-round smoke run behaves the same (0.120, 0.116, 0.116), so server noise is not the cause.
+
+**Why (CPU check of one round, same initial model, 3-4 clients, no noise).**
+- One-step: Adam's first step moves every weight by about the learning rate, so each class contribution has norm 0.54
+  whatever its gradient. The combined LSMA update is half FedAvg's size with cosine 0.21 to it: the model hardly moves.
+- Class-sliced: each class-only model quickly learns "predict class c" and its gradient vanishes; the per-class
+  updates (norm about 1.6-3.2) partly cancel when averaged over classes. The combined update has norm 0.51 against
+  FedAvg's 2.08, cosine 0.34.
+- On the frozen head (S1) the same aggregation works because the features are fixed and each class mainly moves its
+  own classifier row. A CNN trained from scratch needs contrastive signal inside each local update, which
+  single-class training does not provide.
+
+This is a property of LSMA's class-sliced release, not an implementation bug: the code path is the one S1 validated,
+the contribution counts (173 per round) and holder counts match, and the CPU check reproduces the stall.
+
+**Gate status.** An LSMA curve at chance accuracy reaches none of 0.740, 0.660 or 0.786, so G-S2 is **not testable**
+(stop condition). The screen (LSMA 128, LA 96) was not started. The pilot is being completed as pre-registered (8
+noise-free runs and one unfinished noisy run, about 2.5 h) so `pilot.json` records the selection rule's inputs; this
+file is updated with those numbers. GPU used by S2 so far: about 3 GPU-h.
+
+Also found: the runner rejected `--noise-ratio 0` for LSMA (it treated it like the DP modes), so the noise-free pilot
+runs failed at launch. Fixed: LSMA accepts r >= 0.
+
+**Options for the owner.**
+1. **Close S2 as a negative result** (recommended): LSMA, as specified, cannot train a CNN from scratch; its S1 gain
+   holds only where features are fixed. This is a finding for the paper's defenses section.
+2. **Warm-start S2** from a model pretrained with FedAvg or on public data, then run LSMA on all layers. This changes
+   the setting (and the references would need the same warm start).
+3. **LSMA on the last layer only** over a shared FedAvg-trained body: close to S1 on a learned feature extractor;
+   needs new references.
+4. **More local steps per class** (e.g. 10-50): untested; the class-sliced result suggests saturation, so a gain is
+   unlikely.
+
+Per decision 3(b), S4 part (ii) runs only if G-S2 passes, so it does not run. The GPU moves on to S4 part (i) and then
+Q3-T.

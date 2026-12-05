@@ -96,3 +96,4 @@ target, no extension." GPU order (3(e)): after X1's EuroSAT stage and X2, S2 fir
   (>= 0.65). Rare-class targets (a class with at most 3 holders) reported as their own row. A target outside a curve
   is not testable.
 - **Cost check.** Measured on the pilot; if the pilot projects the screen above 81 GPU-h the stage stops.
+- 2026-12-05 17:44-18:35: pilot started; noise-free configs failed at launch (runner rejected r = 0 for LSMA; fixed). Noisy pilot runs stay at chance (6 complete, 0.111-0.116 at round 50); CPU one-round check confirms the stall. G-S2 not testable; ESCALATION.md (second escalation). Pilot being completed as pre-registered; S2 screen not started; queue continues with S4 part (i) and Q3-T.

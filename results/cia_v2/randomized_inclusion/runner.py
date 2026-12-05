@@ -261,7 +261,9 @@ def build_runs(*, config, privacy, noise_ratio, replicates, design_seed, replica
         raise ValueError(f"scoring must be one of {SCORING_MODES}")
     if privacy == "vanilla" and noise_ratio:
         raise ValueError("vanilla takes no noise")
-    if privacy != "vanilla" and not noise_ratio > 0:
+    if privacy == "lsma" and noise_ratio < 0:
+        raise ValueError("LSMA takes a noise ratio >= 0 (0: no server noise, counts still noised)")
+    if privacy not in ("vanilla", "lsma") and not noise_ratio > 0:
         raise ValueError("DP runs need a positive noise ratio")
     if (privacy == "subsampled-global-dp") != (sampling_rate != 1.0) or not 0 < sampling_rate <= 1:
         raise ValueError("subsampled-global-dp needs a sampling rate in (0, 1), and only it takes one")
