@@ -1,10 +1,12 @@
 # Metric Privacy Does Not Protect Clients Better Than Global DP: An Audit Against Client Inference in Federated Learning
 
-*Draft 1, written 2026-12-04 by Agent L (roadmap v5, package W1); Section 8 added 2026-12-05 (decision 5). It
-contains no new numbers: Sections 1-7 quote committed v4 inputs, Section 8 the committed v5 X1 and X2 reports. Every number is quoted from `reports/cia_v4_paper_tables.md` (Q2), `results/cia_v4/sampling/WRITEUP.md`
-(Q3), `research/cia_roadmap_v4/SUMMARY.md` or `research/cia_roadmap_v4/RESULTS_HANDOFF.md`. `check_numbers.py` verifies that each
-number appears in those sources. Author list, venue, related work
-citations and the reference list are left for the owner.*
+*Draft 1, written 2026-12-04 by Agent L (roadmap v5, package W1); Section 8 added 2026-12-05 (decision 5). It contains
+no new numbers. Sections 1-7 quote `reports/cia_v4_paper_tables.md` (Q2), `results/cia_v4/sampling/WRITEUP.md` (Q3),
+`research/cia_roadmap_v4/SUMMARY.md` or `research/cia_roadmap_v4/RESULTS_HANDOFF.md`; Section 8 quotes the committed v5
+reports `reports/cia_v5_x1_dispersion_inflation.md` and `reports/cia_v5_x2_canary_audit.md`. `check_numbers.py` verifies
+that every number appears in those sources. Author list, venue, related work citations and the reference list are left
+for the owner.*
+
 
 ## Abstract
 
@@ -96,8 +98,9 @@ released global models. It decides whether the target was IN or OUT of training.
 **Active participant (T-C; Section 8 only).** One participant, not the target, follows the protocol except for what it
 submits. T-C results are kept apart from the passive results above and never enter a passive comparison.
 
-[Owner: related work on client inference, membership inference in federated learning, auditing DP (including
-one-shot canary audits) and amplification by subsampling. The principle that amplification needs a secret sample is known; cite it here.]
+[Owner: related work on client inference, membership inference in federated learning, auditing DP (including one-shot
+canary audits) and amplification by subsampling. The principle that amplification needs a secret sample is known; cite
+it here.]
 
 ## 3. Audit methodology
 
@@ -333,8 +336,8 @@ the released models belong to T-B.
 They are not impossibility results.
 
 **Practical message.** A practitioner who wants client-level protection at a given accuracy gains nothing from metric
-privacy over global DP, and against an active participant metric privacy needs a repair (Section 8). Subsampling helps only if the sampling schedule is kept from every party the threat model
-includes.
+privacy over global DP, and against an active participant metric privacy needs a repair (Section 8). Subsampling helps
+only if the sampling schedule is kept from every party the threat model includes.
 
 ## 10. Conclusion
 
