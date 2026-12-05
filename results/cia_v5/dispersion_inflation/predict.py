@@ -39,7 +39,8 @@ WITHIN = 0.02  # the outcome rule's margin to vanilla
 
 
 def run_files(root: Path, config: str) -> list[dict]:
-    files = sorted(glob.glob(str(root / f"ri-{config}-*" / f"ri-{config}-*.json")))
+    files = sorted(f for f in glob.glob(str(root / f"ri-{config}-*" / f"ri-{config}-*.json"))
+                   if not f.endswith(".evaluation.json"))
     if len(files) != 32:
         raise ValueError(f"{config}: {len(files)} run files")
     return [json.load(open(f)) for f in files]
