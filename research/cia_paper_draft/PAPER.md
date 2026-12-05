@@ -1,9 +1,9 @@
 # Metric Privacy Does Not Protect Clients Better Than Global DP: An Audit Against Client Inference in Federated Learning
 
-*Draft 1, written 2026-12-04 by Agent L (roadmap v5, package W1). It uses only committed v4 inputs and contains no new
-numbers. Every number is quoted from `reports/cia_v4_paper_tables.md` (Q2), `results/cia_v4/sampling/WRITEUP.md`
-(Q3), `research/cia_roadmap_v4/SUMMARY.md` or `research/cia_roadmap_v4/RESULTS_HANDOFF.md`. `NUMBERS.md` lists the
-source of each, and `check_numbers.py` verifies that each one appears in those sources. Author list, venue, related work
+*Draft 1, written 2026-12-04 by Agent L (roadmap v5, package W1); Section 8 added 2026-12-05 (decision 5). It
+contains no new numbers: Sections 1-7 quote committed v4 inputs, Section 8 the committed v5 X1 and X2 reports. Every number is quoted from `reports/cia_v4_paper_tables.md` (Q2), `results/cia_v4/sampling/WRITEUP.md`
+(Q3), `research/cia_roadmap_v4/SUMMARY.md` or `research/cia_roadmap_v4/RESULTS_HANDOFF.md`. `check_numbers.py` verifies that each
+number appears in those sources. Author list, venue, related work
 citations and the reference list are left for the owner.*
 
 ## Abstract
@@ -34,6 +34,12 @@ the attack at matched accuracy.
 secret: about 0.11 AUC less leakage on EuroSAT against schedule-blind attackers, but +0.097 [+0.042, +0.151] more when
 the schedule is known. It does not replicate on CIFAR-10. Noise-shaping, label-channel and local-training defenses fail
 or fall short.
+
+**Finding 5 (active attacker, kept apart).** Metric privacy's noise is set by what participants submit. One
+participant that inflates the model spread cuts the noise several-fold: on EuroSAT, the attack AUC rises to vanilla's
+level (0.719 against 0.723). Measuring the spread on clipped models, or with a private median, repairs it at a cost in
+accuracy. A canary audit gives metric privacy the empirical privacy level it never had: close to global DP's at
+matched accuracy.
 
 ## 1. Introduction
 
@@ -67,6 +73,8 @@ model.
 5. **What does and does not beat global DP** (Section 7). Client subsampling helps only under a secret schedule, and
    the gap between schedule-blind and schedule-knowing attackers is measured at matched accuracy. Noise-side,
    label-channel and local-training defenses fail or fall short.
+6. **An active attack on the calibration and its repairs** (Section 8, threat model T-C, reported apart from every
+   passive result), and a canary-based empirical privacy level for both mechanisms.
 
 ## 2. Background and threat model
 
@@ -85,8 +93,11 @@ released global models. It decides whether the target was IN or OUT of training.
 - **T-B:** additionally knows the target's participation schedule. The server, a colluding party, or a protocol that
   reveals participation fall here.
 
-[Owner: related work on client inference, membership inference in federated learning, auditing DP and amplification
-by subsampling. The principle that amplification needs a secret sample is known; cite it here.]
+**Active participant (T-C; Section 8 only).** One participant, not the target, follows the protocol except for what it
+submits. T-C results are kept apart from the passive results above and never enter a passive comparison.
+
+[Owner: related work on client inference, membership inference in federated learning, auditing DP (including
+one-shot canary audits) and amplification by subsampling. The principle that amplification needs a secret sample is known; cite it here.]
 
 ## 3. Audit methodology
 
@@ -249,7 +260,63 @@ extrapolation that remains untested.
 - **Body-only personalization:** not measurable. No attacker reached a client through a released body without its head
   (update alignment 0.521, against 0.703 on the full model).
 
-## 8. Discussion and limitations
+## 8. Active attacker: dispersion inflation (T-C)
+
+This section is the only one with an active participant. Its numbers stand apart from Sections 4-7.
+
+**Attack.** Metric privacy's noise is `z C / (N d_t)`, with `d_t` the largest pairwise distance between submitted
+models. One participant (not the target) adds a large vector to its submission, of size `lambda sqrt(2) s_t` in the
+mechanism's metric, with `s_t` its own update size and a random direction per layer. The server clips its update like
+any other, so its own influence on the model stays bounded, but `d_t` grows and the noise shrinks for every client.
+The attacker needs no knowledge of the other clients. We use `lambda = 10`.
+
+**Frozen head** (48 clients, `R = 32`; vanilla 0.921). At global DP's `mu = 2`, inflating every round cuts metric
+privacy's noise standard deviation from 0.0331 to 0.0071 and lifts the attack AUC from 0.631 to 0.810 (`mu = 4`: 0.708
+to 0.865). At matched accuracy this mostly moves metric privacy along global DP's curve (+0.024 [-0.001, +0.050] at
+0.843), because less noise also buys accuracy. Inflating in alternate rounds does not: the low-noise rounds leak and the
+noisy rounds hold accuracy back, so metric privacy then leaks clearly more than global DP at matched accuracy (+0.099
+[+0.051, +0.148] at 0.843, +0.083 [+0.038, +0.128] at 0.714). A change in the attacker's schedule turns "equivalent to
+global DP" into "worse".
+
+**EuroSAT CNN** (P3's design, `R = 32`; vanilla accuracy 0.803, AUC 0.723).
+
+| Metric privacy | Accuracy | AUC | Noise / unattacked | Attacked - vanilla |
+|---|---|---|---|---|
+| 2x, unattacked | 0.678 | 0.679 | | |
+| 2x, attacked | 0.794 | 0.719 | 0.15 | -0.005 [-0.026, +0.016] |
+| 4x, unattacked | 0.606 | 0.685 | | |
+| 4x, attacked | 0.783 | 0.719 | 0.18 | -0.005 [-0.031, +0.022] |
+| 4x, repair (a), attacked | 0.676 | 0.671 | 0.58 | -0.052 [-0.086, -0.018] |
+
+One participant reduces the noise to 15-18% of its configured level; the attack AUC reaches vanilla's level and global
+DP 1x's at the same accuracy (0.785 / 0.720). Our pre-registered rule for "protection removed" (the interval of
+attacked minus vanilla above -0.02) is not met at `R = 32`: the estimates sit at vanilla, but the intervals are too wide
+to conclude it. On this design global DP's own curve is flat near vanilla, which limits how far any attack can be told
+apart from "removed".
+
+**Repairs.** (a) Measure `d_t` on clipped models, so `d_t <= 2C`. (b) Replace the maximum with a differentially private
+median of the distances. Both neutralize the attack on the head (attacked within 0.03 AUC of unattacked) and sit on
+or just above global DP's curve at matched accuracy (+0.012 [+0.001, +0.023] and +0.004 [-0.046, +0.054] at 0.843).
+Both cost
+accuracy at a given `z` (head, `mu = 2`: 0.688 and 0.736 against 0.830 for metric privacy), giving up the accuracy
+advantage that motivated metric privacy. On the CNN, repair (a) holds (table), although the attacker can still push
+`d_t` up to its bound (noise at 58% of the configured level).
+
+**Canary audit: an empirical privacy level.** Metric privacy has no formal privacy parameter. We insert 100 canary
+clients server-side (each returning a fixed random direction of a real client's size every round; 200 unobserved
+canaries as the reference) and estimate `mu` from all 50 iterates (Andrew et al., one-shot audit), on EuroSAT with three
+seeds. On global DP the estimate recovers the formal `mu` (ratios 0.91, 0.97, 0.99 at 1x, 2x, 4x). At matched
+accuracy 0.660, metric privacy's estimate is 33.6 against global DP's 37.5, within the comparison's resolution, in
+line with Section 4. Both are far from a meaningful guarantee on this design. Letting the canaries enter metric
+privacy's distance raises the estimate at a fixed noise ratio (79.0 to 91.0 at 1x) by lowering the noise, but not at
+matched accuracy (33.4 at 0.660). An audit of metric privacy must therefore keep its canaries out of `d_t`, or it
+measures a different noise level from the one deployed.
+
+**Reading.** Metric privacy hands the noise level to its participants. Under T-C its protection holds only with a
+repair, and the repairs make it a variant of global DP. The passive result of Section 4 (equivalence at matched
+accuracy) is the best case.
+
+## 9. Discussion and limitations
 
 **Attacker class.** Loss-trajectory attackers on released global models, plus a label-mix decoder. Side channels outside
 the released models belong to T-B.
@@ -266,10 +333,10 @@ the released models belong to T-B.
 They are not impossibility results.
 
 **Practical message.** A practitioner who wants client-level protection at a given accuracy gains nothing from metric
-privacy over global DP. Subsampling helps only if the sampling schedule is kept from every party the threat model
+privacy over global DP, and against an active participant metric privacy needs a repair (Section 8). Subsampling helps only if the sampling schedule is kept from every party the threat model
 includes.
 
-## 9. Conclusion
+## 10. Conclusion
 
 Metric privacy's data-dependent noise does not buy client-level protection beyond global DP at equal accuracy. This
 holds:
@@ -291,9 +358,5 @@ reduces leakage at matched accuracy, and only while its schedule stays secret.
   - S1 (`reports/cia_v5_s1_lsma_head.md`): LSMA passes its gate on the head at one target.
   - S2 (`reports/cia_v5_s2_lsma_cnn.md`): LSMA does not train the EuroSAT CNN from scratch (decision 4: closed as a
     negative result, Section 7); a warm-start pilot is pending.
-  - X2 (`reports/cia_v5_x2_canary_audit.md`): a canary audit gives metric privacy an empirical privacy level close to
-    global DP's at matched accuracy (Section 8, or an appendix).
-  - X1 (`reports/cia_v5_x1_dispersion_inflation.md`): an active participant can inflate metric privacy's distance and
-    cut its noise several-fold (threat model T-C). This would add a threat model to Section 2 and a paragraph to
-    Section 8: metric privacy's noise level is set by its participants.
+  - X1 and X2 are in Section 8 (decision 5). A standalone attack paper is deferred (decision 5(b)).
   - V2 (`reports/cia_v5_v2_secret_submodels.md`) for the defenses that fall short (Section 7, second part).
