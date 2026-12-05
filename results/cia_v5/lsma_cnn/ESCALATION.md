@@ -72,3 +72,7 @@ Q3-T.
 **Resolved 2026-12-05 evening by decision 4:** (a) S2 closes as a negative result (G-S2 not testable; LSMA's claim is
 limited to fixed features, S1); S3 and S4 part (ii) do not run. (b) A warm-start pilot (cap 4 GPU-h, accuracy only)
 is pre-authorized: `results/cia_v5/lsma_cnn/warm_start/STATE.md`. (c) It runs after S4 part (i) and Q3-T.
+
+**Pilot completed 2026-12-05 20:18** (16 of 16 runs): mean final accuracy 0.151 / 0.114 (class-sliced, free /
+r = 0.003092) and 0.139 / 0.113 (one-step); no run above 0.281 at any round. `pilot.json` chose class-sliced.
+Closing report: `reports/cia_v5_s2_lsma_cnn.md`.
