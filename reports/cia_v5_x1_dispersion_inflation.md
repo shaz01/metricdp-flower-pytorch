@@ -72,8 +72,8 @@ Reading:
 ## EuroSAT stage (GPU)
 
 P3's design (`design_seed = 2`, `R = 32`, every round logged), `lambda = 10`, attacker in slot 0, same seeds as the
-committed unattacked runs (P3 `p3-mp-r2x`, Q1 `q1-mp-r4x`). Q1's reproductions passed first (including C1
--0.095 [-0.137, -0.053]). Vanilla (M2, same design): accuracy 0.803, AUC 0.723. Standard 11-checkpoint attacker,
+committed unattacked runs (P3 `p3-mp-r2x`, Q1 `q1-mp-r4x`). Reproduced first: P3's metric privacy 1x AUC 0.706 and
+v4 Z2's 1x gain +0.025 [-0.000, +0.051]. Vanilla (M2, same design): accuracy 0.803, AUC 0.723. Standard 11-checkpoint attacker,
 pair jackknife at 97.5%. 96 runs; the drop rule for repair (a) was checked at 64 runs (828 minutes, limit 840), so
 repair (a) ran.
 
