@@ -22,8 +22,9 @@ STATUS), `feature/cia-v5-attackers` (A0), `feature/cia-v5-gossip-screen` (V0), `
    update and -0.088 [-0.122, -0.053] against the fixed-denominator control (`R = 64`, strongest of four attackers).
    At 0.714 it does not (+0.015 [-0.030, +0.059] against global DP); 0.900 is outside its curve. The `R = 32` reading
    agrees at 0.843 and disagrees at 0.714 (reported, not escalated; decision 2(b)).
-2. **The CNN stage (S2), the premise test (S4) and Q3-T** were rescoped by owner decision 3 after projecting above
-   their caps, and are queued on the GPU (Section A9).
+2. **LSMA does not train the EuroSAT CNN (S2)**: both client variants stay at chance accuracy (0.111-0.116 at round
+   50), so G-S2 is not testable and S2 is escalated (Section A9). S1's gain holds where the features are fixed. S4
+   part (i) and Q3-T run next on the GPU; S4 part (ii) does not run (it needed G-S2 to pass).
 3. **Release policy (V1): hiding intermediate models helps global DP and metric privacy equally**, so it changes no
    comparison: the final-only view cuts matched AUC by -0.095 [-0.138, -0.053] (global DP) and -0.105 [-0.142,
    -0.067] (metric privacy) at 0.740, the composite only -0.022 [-0.065, +0.020]. A-3 holds in every view.
@@ -36,7 +37,10 @@ STATUS), `feature/cia-v5-attackers` (A0), `feature/cia-v5-gossip-screen` (V0), `
    vanilla's level (0.723), although the pre-registered "removed" rule is not met at `R = 32`; repair (a) holds.
 6. **Attackers (A0)**: no new attacker changes A-3; two label-channel attackers from the literature do not beat the
    label-matched surrogate under noise.
-7. **Gossip (V0)** exposes clients more than central DP at matched accuracy under heterogeneous data (closed as a
+7. **Canary audit (X2)**: the canary estimator recovers global DP's formal `mu` within 9%; metric privacy's empirical
+   `mu` is close to global DP's at matched accuracy (33.6 against 37.5 at 0.660, within resolution). Both are far
+   from a meaningful guarantee on this design.
+8. **Gossip (V0)** exposes clients more than central DP at matched accuracy under heterogeneous data (closed as a
    discussion point, decision 2(c)).
 
 ## A1. Measurement in v5
@@ -123,7 +127,17 @@ The outcome rule (interval above -0.02) is not met: the estimates sit at vanilla
 `R = 32`. The matched comparison with global DP at 0.740 and 0.660 is not testable (attacked accuracy 0.783-0.794).
 Global DP 1x on the same design gives 0.785 / 0.720, so the attacked runs land on global DP's curve near vanilla.
 
-**X2** (canary audit): PENDING, 27 runs started 2026-12-05.
+**X2, canary audit** (`reports/cia_v5_x2_canary_audit.md`, `analysis.json`). P3's design, three seeds, `k = 100`
+observed and 200 unobserved canaries, epsilon at `delta = 1e-5`. Validation: the all-iterates estimate on global DP is
+0.91, 0.97 and 0.99 of the formal `mu` (142.9, 71.5, 35.7) at 1x, 2x and 4x, so the estimator is not blind.
+
+| At matched accuracy (all-iterates `mu_hat`) | Global DP | Metric privacy | Canaries in `d_t` |
+|---|---|---|---|
+| 0.740 | 90.8 | not testable | 83.0 |
+| 0.660 | 37.5 | 33.6 | 33.4 |
+
+At a fixed noise ratio, counting the canaries in `d_t` raises the estimate (1x: 79.0 to 91.0) by lowering the noise;
+at matched accuracy it does not change it. No gate.
 
 ## A7. Attackers (A0; `reports/cia_v5_a0_attackers.md`)
 
@@ -148,6 +162,12 @@ references (cap 65), with a fixed extension to `R = 64` if G-S2 does not pass bu
 references at a gated target; S4 part (i) runs on EuroSAT (cap 10), part (ii) only if G-S2 passes; Q3-T runs the
 composite only (cap 25); V2's close is acknowledged. GPU order: X1's EuroSAT stage, X2, S2, S4 part (i), Q3-T
 (chained on the laptop). Their results are added here as they land.
+
+**S2 (2026-12-05 evening): escalated, G-S2 not testable.** The pilot showed both LSMA variants at chance accuracy on
+the EuroSAT CNN (class-sliced 0.116 and one-step 0.111-0.116 at round 50, at `r` = 0.003092), against 0.75 for global
+DP at the same noise. A one-round CPU check traces it to the class-sliced release: single-class local training gives
+updates without contrastive signal that cancel when averaged over classes. Details and options:
+`results/cia_v5/lsma_cnn/ESCALATION.md` (branch `feature/cia-v5-lsma-cnn`).
 
 # Part B: v2 to v4 (carried forward verbatim from `research/cia_roadmap_v4/RESULTS_HANDOFF.md`)
 

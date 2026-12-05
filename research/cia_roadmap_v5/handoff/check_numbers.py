@@ -29,6 +29,7 @@ X1H = ("feature/cia-v5-dispersion-inflation", "results/cia_v5/dispersion_inflati
 X10 = ("feature/cia-v5-dispersion-inflation", "results/cia_v5/dispersion_inflation/prediction.json")
 X1E = ("feature/cia-v5-dispersion-inflation", "results/cia_v5/dispersion_inflation/eurosat_analysis.json")
 A5 = ("feature/cia-v5-attackers", "results/cia_v5/attackers/item5.json")
+X2 = ("feature/cia-v5-canary-audit", "results/cia_v5/canary_audit/analysis.json")
 
 
 @lru_cache(maxsize=None)
@@ -116,6 +117,16 @@ def checks():
         out += listed(q, lambda c=c: js(X1E, "configs", c, "attacked_minus_vanilla"))
     for c, acc in (("x1-mp-r2x-inf10", "0.678"), ("x1-mp-r4x-inf10", "0.606")):
         add((f"{c} unattacked accuracy", acc, lambda c=c: js(X1E, "configs", c, "unattacked_accuracy")))
+    # X2
+    for c, r in (("x2-gdp-r1x", "0.91"), ("x2-gdp-r2x", "0.97"), ("x2-gdp-r4x", "0.99")):
+        add((f"{c} validation ratio", r, lambda c=c: js(X2, "validation", c, "ratio")))
+    for c, f in (("x2-gdp-r1x", "142.9"), ("x2-gdp-r2x", "71.5"), ("x2-gdp-r4x", "35.7")):
+        add((f"{c} formal mu", f, lambda c=c: js(X2, "configs", c, "formal_gdp_mu")))
+    for t, arm, v in (("0.740", "gdp", "90.8"), ("0.740", "mpin", "83.0"), ("0.660", "gdp", "37.5"),
+                      ("0.660", "mp", "33.6"), ("0.660", "mpin", "33.4")):
+        add((f"X2 matched {t} {arm}", v, lambda t=t, arm=arm: js(X2, "matched", t, arm, "all_iterates_mu")))
+    add(("X2 mp 1x", "79.0", lambda: js(X2, "configs", "x2-mp-r1x", "all_iterates_mu")))
+    add(("X2 mpin 1x", "91.0", lambda: js(X2, "configs", "x2-mpin-r1x", "all_iterates_mu")))
     # A0 item 5
     out += listed("+0.052 [+0.016, +0.088]", lambda: js(A5, "configs", "vanilla", "wlia_minus_d1"))
     out += listed("-0.105 [-0.172, -0.039]", lambda: js(A5, "configs", "gdp-mu2", "wlia_minus_d1"))
