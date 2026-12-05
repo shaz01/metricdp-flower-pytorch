@@ -7,7 +7,6 @@ reports `reports/cia_v5_x1_dispersion_inflation.md` and `reports/cia_v5_x2_canar
 that every number appears in those sources. Author list, venue, related work citations and the reference list are left
 for the owner.*
 
-
 ## Abstract
 
 Metric privacy calibrates the server's Gaussian noise in differentially private federated learning to the observed
