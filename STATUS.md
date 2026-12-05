@@ -1,7 +1,7 @@
 # Project Status
 
 **Branch:** `feature/cia-v5-lsma` (Agent L's home branch for v5 STATUS updates)
-**Last updated:** 2026-12-05 evening, Agent L (CUDA laptop): decision 5 done (paper draft Section 8: X1 dispersion inflation under T-C, repairs, X2 canary audit; attack paper deferred). Decision 4 recorded: S2 closed as a negative result (LSMA does not train the EuroSAT CNN from scratch; S3 and S4 part (ii) do not run); warm-start pilot (cap 4 GPU-h, accuracy only) implemented and queued last. GPU queue: S2 pilot completion, S4 part (i), Q3-T, warm-start pilot. Done: S1, S2 (negative), V1, V2, A0, X1, X2, R3 draft.
+**Last updated:** 2026-12-05 23:00, Agent L (CUDA laptop): S2 pilot complete (16/16, mean final accuracy 0.114-0.151, near chance) and S2 closing report `reports/cia_v5_s2_lsma_cnn.md` written; S4 part (i) running. Earlier: decision 5 done (paper draft Section 8: X1 dispersion inflation under T-C, repairs, X2 canary audit; attack paper deferred). Decision 4 recorded: S2 closed as a negative result (LSMA does not train the EuroSAT CNN from scratch; S3 and S4 part (ii) do not run); warm-start pilot (cap 4 GPU-h, accuracy only) implemented and queued last. GPU queue: S2 pilot completion, S4 part (i), Q3-T, warm-start pilot. Done: S1, S2 (negative), V1, V2, A0, X1, X2, R3 draft.
 (`research/cia_review_2026-10/SYNTHESIS.md`) merged into `master`; the owner is choosing new directions from the
 synthesis. 2026-10-15: WP0-WP2 merged, D1 stopped. 2026-10-10: CIA literature review and agent roadmap added
 (`HANDOFF.md`, `research/cia_review_2026-10/`)
@@ -292,7 +292,7 @@ found during the redo). After that, Phase 2 (mechanism redesign) is the next maj
 
 | Machine | Job | Branch | Log |
 |---|---|---|---|
-| CUDA laptop (GPU) | S2 pilot completion, then S4 part (i) (32), Q3-T composite (64), then the S2 warm-start pilot (8; decision 4) | feature/cia-v5-lsma-cnn, feature/cia-v5-premise, feature/cia-v5-q3t | ~/cia-laptop/v5/logs/queue.log |
+| CUDA laptop (GPU) | S4 part (i) (32, started 20:18), then Q3-T composite (64), then the S2 warm-start pilot (8; decision 4) | feature/cia-v5-lsma-cnn, feature/cia-v5-premise, feature/cia-v5-q3t | ~/cia-laptop/v5/logs/queue.log |
 
 **v5 (Agent L):** background jobs under `~/cia-laptop/v5/` (local), logs `~/cia-laptop/v5/logs/`.
 
