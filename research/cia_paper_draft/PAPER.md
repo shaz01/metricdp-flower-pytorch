@@ -242,6 +242,10 @@ extrapolation that remains untested.
   [-0.079, +0.015] at 0.843 and +0.007 at 0.714. Which classes a client holds stays visible.
 - **Logit adjustment:** -0.038, short of 0.05.
 - **Contribution caps and local-training variants:** no gain at matched accuracy.
+- **Label-stratified aggregation (LSMA; v5):** averaging clipped per-class contributions over each class's holders
+  hides the label mix on a model with fixed features, but it does not train a CNN from scratch: single-class local
+  updates carry no contrastive signal, and the model stays at chance accuracy. Its benefit is limited to fixed
+  features. [Numbers from the v5 reports once merged; a warm-start pilot is pending.]
 - **Body-only personalization:** not measurable. No attacker reached a client through a released body without its head
   (update alignment 0.521, against 0.703 on the full model).
 
@@ -284,7 +288,11 @@ reduces leakage at matched accuracy, and only while its schedule stays secret.
 - v5 results are not in this draft; they belong in a revision once the owner merges their branches. Summary and
   verified numbers: `research/cia_roadmap_v5/RESULTS_HANDOFF.md` (branch `docs/cia-v5-handoff`). Candidates:
   - A0 (`reports/cia_v5_a0_attackers.md`): A-3 holds under a class-resolved attacker on the head.
-  - S1 (`reports/cia_v5_s1_lsma_head.md`): LSMA passes its gate on the head at one target; S2 tests it on the CNN.
+  - S1 (`reports/cia_v5_s1_lsma_head.md`): LSMA passes its gate on the head at one target.
+  - S2 (`reports/cia_v5_s2_lsma_cnn.md`): LSMA does not train the EuroSAT CNN from scratch (decision 4: closed as a
+    negative result, Section 7); a warm-start pilot is pending.
+  - X2 (`reports/cia_v5_x2_canary_audit.md`): a canary audit gives metric privacy an empirical privacy level close to
+    global DP's at matched accuracy (Section 8, or an appendix).
   - X1 (`reports/cia_v5_x1_dispersion_inflation.md`): an active participant can inflate metric privacy's distance and
     cut its noise several-fold (threat model T-C). This would add a threat model to Section 2 and a paragraph to
     Section 8: metric privacy's noise level is set by its participants.
