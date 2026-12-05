@@ -1,7 +1,7 @@
 # Project Status
 
 **Branch:** `feature/cia-v5-lsma` (Agent L's home branch for v5 STATUS updates)
-**Last updated:** 2026-12-05 midday, Agent L (CUDA laptop): X1 done (EuroSAT stage: attack cuts metric privacy's noise to 15-18% and lifts AUC to 0.719, vanilla 0.723; pre-registered removal rule not met at R = 32; repair (a) holds). X2 running (27 runs), then the chained queue: S2 pilot and screen, S4 part (i), Q3-T. Done: S1 (G-S1 passes at 0.843), V1, V2 (closed), A0 incl. item 5, X1, R3 draft.
+**Last updated:** 2026-12-05 evening, Agent L (CUDA laptop): X2 done (canary estimator validated within 9% of global DP's formal mu; metric privacy close to global DP at matched accuracy). S2 escalated: LSMA stays at chance accuracy on the EuroSAT CNN, G-S2 not testable (pilot being completed as pre-registered). GPU queue: S2 pilot completion, then S4 part (i), then Q3-T. Done: S1, V1, V2, A0, X1, X2, R3 draft.
 (`research/cia_review_2026-10/SYNTHESIS.md`) merged into `master`; the owner is choosing new directions from the
 synthesis. 2026-10-15: WP0-WP2 merged, D1 stopped. 2026-10-10: CIA literature review and agent roadmap added
 (`HANDOFF.md`, `research/cia_review_2026-10/`)
@@ -292,8 +292,7 @@ found during the redo). After that, Phase 2 (mechanism redesign) is the next maj
 
 | Machine | Job | Branch | Log |
 |---|---|---|---|
-| CUDA laptop (GPU) | X2 canary audit, 27 runs (started 2026-12-05 11:12, about 4-5 h) | feature/cia-v5-canary-audit | ~/cia-laptop/v5/logs/x2.log |
-| CUDA laptop (GPU, queued) | Chained queue after X2: S2 pilot (16) and screen (224, R = 32), S4 part (i) (32), Q3-T composite (64) | feature/cia-v5-lsma-cnn, feature/cia-v5-premise, feature/cia-v5-q3t | ~/cia-laptop/v5/logs/queue.log |
+| CUDA laptop (GPU) | S2 pilot completion (9 runs; LSMA at chance, escalated), then S4 part (i) (32), then Q3-T composite (64) | feature/cia-v5-lsma-cnn, feature/cia-v5-premise, feature/cia-v5-q3t | ~/cia-laptop/v5/logs/queue.log |
 
 **v5 (Agent L):** background jobs under `~/cia-laptop/v5/` (local), logs `~/cia-laptop/v5/logs/`.
 
