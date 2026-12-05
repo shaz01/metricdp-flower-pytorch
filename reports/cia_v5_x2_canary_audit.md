@@ -44,8 +44,8 @@ The estimator is not blind: it recovers global DP's formal `mu` within 9%.
 | Metric privacy, canaries in `d_t`, 2x | 0.703 | 34.8 (754) | 47.1 (1310) | 0.023 | 0.672 |
 | Metric privacy, canaries in `d_t`, 4x | 0.634 | 22.9 (358) | 25.3 (428) | 0.043 | 0.712 |
 
-Across seeds the all-iterates estimate varies by less than 3%; accuracy varies by up to 0.07 within a config (seed 1
-is the most accurate in most configs).
+Across seeds the all-iterates estimate varies by less than 3%; accuracy varies by up to 0.085 within a config
+(metric privacy 2x: 0.656-0.739; seed 1 is the most accurate in 8 of 9 configs).
 
 ## At matched accuracy (linear interpolation of the mean curves)
 
@@ -59,9 +59,10 @@ is the most accurate in most configs).
 - **The number metric privacy never had.** Metric privacy has no formal `mu`. Its empirical `mu` on this design is
   25-79 (all iterates) at 1x-4x: epsilon in the hundreds to thousands at `delta = 1e-5`. Global DP's is the same
   order. On this design neither mechanism gives a meaningful formal or empirical guarantee at the accuracies studied.
-  This holds for the client-inference AUC too, which stays between 0.67 and 0.72.
+  The client-inference AUC on the same design tells the same story: 0.670-0.720 for global DP 1x-4x and
+  0.679-0.706 for metric privacy (v4 Q1 and P3, 11 checkpoints).
 - **At matched accuracy the two are close.** At 0.660, metric privacy's estimates are about 9-10% below global DP's
-  (33.6 against 37.5 all-iterates). With three seeds and accuracy varying by up to 0.07 between seeds, this is within
+  (33.6 against 37.5 all-iterates). With three seeds and accuracy varying by up to 0.085 between seeds, this is within
   the comparison's resolution: global DP's curve rises by about 10 in `mu` per 0.02 of accuracy near 0.660. It agrees
   with A-3 (equal leakage at matched accuracy), measured here with a different, worst-case instrument.
 - **Canaries in the distance** (Section 2, item 8). Counting the canaries as clients raises `d_t` (0.574 to 0.670 at
