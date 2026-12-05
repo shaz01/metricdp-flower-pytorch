@@ -50,3 +50,4 @@ A0's power check (cap 5 GPU-h). Agent L, CUDA laptop. Branch `feature/cia-v5-can
   runs: 0.24), so 27 runs at about 3.2-4.3 GPU-h. Measured on the first three runs; if they project above 6.25 GPU-h
   the stage stops and escalates.
 - 2026-12-04: full test suite on this branch (code complete, before the GPU runs): 1,033 passed, 2 skipped.
+- 2026-12-05: 27 runs complete (11:12-17:44); analysis.json; validation passes (all-iterates within 9% of formal mu on global DP); report reports/cia_v5_x2_canary_audit.md. X2 done.
