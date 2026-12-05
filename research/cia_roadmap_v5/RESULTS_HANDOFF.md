@@ -175,6 +175,12 @@ part (ii) do not run. (b) A warm-start pilot is pre-authorized (cap 4 GPU-h, acc
 LSMA keeps learning after the switch. Any follow-up screen is a new owner decision. (c) It runs after S4 part (i) and
 Q3-T. Protocol: `results/cia_v5/lsma_cnn/warm_start/STATE.md` (branch `feature/cia-v5-lsma-cnn`).
 
+**Decision 5 (2026-12-05 evening).** (a) X1 and X2 enter the audit paper draft now: Section 8 of
+`research/cia_paper_draft/PAPER.md` (branch `docs/cia-paper-draft`), the active attacker under T-C kept apart from the
+passive results, its two repairs and the canary audit; done 2026-12-05, number checker passing. (b) A standalone attack
+paper is deferred until the queue and the warm-start pilot finish; what it would still need, with GPU-h estimates, is
+listed in Agent L's closing summary. Nothing runs for it.
+
 # Part B: v2 to v4 (carried forward verbatim from `research/cia_roadmap_v4/RESULTS_HANDOFF.md`)
 
 # Research findings: client inference against metric privacy in federated learning (v2 to v4)
