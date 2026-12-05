@@ -1,7 +1,7 @@
 # Project Status
 
 **Branch:** `feature/cia-v5-lsma` (Agent L's home branch for v5 STATUS updates)
-**Last updated:** 2026-12-05 evening, Agent L (CUDA laptop): decision 4 recorded: S2 closed as a negative result (LSMA does not train the EuroSAT CNN from scratch; S3 and S4 part (ii) do not run); warm-start pilot (cap 4 GPU-h, accuracy only) implemented and queued last. GPU queue: S2 pilot completion, S4 part (i), Q3-T, warm-start pilot. Done: S1, S2 (negative), V1, V2, A0, X1, X2, R3 draft.
+**Last updated:** 2026-12-05 evening, Agent L (CUDA laptop): decision 5 done (paper draft Section 8: X1 dispersion inflation under T-C, repairs, X2 canary audit; attack paper deferred). Decision 4 recorded: S2 closed as a negative result (LSMA does not train the EuroSAT CNN from scratch; S3 and S4 part (ii) do not run); warm-start pilot (cap 4 GPU-h, accuracy only) implemented and queued last. GPU queue: S2 pilot completion, S4 part (i), Q3-T, warm-start pilot. Done: S1, S2 (negative), V1, V2, A0, X1, X2, R3 draft.
 (`research/cia_review_2026-10/SYNTHESIS.md`) merged into `master`; the owner is choosing new directions from the
 synthesis. 2026-10-15: WP0-WP2 merged, D1 stopped. 2026-10-10: CIA literature review and agent roadmap added
 (`HANDOFF.md`, `research/cia_review_2026-10/`)
