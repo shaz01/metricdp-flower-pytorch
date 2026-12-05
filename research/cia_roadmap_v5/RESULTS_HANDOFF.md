@@ -32,7 +32,8 @@ STATUS), `feature/cia-v5-attackers` (A0), `feature/cia-v5-gossip-screen` (V0), `
 5. **Dispersion inflation (X1)** is a working active attack on metric privacy's calibration: on the head one inflating
    participant cuts the noise 4-5x and lifts AUC from 0.631 to 0.810 at mu 2, though at matched accuracy it only moves
    metric privacy along global DP's curve; inflating in alternate rounds is worse than global DP at matched accuracy
-   (+0.099 [+0.051, +0.148] at 0.843). Both repairs neutralize it. The EuroSAT stage is in Section A6.
+   (+0.099 [+0.051, +0.148] at 0.843). Both repairs neutralize it. On the EuroSAT CNN (Section A6) it cuts the noise to 15-18% and lifts AUC to 0.719,
+   vanilla's level (0.723), although the pre-registered "removed" rule is not met at `R = 32`; repair (a) holds.
 6. **Attackers (A0)**: no new attacker changes A-3; two label-channel attackers from the literature do not beat the
    label-matched surrogate under noise.
 7. **Gossip (V0)** exposes clients more than central DP at matched accuracy under heterogeneous data (closed as a
@@ -108,8 +109,21 @@ matched accuracy against global DP: inflating every round +0.024 [-0.001, +0.050
 
 ## A6. Dispersion inflation, EuroSAT (X1) and canary audit (X2)
 
-PENDING: the GPU runs are in progress (X1: 96 runs; X2: 27 runs queued behind it). This section is filled when they
-finish.
+**X1, EuroSAT stage** (`reports/cia_v5_x1_dispersion_inflation.md`, `eurosat_analysis.json`). P3's design, `lambda =
+10`, one attacker, same seeds as the committed unattacked runs; 11 checkpoints, 97.5%. Vanilla 0.803 / 0.723
+(accuracy / AUC).
+
+| Config | Accuracy | AUC | Noise / unattacked | Attacked - vanilla |
+|---|---|---|---|---|
+| Metric privacy 2x (unattacked 0.678 / 0.679) | 0.794 | 0.719 | 0.15 | -0.005 [-0.026, +0.016] |
+| Metric privacy 4x (unattacked 0.606 / 0.685) | 0.783 | 0.719 | 0.18 | -0.005 [-0.031, +0.022] |
+| Repair (a) 4x | 0.676 | 0.671 | 0.58 | -0.052 [-0.086, -0.018] |
+
+The outcome rule (interval above -0.02) is not met: the estimates sit at vanilla but the intervals are too wide at
+`R = 32`. The matched comparison with global DP at 0.740 and 0.660 is not testable (attacked accuracy 0.783-0.794).
+Global DP 1x on the same design gives 0.785 / 0.720, so the attacked runs land on global DP's curve near vanilla.
+
+**X2** (canary audit): PENDING, 27 runs started 2026-12-05.
 
 ## A7. Attackers (A0; `reports/cia_v5_a0_attackers.md`)
 

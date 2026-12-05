@@ -27,6 +27,7 @@ V1 = ("feature/cia-v5-release-policy", "results/cia_v5/release_policy/analysis.j
 V2 = ("feature/cia-v5-secret-submodels", "results/cia_v5/secret_submodels/analysis.json")
 X1H = ("feature/cia-v5-dispersion-inflation", "results/cia_v5/dispersion_inflation/head_analysis.json")
 X10 = ("feature/cia-v5-dispersion-inflation", "results/cia_v5/dispersion_inflation/prediction.json")
+X1E = ("feature/cia-v5-dispersion-inflation", "results/cia_v5/dispersion_inflation/eurosat_analysis.json")
 A5 = ("feature/cia-v5-attackers", "results/cia_v5/attackers/item5.json")
 
 
@@ -104,6 +105,17 @@ def checks():
     add(("X1-0 predicted 1x", "0.703", lambda: js(X10, "metric_privacy", "p3-mp-r1x", "validation", "auc_11")))
     add(("X1-0 predicted 2x", "0.678", lambda: js(X10, "metric_privacy", "p3-mp-r2x", "validation", "auc_11")))
     add(("X1-0 observed 2x", "0.679", lambda: js(X10, "metric_privacy", "p3-mp-r2x", "observed", "auc_11")))
+    # X1 EuroSAT
+    add(("X1E vanilla", "0.723", lambda: js(X1E, "vanilla_auc")))
+    for c, acc, auc, ratio, q in (("x1-mp-r2x-inf10", "0.794", "0.719", "0.15", "-0.005 [-0.026, +0.016]"),
+                                  ("x1-mp-r4x-inf10", "0.783", "0.719", "0.18", "-0.005 [-0.031, +0.022]"),
+                                  ("x1-mpclip-r4x-inf10", "0.676", "0.671", "0.58", "-0.052 [-0.086, -0.018]")):
+        add((f"{c} accuracy", acc, lambda c=c: js(X1E, "configs", c, "accuracy")))
+        add((f"{c} AUC", auc, lambda c=c: js(X1E, "configs", c, "auc_11")[0]))
+        add((f"{c} noise ratio", ratio, lambda c=c: js(X1E, "configs", c, "noise_ratio")))
+        out += listed(q, lambda c=c: js(X1E, "configs", c, "attacked_minus_vanilla"))
+    for c, acc in (("x1-mp-r2x-inf10", "0.678"), ("x1-mp-r4x-inf10", "0.606")):
+        add((f"{c} unattacked accuracy", acc, lambda c=c: js(X1E, "configs", c, "unattacked_accuracy")))
     # A0 item 5
     out += listed("+0.052 [+0.016, +0.088]", lambda: js(A5, "configs", "vanilla", "wlia_minus_d1"))
     out += listed("-0.105 [-0.172, -0.039]", lambda: js(A5, "configs", "gdp-mu2", "wlia_minus_d1"))
