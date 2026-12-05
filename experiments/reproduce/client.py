@@ -260,7 +260,8 @@ def train(msg: Message, context: Context) -> Message:
                     "weight_decay": float(run_config.get("weight-decay", 0.0)), "device": device,
                     "proximal_mu": float(train_config.get("proximal-mu", 0.0))}
     lsma_records = {}
-    if str(run_config.get("privacy", "")) == "lsma":
+    if (str(run_config.get("privacy", "")) == "lsma"  # v5 S2; warm start: ordinary training up to the switch
+            and int(train_config["server-round"]) > int(run_config.get("lsma-warm-rounds", 0))):
         lsma_records, epoch_losses = _train_lsma(msg, model, trainloader, run_config, partition_id, round_seed,
                                                  train_kwargs, options)
     elif _fedrep(run_config):

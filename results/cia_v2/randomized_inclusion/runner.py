@@ -211,6 +211,7 @@ class InclusionRun(Combo):
     scoring: str = "loss"  # v4 Q5: "probe" (control) or "alignment" (PROTOCOL.md Section 7) scoring; training unchanged
     class_logging: bool = False  # v5 S2: per-class shadow losses and per-class mean test log-probabilities
     local_steps: int = 0  # v5 S2 pilot: optimizer steps per local training (per class under LSMA); 0 = epochs
+    lsma_warm_rounds: int = 0  # v5 S2 warm-start pilot: global DP rounds before LSMA
 
     @property
     def checkpoints(self):
@@ -246,13 +247,15 @@ class InclusionRun(Combo):
                     "--personal-state-dir", str(Path(kwargs["output_dir"]) / PERSONAL_HEADS))
         if self.local_steps:  # v5 S2 pilot
             args = (*args, "--local-steps", str(self.local_steps))
+        if self.lsma_warm_rounds:  # v5 S2 warm-start pilot
+            args = (*args, "--lsma-warm-rounds", str(self.lsma_warm_rounds))
         return (*args, "--log-noise-diagnostics") if self.privacy != "vanilla" else args
 
 
 def build_runs(*, config, privacy, noise_ratio, replicates, design_seed, replicate_subset=None, rounds=None,
                dataset="eurosat", alpha=None, contribution_cap=0, logit_tau=0.0, sampling_rate=1.0, in_count=None,
                checkpoint_every=0, always_in_count=None, personalization="none", scoring="loss",
-               class_logging=False, local_steps=0):
+               class_logging=False, local_steps=0, lsma_warm_rounds=0):
     if privacy not in PRIVACY_MODES:
         raise ValueError(f"privacy must be one of {PRIVACY_MODES}")
     if personalization not in ("none", "fedrep"):
@@ -298,7 +301,7 @@ def build_runs(*, config, privacy, noise_ratio, replicates, design_seed, replica
             client_seed=client_seed, noise_seed=noise_seed, noise_ratio=noise_ratio, dataset=dataset, alpha=alpha,
             contribution_cap=contribution_cap, logit_tau=logit_tau, sampling_rate=sampling_rate, in_count=in_count,
             checkpoint_every=checkpoint_every, always_in_count=always_in_count, personalization=personalization,
-            scoring=scoring, class_logging=class_logging, local_steps=local_steps,
+            scoring=scoring, class_logging=class_logging, local_steps=local_steps, lsma_warm_rounds=lsma_warm_rounds,
         ))
     return runs
 
@@ -360,6 +363,8 @@ def manifest(run, surrogates):
                                                "max_iter": PROBE_MAX_ITER, "split_seed": LAYOUT_SEED}}
     if run.local_steps:  # v5 S2 pilot only
         pinned["local_steps"] = run.local_steps
+    if run.lsma_warm_rounds:  # v5 S2 warm-start pilot only
+        pinned["lsma_warm_rounds"] = run.lsma_warm_rounds
     if run.class_logging:  # v5 S2 only
         pinned["class_logging"] = "per-class shadow losses and per-class mean test log-probabilities per checkpoint"
     if run.scoring != "loss":  # v4 Q5 control and Section 7 only
@@ -827,6 +832,7 @@ def main():
                         help="v4 Q5: probe (control) or alignment (PROTOCOL.md Section 7); training unchanged")
     parser.add_argument("--class-logging", action="store_true", help="v5 S2: per-class shadow losses and test log-probs")
     parser.add_argument("--local-steps", type=int, default=0, help="v5 S2 pilot: local optimizer steps (0 = epochs)")
+    parser.add_argument("--lsma-warm-rounds", type=int, default=0, help="v5 S2 warm start: global DP rounds, then LSMA")
     parser.add_argument("--smoke-rounds", type=int, help="1-5 rounds into an --output outside results/")
     parser.add_argument("--execute", action="store_true")
     parser.add_argument("--max-parallel-clients", type=int, default=8)
@@ -847,7 +853,8 @@ def main():
                       sampling_rate=args.sampling_rate, in_count=args.in_count,
                       checkpoint_every=args.checkpoint_every, always_in_count=args.always_in_count,
                       personalization=args.personalization, scoring=args.scoring,
-                      class_logging=args.class_logging, local_steps=args.local_steps)
+                      class_logging=args.class_logging, local_steps=args.local_steps,
+                      lsma_warm_rounds=args.lsma_warm_rounds)
     print(json.dumps({"runs": len(runs), "execute": args.execute, "rounds": runs[0].hyperparams.rounds if runs else rounds,
                       "complete": sum((args.output / r.run_name() / "complete.json").exists() for r in runs),
                       "plan": [{"run_name": r.run_name(), "included": r.included, "client_seed": r.client_seed,

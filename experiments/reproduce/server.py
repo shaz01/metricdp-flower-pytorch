@@ -274,6 +274,37 @@ def lsma_strategy(config: Mapping[str, Any]):
                          clipping_norm=float(config.get("clipping-norm", 5.0)), lsma_counts=released)
 
 
+def lsma_warm_start(lsma_strategy_, config: Mapping[str, Any], warm: int, seeds):
+    """CIA v5 S2 warm start: rounds 1..``warm`` run global DP at the same noise multiplier, later rounds LSMA.
+
+    The global DP phase draws its noise from the run's noise seed; the LSMA phase from an independent stream
+    (``[noise seed, 8]``), so the phases never reuse noise. Evaluation is LSMA's (FedAvg's) throughout.
+    """
+    import numpy as np
+
+    gdp = create_paper_strategy(aggregation=str(config["aggregation"]), privacy="global-dp",
+                                num_clients=int(config["num-clients"]),
+                                fraction_evaluate=float(config.get("fraction-evaluate", 1.0)),
+                                noise_multiplier=float(config.get("noise-multiplier", 0.0)),
+                                clipping_norm=float(config.get("clipping-norm", 5.0)),
+                                weighting=str(config.get("aggregation-weighting", "num-examples")))
+    set_noise_seed(gdp, seeds.noise)
+    set_noise_seed(lsma_strategy_, int(np.random.SeedSequence([seeds.noise, 8]).generate_state(1)[0]))
+    if bool(config.get("log-noise-diagnostics", False)):
+        gdp.log_noise_diagnostics = True
+    lsma_configure, lsma_aggregate = lsma_strategy_.configure_train, lsma_strategy_.aggregate_train
+
+    def configure_train(server_round, arrays, train_config, grid):
+        return (gdp.configure_train if server_round <= warm else lsma_configure)(server_round, arrays, train_config,
+                                                                               grid)
+
+    def aggregate_train(server_round, replies):
+        return (gdp.aggregate_train if server_round <= warm else lsma_aggregate)(server_round, replies)
+
+    lsma_strategy_.configure_train, lsma_strategy_.aggregate_train = configure_train, aggregate_train
+    return lsma_strategy_
+
+
 def make_run_strategy(config: Mapping[str, Any]):
     """Build the configured strategy, with its server noise seeded and logged as configured."""
     influence = {}
@@ -307,6 +338,9 @@ def make_run_strategy(config: Mapping[str, Any]):
     seeds = run_seeds(config)
     if seeds.noise_explicit:
         set_noise_seed(strategy, seeds.noise)
+    warm = int(config.get("lsma-warm-rounds", 0))
+    if str(config["privacy"]) == "lsma" and warm > 0:  # CIA v5 S2 warm-start pilot (opt-in)
+        strategy = lsma_warm_start(strategy, config, warm, seeds)
         if hasattr(strategy, "reseed_sampling"):  # B1: the client sample is private randomness too
             strategy.reseed_sampling(seeds.noise)
     if bool(config.get("log-noise-diagnostics", False)):
