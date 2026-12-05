@@ -257,8 +257,9 @@ extrapolation that remains untested.
 - **Contribution caps and local-training variants:** no gain at matched accuracy.
 - **Label-stratified aggregation (LSMA; v5):** averaging clipped per-class contributions over each class's holders
   hides the label mix on a model with fixed features, but it does not train a CNN from scratch: single-class local
-  updates carry no contrastive signal, and the model stays at chance accuracy. Its benefit is limited to fixed
-  features. [Numbers from the v5 reports once merged; a warm-start pilot is pending.]
+  updates carry no contrastive signal, and the model stays near chance accuracy (mean final 0.114 at the noise where
+  global DP reaches 0.728, and 0.151 with no server noise). Its benefit is limited to fixed features. [S1's head
+  numbers from the v5 reports once merged; a warm-start pilot is pending.]
 - **Body-only personalization:** not measurable. No attacker reached a client through a released body without its head
   (update alignment 0.521, against 0.703 on the full model).
 
