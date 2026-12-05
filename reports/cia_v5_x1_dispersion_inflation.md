@@ -71,4 +71,37 @@ Reading:
 
 ## EuroSAT stage (GPU)
 
-PENDING: 96 runs (metric privacy 2x and 4x attacked, repair (a) 4x attacked; `lambda = 10`) in progress.
+P3's design (`design_seed = 2`, `R = 32`, every round logged), `lambda = 10`, attacker in slot 0, same seeds as the
+committed unattacked runs (P3 `p3-mp-r2x`, Q1 `q1-mp-r4x`). Q1's reproductions passed first (including C1
+-0.095 [-0.137, -0.053]). Vanilla (M2, same design): accuracy 0.803, AUC 0.723. Standard 11-checkpoint attacker,
+pair jackknife at 97.5%. 96 runs; the drop rule for repair (a) was checked at 64 runs (828 minutes, limit 840), so
+repair (a) ran.
+
+| Config | Accuracy | AUC (11) [97.5%] | AUC (51) | TPR 1% | TPR 5% | Noise / unattacked | Attacked - vanilla |
+|---|---|---|---|---|---|---|---|
+| Metric privacy 2x, unattacked | 0.678 | 0.679 | | | | 1 | |
+| Metric privacy 2x, attacked | 0.794 | 0.719 [0.670, 0.767] | 0.750 | 0.045 | 0.166 | 0.15 | -0.005 [-0.026, +0.016] |
+| Metric privacy 4x, unattacked | 0.606 | 0.685 | | | | 1 | |
+| Metric privacy 4x, attacked | 0.783 | 0.719 [0.669, 0.768] | 0.737 | 0.039 | 0.160 | 0.18 | -0.005 [-0.031, +0.022] |
+| Repair (a) 4x, attacked | 0.676 | 0.671 [0.617, 0.726] | 0.711 | 0.033 | 0.195 | 0.58 | -0.052 [-0.086, -0.018] |
+
+Global DP on the same design (11 checkpoints): 1x 0.785 / 0.720, 2x 0.741 / 0.700, 4x 0.662 / 0.670 (accuracy / AUC).
+
+**Outcome rule** ("configured protection removed" if the interval of attacked - vanilla lies above -0.02): not met at
+2x or 4x. Both point estimates are 0.005 from vanilla, but the lower bounds (-0.026, -0.031) fall below -0.02, so the
+rule's interval is too wide to conclude removal at `R = 32`.
+
+**Matched accuracy against global DP** at 0.740 and 0.660: not testable. The attacked runs reach 0.783-0.794, so
+their curve (with vanilla) does not reach either target.
+
+Reading:
+- One participant cuts metric privacy's noise to 15-18% of its configured level (5.7-6.6x less) and the released
+  model gains 0.12-0.18 accuracy. The AUC goes from 0.679-0.685 to 0.719, which is vanilla's level (0.723) and global
+  DP 1x's at the same accuracy (0.785 / 0.720). On this design the protection that remains is about what global DP
+  gives at that accuracy, and close to none against vanilla, but the pre-registered rule does not call it removed.
+- The 51-round attacker sees more on the attacked runs (0.750 and 0.737 against 0.719).
+- Repair (a) holds the AUC below unattacked metric privacy 4x (0.671 against 0.685; -0.052 [-0.086, -0.018] from
+  vanilla), although the noise still falls to 58% of its configured level: with distances measured on clipped models,
+  `d_t` is bounded by `2C` but the attacker can still push it to that bound.
+- The EuroSAT design's attack curve is flat near vanilla (global DP 1x-4x spans 0.670-0.720), as STATE's caveat
+  noted, which limits how far any attack can be told apart from "removed" at `R = 32`.

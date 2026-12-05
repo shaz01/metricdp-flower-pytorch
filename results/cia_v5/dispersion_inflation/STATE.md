@@ -103,3 +103,4 @@ closes).
   within 1.25x the cap). Drop rule for repair (a) checked at 64 runs.
 - 2026-12-04: full test suite on this branch: 1,023 passed, 3 skipped; the 5 tests of `results/cia_v2/measurement/tests/test_noise_independence.py` errored after their shared Flower simulation hung for an hour beside the two X1 GPU workers and was stopped by hand; rerun alone they pass (5 passed in 96 s).
 - 2026-12-05 04:17: drop rule checked at 64 runs: 828 min elapsed (limit 840), so repair (a) at 4x is kept; the last 32 runs end about 11:45.
+- 2026-12-05 11:30: EuroSAT stage complete (96 runs) and analysed (eurosat_analysis.json); outcome rule not met at 2x or 4x (-0.005 [-0.026, +0.016], -0.005 [-0.031, +0.022]); repair (a) -0.052 [-0.086, -0.018]; matched comparison not testable. Report updated. X1 done.
