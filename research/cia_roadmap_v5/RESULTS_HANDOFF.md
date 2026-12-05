@@ -23,8 +23,8 @@ STATUS), `feature/cia-v5-attackers` (A0), `feature/cia-v5-gossip-screen` (V0), `
    At 0.714 it does not (+0.015 [-0.030, +0.059] against global DP); 0.900 is outside its curve. The `R = 32` reading
    agrees at 0.843 and disagrees at 0.714 (reported, not escalated; decision 2(b)).
 2. **LSMA does not train the EuroSAT CNN (S2)**: both client variants stay at chance accuracy (0.111-0.116 at round
-   50), so G-S2 is not testable and S2 is escalated (Section A9). S1's gain holds where the features are fixed. S4
-   part (i) and Q3-T run next on the GPU; S4 part (ii) does not run (it needed G-S2 to pass).
+   50), so G-S2 is not testable. Decision 4 closes S2 as a negative result: LSMA's claim is limited to fixed features
+   (S1); S3 and S4 part (ii) do not run. A warm-start pilot (accuracy only) runs after S4 part (i) and Q3-T.
 3. **Release policy (V1): hiding intermediate models helps global DP and metric privacy equally**, so it changes no
    comparison: the final-only view cuts matched AUC by -0.095 [-0.138, -0.053] (global DP) and -0.105 [-0.142,
    -0.067] (metric privacy) at 0.740, the composite only -0.022 [-0.065, +0.020]. A-3 holds in every view.
@@ -168,6 +168,12 @@ the EuroSAT CNN (class-sliced 0.116 and one-step 0.111-0.116 at round 50, at `r`
 DP at the same noise. A one-round CPU check traces it to the class-sliced release: single-class local training gives
 updates without contrastive signal that cancel when averaged over classes. Details and options:
 `results/cia_v5/lsma_cnn/ESCALATION.md` (branch `feature/cia-v5-lsma-cnn`).
+
+**Decision 4 (2026-12-05 evening).** (a) S2 closes as a negative result for the paper's defenses section; S3 and S4
+part (ii) do not run. (b) A warm-start pilot is pre-authorized (cap 4 GPU-h, accuracy only, 4 replicates, `r` = 0 and
+0.003092): global DP for the first 10 rounds, then LSMA to round 50; reading: final accuracy at least 0.70 and whether
+LSMA keeps learning after the switch. Any follow-up screen is a new owner decision. (c) It runs after S4 part (i) and
+Q3-T. Protocol: `results/cia_v5/lsma_cnn/warm_start/STATE.md` (branch `feature/cia-v5-lsma-cnn`).
 
 # Part B: v2 to v4 (carried forward verbatim from `research/cia_roadmap_v4/RESULTS_HANDOFF.md`)
 
