@@ -31,7 +31,7 @@ to `R = 64` (`STATE.md`).
 | Class-sliced (5 local epochs per held class) | 2 of 4 | 0.120 / 0.116 / 0.116 / 0.116 (both) |
 | One-step (`--local-steps 1` per held class) | 4 of 4 | 0.120 / 0.111-0.116 / 0.111-0.116 / 0.111-0.116 |
 
-The model predicts one class for every input from round 1 on. Global DP at r = 0.003092 on the same design learns
+The model predicts one class for every input from round 1 on. Global DP at r = 0.003092 on the same design (Q1, replicate 0) learns
 (0.12, 0.10, 0.19, 0.10, 0.31 at rounds 0-3 and 5, 0.50 at 10, 0.75 at 50); vanilla reaches 0.803. A noise-free
 2-round smoke run behaves the same (0.120, 0.116, 0.116), so server noise is not the cause.
 
