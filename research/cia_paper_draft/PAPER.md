@@ -281,5 +281,11 @@ reduces leakage at matched accuracy, and only while its schedule stays secret.
 - Related work and citations; author list; venue format.
 - Settings table (Section 3) from the v2/v3 reports.
 - Whether to include the analytic Gaussian model of schedule inference as a figure (`tables/z1_analytic_model.csv`).
-- v5 results (attacker suite A0, LSMA) are not in this draft. A0's head results confirm A-3 with a class-resolved
-  attacker; they belong in a revision once the owner merges A0.
+- v5 results are not in this draft; they belong in a revision once the owner merges their branches. Summary and
+  verified numbers: `research/cia_roadmap_v5/RESULTS_HANDOFF.md` (branch `docs/cia-v5-handoff`). Candidates:
+  - A0 (`reports/cia_v5_a0_attackers.md`): A-3 holds under a class-resolved attacker on the head.
+  - S1 (`reports/cia_v5_s1_lsma_head.md`): LSMA passes its gate on the head at one target; S2 tests it on the CNN.
+  - X1 (`reports/cia_v5_x1_dispersion_inflation.md`): an active participant can inflate metric privacy's distance and
+    cut its noise several-fold (threat model T-C). This would add a threat model to Section 2 and a paragraph to
+    Section 8: metric privacy's noise level is set by its participants.
+  - V2 (`reports/cia_v5_v2_secret_submodels.md`) for the defenses that fall short (Section 7, second part).
