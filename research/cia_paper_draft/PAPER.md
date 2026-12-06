@@ -264,7 +264,8 @@ reaches 0.885 and 0.852. The 500-round value remains an untested extrapolation.
   label-skew-dominated data: once clients also differ within classes (a fixed per-client feature transform on
   EuroSAT), an attacker that knows only the label mix falls -0.051 [-0.078, -0.025] below one with real shadow records
   (0.699 against 0.750), against -0.009 [-0.028, +0.009] without the transform. [S1's head numbers from the v5
-  reports once merged; a warm-start pilot is pending.]
+  reports once merged.] Starting LSMA from a model already trained to 0.535-0.589 by ten rounds of global DP does not
+  help: the accuracy falls to chance within a few rounds of the switch (0.136 and 0.144 at round 50).
 - **Body-only personalization:** not measurable. No attacker reached a client through a released body without its head
   (update alignment 0.521, against 0.703 on the full model).
 
@@ -365,7 +366,7 @@ reduces leakage at matched accuracy, and only while its schedule stays secret.
   - A0 (`reports/cia_v5_a0_attackers.md`): A-3 holds under a class-resolved attacker on the head.
   - S1 (`reports/cia_v5_s1_lsma_head.md`): LSMA passes its gate on the head at one target.
   - S2 (`reports/cia_v5_s2_lsma_cnn.md`): LSMA does not train the EuroSAT CNN from scratch (decision 4: closed as a
-    negative result, Section 7); a warm-start pilot is pending.
+    negative result, Section 7); the warm-start pilot also fails.
   - S4 part (i) (`reports/cia_v5_s4_premise.md`): feature skew moves part of the signal outside the label mix
     (Section 7).
   - X1 and X2 are in Section 8 (decision 5). A standalone attack paper is deferred (decision 5(b)).
