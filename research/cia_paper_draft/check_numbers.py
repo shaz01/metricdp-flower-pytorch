@@ -15,7 +15,8 @@ SOURCES = ["reports/cia_v4_paper_tables.md", "results/cia_v4/sampling/WRITEUP.md
            "research/cia_roadmap_v4/ANALYSIS.md"]
 V5_SOURCES = [("feature/cia-v5-dispersion-inflation", "reports/cia_v5_x1_dispersion_inflation.md"),
               ("feature/cia-v5-canary-audit", "reports/cia_v5_x2_canary_audit.md"),
-              ("feature/cia-v5-lsma-cnn", "reports/cia_v5_s2_lsma_cnn.md")]
+              ("feature/cia-v5-lsma-cnn", "reports/cia_v5_s2_lsma_cnn.md"),
+              ("feature/cia-v5-premise", "reports/cia_v5_s4_premise.md")]
 NUMBER = re.compile(r"(?<![\w.])[+-]?\d+\.\d+")
 
 

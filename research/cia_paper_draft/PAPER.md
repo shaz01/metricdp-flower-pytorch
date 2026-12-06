@@ -258,8 +258,11 @@ extrapolation that remains untested.
 - **Label-stratified aggregation (LSMA; v5):** averaging clipped per-class contributions over each class's holders
   hides the label mix on a model with fixed features, but it does not train a CNN from scratch: single-class local
   updates carry no contrastive signal, and the model stays near chance accuracy (mean final 0.114 at the noise where
-  global DP reaches 0.728, and 0.151 with no server noise). Its benefit is limited to fixed features. [S1's head
-  numbers from the v5 reports once merged; a warm-start pilot is pending.]
+  global DP reaches 0.728, and 0.151 with no server noise). Its benefit is limited to fixed features, and to
+  label-skew-dominated data: once clients also differ within classes (a fixed per-client feature transform on
+  EuroSAT), an attacker that knows only the label mix falls -0.051 [-0.078, -0.025] below one with real shadow records
+  (0.699 against 0.750), against -0.009 [-0.028, +0.009] without the transform. [S1's head numbers from the v5
+  reports once merged; a warm-start pilot is pending.]
 - **Body-only personalization:** not measurable. No attacker reached a client through a released body without its head
   (update alignment 0.521, against 0.703 on the full model).
 
@@ -361,5 +364,7 @@ reduces leakage at matched accuracy, and only while its schedule stays secret.
   - S1 (`reports/cia_v5_s1_lsma_head.md`): LSMA passes its gate on the head at one target.
   - S2 (`reports/cia_v5_s2_lsma_cnn.md`): LSMA does not train the EuroSAT CNN from scratch (decision 4: closed as a
     negative result, Section 7); a warm-start pilot is pending.
+  - S4 part (i) (`reports/cia_v5_s4_premise.md`): feature skew moves part of the signal outside the label mix
+    (Section 7).
   - X1 and X2 are in Section 8 (decision 5). A standalone attack paper is deferred (decision 5(b)).
   - V2 (`reports/cia_v5_v2_secret_submodels.md`) for the defenses that fall short (Section 7, second part).
