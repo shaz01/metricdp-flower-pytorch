@@ -127,6 +127,11 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--inflation-lambda", type=float, default=0.0, help="CIA v5 X1: inflation multiple lambda")
     parser.add_argument("--inflation-mode", choices=("always", "alternate"), default="always",
                         help="CIA v5 X1: inflate every round, or odd rounds only")
+    parser.add_argument("--canary-count", type=int, default=0, help="CIA v5 X2: observed canaries (0 = off)")
+    parser.add_argument("--canary-unobserved", type=int, default=200, help="CIA v5 X2: unobserved canaries")
+    parser.add_argument("--canary-seed", type=int, default=0, help="CIA v5 X2: canary directions seed")
+    parser.add_argument("--canary-in-distance", action="store_true",
+                        help="CIA v5 X2: metric privacy's d_t includes the observed canaries")
     parser.add_argument("--metric-distance-on-clipped", action="store_true",
                         help="CIA v5 X1 repair (a): metric privacy's distance on clipped client models")
     parser.add_argument("--personalization", choices=("none", "fedrep"), default="none",
@@ -489,6 +494,12 @@ def build_run_config(args: argparse.Namespace) -> dict[str, Any]:
         config["inflation-mode"] = args.inflation_mode
     if args.metric_distance_on_clipped:
         config["metric-distance-on-clipped"] = True
+    if args.canary_count > 0:  # CIA v5 X2; absent otherwise
+        config["canary-count"] = args.canary_count
+        config["canary-unobserved"] = args.canary_unobserved
+        config["canary-seed"] = args.canary_seed
+        if args.canary_in_distance:
+            config["canary-in-distance"] = True
     if args.require_all_clients:
         config["require-all-clients"] = True
     return config
