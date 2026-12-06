@@ -67,3 +67,4 @@ replaced by EuroSAT accordingly; everything else in the five bullets stands.
 - 2026-12-06 03:30: analysis (M2 vanilla 0.723 reproduced). Real-shadow 0.750, D-1 surrogate 0.699, gap -0.051
   [-0.078, -0.025] (unskewed -0.009 [-0.028, +0.009]). Report `reports/cia_v5_s4_premise.md`. Part (ii) not run
   (decision 4(a)). S4 done.
+- 2026-12-06: uv run pytest: 1038 passed, 2 skipped (noise-independence module deselected while the GPU is busy).
