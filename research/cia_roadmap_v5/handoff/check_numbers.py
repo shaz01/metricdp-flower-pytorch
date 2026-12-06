@@ -31,6 +31,7 @@ X1E = ("feature/cia-v5-dispersion-inflation", "results/cia_v5/dispersion_inflati
 A5 = ("feature/cia-v5-attackers", "results/cia_v5/attackers/item5.json")
 X2 = ("feature/cia-v5-canary-audit", "results/cia_v5/canary_audit/analysis.json")
 S2P = ("feature/cia-v5-lsma-cnn", "results/cia_v5/lsma_cnn/pilot.json")
+S4 = ("feature/cia-v5-premise", "results/cia_v5/premise/analysis.json")
 
 
 @lru_cache(maxsize=None)
@@ -118,6 +119,11 @@ def checks():
         out += listed(q, lambda c=c: js(X1E, "configs", c, "attacked_minus_vanilla"))
     for c, acc in (("x1-mp-r2x-inf10", "0.678"), ("x1-mp-r4x-inf10", "0.606")):
         add((f"{c} unattacked accuracy", acc, lambda c=c: js(X1E, "configs", c, "unattacked_accuracy")))
+    # S4 part (i)
+    out += listed("-0.051 [-0.078, -0.025]", lambda: js(S4, "feature_skewed", "surrogate_minus_real"))
+    out += listed("-0.009 [-0.028, +0.009]", lambda: js(S4, "unskewed_m2", "surrogate_minus_real"))
+    add(("S4 surrogate", "0.699", lambda: js(S4, "feature_skewed", "d1_surrogate", "auc")[0]))
+    add(("S4 real", "0.750", lambda: js(S4, "feature_skewed", "real_shadow", "auc")[0]))
     # S2 pilot
     for k, q in (("sliced|r0.003092", "0.114"), ("onestep|r0.003092", "0.113"), ("sliced|free", "0.151"),
                  ("onestep|free", "0.139")):

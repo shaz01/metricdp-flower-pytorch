@@ -43,6 +43,10 @@ STATUS), `feature/cia-v5-attackers` (A0), `feature/cia-v5-gossip-screen` (V0), `
    from a meaningful guarantee on this design.
 8. **Gossip (V0)** exposes clients more than central DP at matched accuracy under heterogeneous data (closed as a
    discussion point, decision 2(c)).
+9. **Feature skew moves part of the signal outside the label mix (S4 part (i))**: on vanilla EuroSAT with a fixed
+   per-client feature transform, the label-matched surrogate attacker falls -0.051 [-0.078, -0.025] below the
+   real-shadow attacker (0.699 against 0.750), against -0.009 [-0.028, +0.009] without the transform. LSMA's claim is
+   limited to label-skew-dominated settings.
 
 ## A1. Measurement in v5
 
@@ -178,6 +182,10 @@ Q3-T. Protocol: `results/cia_v5/lsma_cnn/warm_start/STATE.md` (branch `feature/c
 
 **S2 closed (2026-12-05).** The pilot completed (16 of 16 runs); closing report `reports/cia_v5_s2_lsma_cnn.md`
 (branch `feature/cia-v5-lsma-cnn`), with the warm-start section pending.
+
+**S4 part (i) done (2026-12-06).** 32 vanilla runs on the feature-skewed EuroSAT partition (about 7 GPU-h, cap 10),
+vanilla validation 0.750; results in summary item 9. Report `reports/cia_v5_s4_premise.md` (branch
+`feature/cia-v5-premise`). Part (ii) not run (decision 4(a)).
 
 **Decision 5 (2026-12-05 evening).** (a) X1 and X2 enter the audit paper draft now: Section 8 of
 `research/cia_paper_draft/PAPER.md` (branch `docs/cia-paper-draft`), the active attacker under T-C kept apart from the
