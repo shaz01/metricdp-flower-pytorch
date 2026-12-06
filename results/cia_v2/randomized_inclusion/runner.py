@@ -130,6 +130,9 @@ PROFILES = {
                                 alpha=1.0, rounds=100, checkpoint_every=10),
     # EuroSAT's hyperparameters (the same values as results/contest_at_scale/dirichlet_comparison's CIFAR-10 runs) and
     # shadow fraction. The private-median settings are EuroSAT's placeholders: no v3 package runs private median here.
+    # v5 S4: EuroSAT's partition, candidates and hyperparameters, plus a fixed per-client feature transform.
+    "eurosat_skew": DatasetProfile("eurosat_skew", DATA_MODULE, MODEL_MODULE, HYPERPARAMS, TOP_DECILE, CANDIDATES,
+                                   SHADOW_FRACTION, (MEDIAN_QUANTILE, MEDIAN_QUANTILE_MIN, MEDIAN_QUANTILE_MAX)),
     "cifar10": DatasetProfile("cifar10", DATA_MODULE, "experiments.reproduce.cifar10_cnn:create_model", HYPERPARAMS,
                               CIFAR10_TOP_DECILE, CIFAR10_CANDIDATES, SHADOW_FRACTION,
                               (MEDIAN_QUANTILE, MEDIAN_QUANTILE_MIN, MEDIAN_QUANTILE_MAX)),

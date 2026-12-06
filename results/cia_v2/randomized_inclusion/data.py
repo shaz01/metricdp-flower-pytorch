@@ -28,6 +28,10 @@ def base_module(alpha, partition_seed=None, dataset="eurosat", cache_dir=None):
         from results.cia_v3.infra.cifar10_data import base_module as cifar10
 
         return cifar10(alpha, partition_seed=partition_seed, cache_dir=cache_dir)
+    if dataset == "eurosat_skew":  # v5 S4: fixed per-client colour and blur transform
+        from results.cia_v5.premise.data import FeatureSkewEuroSAT
+
+        return FeatureSkewEuroSAT(alpha, partition_seed=partition_seed, cache_dir=cache_dir)
     if dataset != "eurosat":
         raise ValueError(f"unknown dataset {dataset!r}")
     return DirichletEuroSAT(alpha, partition_seed=partition_seed, cache_dir=cache_dir)
