@@ -32,6 +32,7 @@ A5 = ("feature/cia-v5-attackers", "results/cia_v5/attackers/item5.json")
 X2 = ("feature/cia-v5-canary-audit", "results/cia_v5/canary_audit/analysis.json")
 S2P = ("feature/cia-v5-lsma-cnn", "results/cia_v5/lsma_cnn/pilot.json")
 Q3T = ("feature/cia-v5-q3t", "results/cia_v5/q3t/analysis.json")
+S2W = ("feature/cia-v5-lsma-cnn", "results/cia_v5/lsma_cnn/warm_start/analysis.json")
 S4 = ("feature/cia-v5-premise", "results/cia_v5/premise/analysis.json")
 
 
@@ -133,6 +134,11 @@ def checks():
     out += listed("-0.009 [-0.028, +0.009]", lambda: js(S4, "unskewed_m2", "surrogate_minus_real"))
     add(("S4 surrogate", "0.699", lambda: js(S4, "feature_skewed", "d1_surrogate", "auc")[0]))
     add(("S4 real", "0.750", lambda: js(S4, "feature_skewed", "real_shadow", "auc")[0]))
+    # S2 warm start
+    for c, q in (("s2-warm-free", "0.136"), ("s2-warm-r0.003092", "0.144")):
+        add((f"{c} final", q, lambda c=c: js(S2W, "levels", c, "final")))
+    add(("warm free at switch", "0.589", lambda: js(S2W, "levels", "s2-warm-free", "at_switch")))
+    add(("warm noisy at switch", "0.535", lambda: js(S2W, "levels", "s2-warm-r0.003092", "at_switch")))
     # S2 pilot
     for k, q in (("sliced|r0.003092", "0.114"), ("onestep|r0.003092", "0.113"), ("sliced|free", "0.151"),
                  ("onestep|free", "0.139")):

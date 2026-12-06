@@ -3,7 +3,7 @@
 Results handoff for CIA roadmap v5 (package R3), written 2026-12-04 by Agent L. Cumulative: Part A adds every v5
 result; Part B carries forward the v4 handoff (`research/cia_roadmap_v4/RESULTS_HANDOFF.md`, itself cumulative over
 v2 and v3) verbatim. Every number is quoted from a committed report or analysis file; the headline numbers are checked
-against their sources by `handoff/check_numbers.py` (`tables/handoff_v5_number_check.csv`: 319 of 319 match in this draft), which reads each v5
+against their sources by `handoff/check_numbers.py` (`tables/handoff_v5_number_check.csv`: 323 of 323 match in this draft), which reads each v5
 package branch with `git show` and re-runs v4's checks against `master`, where v4 is merged.
 
 **Where the v5 work lives.** Agent L never merges into `master`. Package branches: `feature/cia-v5-lsma` (S0, S1; also
@@ -25,7 +25,9 @@ STATUS), `feature/cia-v5-attackers` (A0), `feature/cia-v5-gossip-screen` (V0), `
 2. **LSMA does not train the EuroSAT CNN (S2)**: both client variants stay near chance accuracy (mean final 0.114
    and 0.113 at `r` = 0.003092, 0.151 and 0.139 with no server noise; no run above 0.281 at any round), so G-S2 is
    not testable. Decision 4 closes S2 as a negative result: LSMA's claim is limited to fixed features
-   (S1); S3 and S4 part (ii) do not run. A warm-start pilot (accuracy only) runs after S4 part (i) and Q3-T.
+   (S1); S3 and S4 part (ii) do not run. The warm-start pilot (accuracy only; global DP for 10 rounds, then LSMA) also
+   fails: final accuracy 0.136 (`r` = 0) and 0.144 (`r` = 0.003092), after 0.589 and 0.535 at the switch; LSMA does
+   not keep learning.
 3. **Release policy (V1): hiding intermediate models helps global DP and metric privacy equally**, so it changes no
    comparison: the final-only view cuts matched AUC by -0.095 [-0.138, -0.053] (global DP) and -0.105 [-0.142,
    -0.067] (metric privacy) at 0.740, the composite only -0.022 [-0.065, +0.020]. A-3 holds in every view.
@@ -185,7 +187,9 @@ LSMA keeps learning after the switch. Any follow-up screen is a new owner decisi
 Q3-T. Protocol: `results/cia_v5/lsma_cnn/warm_start/STATE.md` (branch `feature/cia-v5-lsma-cnn`).
 
 **S2 closed (2026-12-05).** The pilot completed (16 of 16 runs); closing report `reports/cia_v5_s2_lsma_cnn.md`
-(branch `feature/cia-v5-lsma-cnn`), with the warm-start section pending.
+(branch `feature/cia-v5-lsma-cnn`). The warm-start pilot ran 2026-12-06 (8 runs, about 1.75 GPU-h, cap 4): final
+accuracy 0.136 and 0.144, below the 0.70 reading, and no learning after the switch (section "Warm-start pilot" of the
+report). No follow-up screen was run.
 
 **S4 part (i) done (2026-12-06).** 32 vanilla runs on the feature-skewed EuroSAT partition (about 7 GPU-h, cap 10),
 vanilla validation 0.750; results in summary item 9. Report `reports/cia_v5_s4_premise.md` (branch
