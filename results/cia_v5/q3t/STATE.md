@@ -58,3 +58,4 @@ statement against metric privacy at 100 rounds is dropped. GPU order (3(e)): aft
   known-schedule (T-B) attacker and accuracy at 100 rounds (v3's P4 accuracy-ceiling question).
 - The metric privacy rows of the five bullets are dropped (no runs).
 - 2026-12-06 03:38: first two runs done in about 20 min (two in parallel); projection 32 pairs x 20 min = about 11 GPU-h, within the 25 GPU-h cap. Expected end about 14:00.
+- 2026-12-06 04:41: 6 of 64 runs in 84 min (about 28 min per parallel pair; GPU idle during the per-round CPU evaluation). Revised projection about 15 GPU-h, within the 25 GPU-h cap; expected end about 18:00.
