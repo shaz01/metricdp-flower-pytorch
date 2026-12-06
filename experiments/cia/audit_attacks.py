@@ -318,3 +318,31 @@ def combined_scores(feature_sets: list[np.ndarray], membership: np.ndarray) -> n
     of independent attackers: a one-dimensional summary that cannot cancel across candidates.
     """
     return np.sum([calibrated_scores(f, membership) for f in feature_sets], axis=0)
+
+
+# --- CIA v5 A0 item 5: label-channel attackers adapted from the literature (opt-in features) ------------------------
+
+def centered_label_share(shadow_counts: np.ndarray) -> np.ndarray:
+    """``(C, K)``: each candidate's label share minus the panel's mean share."""
+    counts = np.asarray(shadow_counts, dtype=np.float64)
+    share = counts / np.maximum(counts.sum(axis=1, keepdims=True), 1.0)
+    return share - share.mean(axis=0, keepdims=True)
+
+
+def weight_norm_feature(class_norms: np.ndarray, shadow_counts: np.ndarray) -> np.ndarray:
+    """Classifier-weight-norm attacker (after WLIA): ``(C, R, T)`` projections of each round's per-class norm change.
+
+    ``class_norms``: ``(R, T + 1, K)`` per-class classifier row norms (or biases) of the released heads, initial first.
+    """
+    change = np.diff(np.asarray(class_norms, dtype=np.float64), axis=1)  # R, T, K
+    return np.einsum("ck,rtk->crt", centered_label_share(shadow_counts), change)
+
+
+def virtual_client_feature(label_estimates: np.ndarray, shadow_counts: np.ndarray) -> np.ndarray:
+    """Virtual-client attacker (after Ma 2025): ``(C, R, T)`` projections of each round's estimated label distribution.
+
+    ``label_estimates``: ``(R, T, K)`` non-negative label weights regressed from each released update.
+    """
+    est = np.asarray(label_estimates, dtype=np.float64)
+    est = est / np.maximum(est.sum(axis=-1, keepdims=True), 1e-12)
+    return np.einsum("ck,rtk->crt", centered_label_share(shadow_counts), est)
