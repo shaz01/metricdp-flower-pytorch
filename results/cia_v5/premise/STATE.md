@@ -60,3 +60,10 @@ replaced by EuroSAT accordingly; everything else in the five bullets stands.
   vanilla runs, which carry surrogates) for reference; TPR at 1% and 5% FPR.
 - Rule (verbatim, ROADMAP S4): "No pass or fail: the result bounds the paper's claim. If the surrogate attacker falls
   far below the real one, LSMA's claim is restricted to label-skew-dominated settings, and the paper says so."
+
+## Log (part (i))
+
+- 2026-12-05 20:18 to 2026-12-06 03:16: 32 vanilla runs on the feature-skewed partition (about 7 GPU-h).
+- 2026-12-06 03:30: analysis (M2 vanilla 0.723 reproduced). Real-shadow 0.750, D-1 surrogate 0.699, gap -0.051
+  [-0.078, -0.025] (unskewed -0.009 [-0.028, +0.009]). Report `reports/cia_v5_s4_premise.md`. Part (ii) not run
+  (decision 4(a)). S4 done.
