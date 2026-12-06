@@ -1,7 +1,7 @@
 # Project Status
 
-**Branch:** `feature/cia-v5-lsma` (Agent L's home branch for v5 STATUS updates)
-**Last updated:** 2026-12-06 17:00, Agent L (CUDA laptop): the whole v5 queue is finished. S2 warm-start pilot done (final accuracy 0.136 / 0.144, LSMA does not learn after the switch). Q3-T: G-Q3 confirmed. S4 part (i): surrogate - real -0.051 [-0.078, -0.025]. GPU idle. Closing summary in the agent's owner summary file; nothing merged into master. Done: S1, S2 (negative), S4 part (i), Q3-T, V1, V2, A0, X1, X2, W1 draft, R3 draft.
+**Branch:** `master`
+**Last updated:** 2026-12-06 (owner session, CUDA laptop): **CIA roadmap v5 complete and merged into `master`** (all 12 v5 branches; suite 1,066 passed, 2 skipped; paper-draft checker 170 decimals, handoff checker 323 of 323). Nothing running. Entry point `research/cia_roadmap_v5/RESULTS_HANDOFF.md`.
 (`research/cia_review_2026-10/SYNTHESIS.md`) merged into `master`; the owner is choosing new directions from the
 synthesis. 2026-10-15: WP0-WP2 merged, D1 stopped. 2026-10-10: CIA literature review and agent roadmap added
 (`HANDOFF.md`, `research/cia_review_2026-10/`)
@@ -18,26 +18,21 @@ granularity — see `AGENTS.md`'s "Working across machines" section.
 
 ## Active work
 
-**CIA roadmap v5 is open (approved 2026-12-04, `research/cia_roadmap_v5/ROADMAP.md` Section 10 decision 1).** One
-agent, Agent L, on the CUDA laptop does every package (W1 paper draft, A0, S0, V0, S1, then S2/S4 and S3 if their gates
-pass; version 2 adds X1, X2, V1, V2; gated training runs pre-authorized, Q3-T authorized after S1; decisions 1-2).
-- **A0 attacker suite** (`feature/cia-v5-attackers`): items 1-4 done (Q1's +0.008 reproduced; alignment plus loss
-  adds nothing; class-resolved = standard on the head; power: `R = 64` needed). Open: item 5 (literature
-  label-channel attackers) and X2's canary sizing. Report `reports/cia_v5_a0_attackers.md`.
-- **S0 LSMA design** (`feature/cia-v5-lsma`, complete).
-- **S1 LSMA head screen** (`feature/cia-v5-lsma`, **closed: G-S1 passes at 0.843**): LSMA minus global DP -0.101
-  [-0.136, -0.065], minus metric privacy -0.107, minus PN -0.069, minus the control -0.088 (`R = 64`; `R = 32`
-  agrees); 0.714 fails, 0.900 not testable; the rare-class clause is untestable on this panel (informational
-  `ESCALATION.md`). Report `reports/cia_v5_s1_lsma_head.md`. Opens S2 and S4 (decision 2(b)).
-- **V0** closed (decision 2(c)); **V1 release policy** (`feature/cia-v5-release-policy`, complete): final-only release
-  cuts matched AUC by 0.09-0.10 for global DP and metric privacy, 0.02 for the composite; no proposal. Report
-  `reports/cia_v5_v1_release_policy.md`.
-- **X1 dispersion inflation** (`feature/cia-v5-dispersion-inflation`): X1-0 closed (noise scales by
-  `d_honest / d_inflated`; prediction: `lambda >= 5` removes the configured protection at 1x-4x). EuroSAT stage
-  running (96 runs, cap 20 GPU-h); head stage next on CPU.
-- **W1 paper draft** (`docs/cia-paper-draft`): draft 1 pushed.
-- **Next:** S2 implementation (CNN LSMA client) and S4 while X1 holds the GPU; X1 head stage, V2 head screen, A0 item 5
-  on CPU; then GPU queue S2, S4, Q3-T, X2.
+**CIA roadmap v5 is complete and merged (2026-12-06; `research/cia_roadmap_v5/ROADMAP.md` Section 10 decisions 1-5).** No programme
+is open. One agent (Agent L, CUDA laptop) ran every package in about two days. Results, every number checked:
+`research/cia_roadmap_v5/RESULTS_HANDOFF.md`; paper draft: `research/cia_paper_draft/PAPER.md`; reports `reports/cia_v5_*.md`.
+- **LSMA (label-stratified mean aggregation):** S1 on the frozen head passes at 0.843 (-0.101 [-0.136, -0.065] vs global
+  DP, -0.107 vs metric privacy); fails at 0.714. S2 on the EuroSAT CNN is a negative result: LSMA stays at chance
+  accuracy from scratch and after a warm start (final 0.136 / 0.144), so S3 and S4 part (ii) did not run. LSMA's claim is
+  limited to fixed features. S4 part (i): about a fifth of the signal lies outside the label mix (surrogate - real -0.051).
+- **X1 dispersion inflation:** one active participant cuts metric privacy's noise to 15-18% and raises EuroSAT AUC to
+  0.719 (vanilla 0.723); the head goes 0.631 to 0.810; repairs hold. The pre-registered "removed" rule is not met at
+  `R = 32`. **X2 canary audit:** estimator validated; empirical mu at matched accuracy 0.660: global DP 37.5, metric privacy 33.6.
+- **Q3-T:** G-Q3 confirmed (blind attacker 0.537 / 0.534 against the model's 0.562 / 0.549). **V0** closed, **V1** no
+  comparison changes, **V2** fails its gate, **A0** done (A-3 holds).
+- **Open owner decisions:** the standalone attack paper (decision 5(b); costed in the agent's closing summary at about
+  165-210 GPU-h, nothing run) and the audit paper's next steps. The LSMA follow-up was declined (stop).
+- Run evaluation JSONs and prediction `.npz` files for X1, X2, S2, S4 and Q3-T stay on the laptop (not in git).
 
 **v4 (closed 2026-12-04).** CIA roadmap v4 is complete and merged (decision 16). For what comes next read
 `research/cia_roadmap_v4/SUMMARY.md` (outcomes, closed directions, methods lessons, ranked open questions; the
