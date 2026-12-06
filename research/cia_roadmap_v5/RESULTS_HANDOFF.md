@@ -3,7 +3,7 @@
 Results handoff for CIA roadmap v5 (package R3), written 2026-12-04 by Agent L. Cumulative: Part A adds every v5
 result; Part B carries forward the v4 handoff (`research/cia_roadmap_v4/RESULTS_HANDOFF.md`, itself cumulative over
 v2 and v3) verbatim. Every number is quoted from a committed report or analysis file; the headline numbers are checked
-against their sources by `handoff/check_numbers.py` (`tables/handoff_v5_number_check.csv`: 261 of 261 match in this draft), which reads each v5
+against their sources by `handoff/check_numbers.py` (`tables/handoff_v5_number_check.csv`: 307 of 307 match in this draft), which reads each v5
 package branch with `git show` and re-runs v4's checks against `master`, where v4 is merged.
 
 **Where the v5 work lives.** Agent L never merges into `master`. Package branches: `feature/cia-v5-lsma` (S0, S1; also
