@@ -238,8 +238,10 @@ subsampling from a defense into a liability.*
 - From each round's cohort label mix: a decoder's per-round `d'` is 0.495, short of the 0.8 the pre-registered gate
   needed. The decoded schedule adds nothing (0.594 against the blind attacker's 0.592).
 
-The model predicts that blind inference grows with training length (about 0.57 at 100 rounds, 0.66 at 500). This is an
-extrapolation that remains untested.
+The model predicts that blind inference grows with training length (about 0.57 at 100 rounds, 0.66 at 500). We tested
+the 100-round prediction in v5 (64 runs): the best blind attacker reaches 0.537 [0.492, 0.581] and 0.534 [0.501, 0.567]
+against the model's 0.562 and 0.549, so the prediction holds at both noise levels, while a known-schedule attacker
+reaches 0.885 and 0.852. The 500-round value remains an untested extrapolation.
 
 **Other settings.**
 - **CIFAR-10.** The advantage does not replicate at the 0.05 bar: -0.017 [-0.027, -0.007] at 0.547 under the standard
