@@ -1,7 +1,8 @@
 # Metric Privacy Does Not Protect Clients Better Than Global DP: An Audit Against Client Inference in Federated Learning
 
-*Draft 1, written 2026-12-04 by Agent L (roadmap v5, package W1); Section 8 added 2026-12-05 (decision 5). It contains
-no new numbers. Sections 1-7 quote `reports/cia_v4_paper_tables.md` (Q2), `results/cia_v4/sampling/WRITEUP.md` (Q3),
+*Draft 2 (roadmap v6, package W2, 2026-12-06): draft 1 of 2026-12-04 (roadmap v5, package W1; Section 8 added
+2026-12-05) with the claim map of Section 1, Figures 3-5 and the v5 defense results (Sections 7.2-7.3). It is not
+final: `OWNER_REVIEW.md` lists what needs the owner. It contains no new numbers. Sections 1-7 quote `reports/cia_v4_paper_tables.md` (Q2), `results/cia_v4/sampling/WRITEUP.md` (Q3),
 `research/cia_roadmap_v4/SUMMARY.md` or `research/cia_roadmap_v4/RESULTS_HANDOFF.md`; Section 8 quotes the committed v5
 reports `reports/cia_v5_x1_dispersion_inflation.md` and `reports/cia_v5_x2_canary_audit.md`. `check_numbers.py` verifies
 that every number appears in those sources. Author list, venue, related work citations and the reference list are left
@@ -76,6 +77,17 @@ model.
    label-channel and local-training defenses fail or fall short.
 6. **An active attack on the calibration and its repairs** (Section 8, threat model T-C, reported apart from every
    passive result), and a canary-based empirical privacy level for both mechanisms.
+
+**Claim map.** The paper's spine, with the threat model of each claim (T-A, T-B and T-C are defined in Section 2):
+
+| # | Claim | Evidence (setting, key number) | Section | Threat model |
+|---|---|---|---|---|
+| A-3 | At matched accuracy metric privacy leaks like global DP | EuroSAT, every round: +0.008 [-0.010, +0.027] at 0.740; CIFAR-10, frozen head, 8 clients agree; `d'` ratios 0.93-1.09 | 4 | passive |
+| A-7 | The original paper's 3-client protection claim fails in its own setting | calibrated AUC 0.973-1.000 under both mechanisms; the paper's statistic is a single draw | 5 | passive |
+| A-4, Q7 | Metric privacy's noise level is readable in small federations but adds nothing at matched accuracy | 8 clients, combined attacker +0.012 [-0.029, +0.053] at 0.614 | 6 | passive |
+| D-3, D-4 | Subsampling protects only while the schedule is secret | composite -0.122 [-0.158, -0.086] (T-A) against +0.097 [+0.042, +0.151] (T-B) | 7 (subsampling) | T-A and T-B |
+| D-bound | The defense space for this attacker class is bounded; LSMA works on fixed features only | LSMA on the frozen head -0.101 [-0.136, -0.065] against global DP at 0.843, not at 0.714; at chance accuracy on a CNN | 7 (defenses) | passive |
+| X1, X2 | An active participant removes most of metric privacy's noise; a canary audit gives both mechanisms an empirical level | noise cut to 15-18%, AUC 0.719 against vanilla 0.723; empirical `mu` 33.6 against 37.5 at 0.660 | 8 | **T-C, apart** |
 
 ## 2. Background and threat model
 
@@ -183,6 +195,10 @@ Global DP removes client inference only where it removes the model.
 
 ## 5. Result A-7: the original claim in its own setting
 
+**Figure 3** (`research/cia_paper_draft/figures/a7_three_client.png`). *Claim: the paper's statistic can sit at or
+below 0.5 while a calibrated attacker identifies the client.* Calibrated AUC with its 95% interval beside the paper's
+statistic (median and 5th-95th percentile over the 20 pairs), for the five configurations of Table 2.
+
 **Table 2.** The paper's 3-client setting with a calibrated attacker (95% intervals).
 
 | Configuration | AUC | Clipped pair bootstrap | Paper's statistic (median) |
@@ -263,11 +279,31 @@ reaches 0.885 and 0.852. The 500-round value remains an untested extrapolation.
   global DP reaches 0.728, and 0.151 with no server noise). Its benefit is limited to fixed features, and to
   label-skew-dominated data: once clients also differ within classes (a fixed per-client feature transform on
   EuroSAT), an attacker that knows only the label mix falls -0.051 [-0.078, -0.025] below one with real shadow records
-  (0.699 against 0.750), against -0.009 [-0.028, +0.009] without the transform. [S1's head numbers from the v5
-  reports once merged.] Starting LSMA from a model already trained to 0.535-0.589 by ten rounds of global DP does not
+  (0.699 against 0.750), against -0.009 [-0.028, +0.009] without the transform. **On the frozen head** (Figure 5;
+  48 clients, `R = 64`, strongest of four attackers) LSMA leaks less than global DP at matched accuracy 0.843:
+  -0.101 [-0.136, -0.065] against global DP, -0.107 [-0.141, -0.072] against metric privacy, -0.069 [-0.106, -0.033]
+  against the prior-neutral update and -0.088 [-0.122, -0.053] against a fixed-denominator control. At 0.714 it does
+  not: +0.015 [-0.030, +0.059] against global DP. Exact counts leak about as much as noisy counts at 0.843, so the
+  protection comes from the per-class normalization, not the count noise. Its formal guarantee is weak (worst-case
+  `mu` 6.34 at the noise where global DP has `mu` 2), and no rare-class holders exist in that panel (fewest holders of
+  a class: 22). Starting LSMA from a model already trained to 0.535-0.589 by ten rounds of global DP does not
   help: the accuracy falls to chance within a few rounds of the switch (0.136 and 0.144 at round 50).
+- **Secret submodels** (each client updates one secret block of the head per round; v5 V2): at most -0.033
+  [-0.054, -0.013] below global DP (4 blocks at 0.714), and leakier than global DP once the assignment is known.
 - **Body-only personalization:** not measurable. No attacker reached a client through a released body without its head
   (update alignment 0.521, against 0.703 on the full model).
+
+**Figure 5** (`research/cia_paper_draft/figures/lsma_head.png`). *Claim: on a frozen head LSMA leaks less than global
+DP at accuracy 0.843, and the gain disappears at 0.714.* Attack AUC (standard attacker) against mean final accuracy for
+global DP, metric privacy, the prior-neutral update and LSMA.
+
+### 7.3 Two checks that change no comparison
+
+- **Release policy (v5 V1).** Hiding intermediate models helps global DP and metric privacy equally: the final-only view
+  cuts matched AUC by -0.095 [-0.138, -0.053] (global DP) and -0.105 [-0.142, -0.067] (metric privacy) at 0.740, the
+  composite only -0.022 [-0.065, +0.020]. A-3 holds in every view.
+- **Other attackers (v5 A0).** A class-resolved loss attacker equals the standard one on both mechanisms; two attackers
+  adapted from the literature do not beat the label-matched surrogate under noise.
 
 ## 8. Active attacker: dispersion inflation (T-C)
 
@@ -302,6 +338,10 @@ DP 1x's at the same accuracy (0.785 / 0.720). Our pre-registered rule for "prote
 attacked minus vanilla above -0.02) is not met at `R = 32`: the estimates sit at vanilla, but the intervals are too wide
 to conclude it. On this design global DP's own curve is flat near vanilla, which limits how far any attack can be told
 apart from "removed".
+
+**Figure 4** (`research/cia_paper_draft/figures/x1_eurosat.png`). *Claim: one participant cuts metric privacy's noise
+to 15-18% of its configured level and lifts the AUC to vanilla's level.* Attacked against unattacked AUC at 2x and 4x,
+and the noise as a share of the unattacked level, with repair (a) at 4x.
 
 **Repairs.** (a) Measure `d_t` on clipped models, so `d_t <= 2C`. (b) Replace the maximum with a differentially private
 median of the distances. Both neutralize the attack on the head (attacked within 0.03 AUC of unattacked) and sit on
@@ -338,6 +378,17 @@ the released models belong to T-B.
 - The pair jackknife at 32 replicates resolves differences of about 0.03 AUC.
 - The every-round difference at 0.660 (+0.015 [+0.000, +0.030]) sits at that edge.
 
+**Objections a reviewer will raise, and what answers them.**
+- *One small CNN per dataset, 50 rounds, 48 slots.* The frozen head and CIFAR-10 agree with EuroSAT; larger models
+  and longer training are untested (blind schedule inference at 500 rounds is a model extrapolation).
+- *The attacker class is loss and gradient-alignment on released models.* A stronger attacker could separate the
+  mechanisms; A0's additions did not.
+- *No formal guarantee anywhere useful.* Stated: the guarantee is vacuous on the CNN, and meaningful only on the frozen head.
+- *The active attack's "removed" rule is not met at `R = 32`.* Reported as such; the estimates sit at vanilla and the
+  intervals are too wide.
+- *Cross-silo.* In the original paper's 3-client regime the loss attacker saturates for both mechanisms, so the A-3
+  instrument cannot compare them there (Section 5).
+
 **Scope of the negative defense results.** They bound the defense space for this attacker class and these settings.
 They are not impossibility results.
 
@@ -361,13 +412,7 @@ reduces leakage at matched accuracy, and only while its schedule stays secret.
 - Related work and citations; author list; venue format.
 - Settings table (Section 3) from the v2/v3 reports.
 - Whether to include the analytic Gaussian model of schedule inference as a figure (`tables/z1_analytic_model.csv`).
-- v5 results are not in this draft; they belong in a revision once the owner merges their branches. Summary and
-  verified numbers: `research/cia_roadmap_v5/RESULTS_HANDOFF.md` (branch `docs/cia-v5-handoff`). Candidates:
-  - A0 (`reports/cia_v5_a0_attackers.md`): A-3 holds under a class-resolved attacker on the head.
-  - S1 (`reports/cia_v5_s1_lsma_head.md`): LSMA passes its gate on the head at one target.
-  - S2 (`reports/cia_v5_s2_lsma_cnn.md`): LSMA does not train the EuroSAT CNN from scratch (decision 4: closed as a
-    negative result, Section 7); the warm-start pilot also fails.
-  - S4 part (i) (`reports/cia_v5_s4_premise.md`): feature skew moves part of the signal outside the label mix
-    (Section 7).
-  - X1 and X2 are in Section 8 (decision 5). A standalone attack paper is deferred (decision 5(b)).
-  - V2 (`reports/cia_v5_v2_secret_submodels.md`) for the defenses that fall short (Section 7, second part).
+- v5 results are in Sections 7.2-7.3 and 8 (draft 2). Open decisions and review points: `OWNER_REVIEW.md`.
+- v6 results (L1: LSMA on CIFAR-10 and a rare-class panel; A1: the attack in the 3-client setting, stealth, repair (b))
+  enter this draft when their reports are committed. The standalone attack paper is a separate draft
+  (`research/cia_attack_paper_draft/`).
