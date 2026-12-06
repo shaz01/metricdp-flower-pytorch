@@ -256,3 +256,65 @@ def pair_jackknife_difference(
                        for k in keep])
     estimate = metric(a.ravel(), member_a.ravel()) - metric(b.ravel(), member_b.ravel())
     return _jackknife_interval(estimate, values, level)
+
+
+# --- Roadmap v5 A0 (research/cia_roadmap_v5/ROADMAP.md Section 2, item 2; results/cia_v5/attackers/STATE.md) ---------
+# Every new feature is one-dimensional per candidate (v4 Q7-0 rule): a run-level or class-level vector whose
+# IN-minus-OUT sign differs between candidates would cancel in the calibrated attacker's pooled projection.
+
+
+def class_share_weights(shadow_counts: np.ndarray, class_totals: np.ndarray) -> np.ndarray:
+    """Per candidate, weights over classes proportional to its share of each class, ``n_shadow,c / N_c``.
+
+    ``shadow_counts`` is ``(candidates, classes)``, ``class_totals`` ``(classes,)`` (the federation's class totals, a
+    dataset-level quantity). Rows sum to 1; classes the candidate's shadow sample lacks get weight 0. Removing a client
+    changes class ``c``'s training mass (FedAvg) or the precision of class ``c``'s average (LSMA) in proportion to its
+    share of that class, so these weights point at where the signal lives.
+    """
+    counts = np.asarray(shadow_counts, dtype=np.float64)
+    share = counts / np.maximum(np.asarray(class_totals, dtype=np.float64), 1.0)[None, :]
+    total = share.sum(axis=1, keepdims=True)
+    if (total <= 0).any():
+        raise ValueError("every candidate needs at least one shadow record")
+    return share / total
+
+
+def class_resolved_summary(per_class_losses: np.ndarray, weights: np.ndarray) -> np.ndarray:
+    """Attacker 2a's one-dimensional summary: ``sum_c w_c loss_c`` at every checkpoint.
+
+    ``per_class_losses`` is ``(candidates, replicates, checkpoints, classes)``, the mean shadow loss of the candidate's
+    class-``c`` shadow records (NaN where it has none); ``weights`` ``(candidates, classes)`` from
+    ``class_share_weights`` (zero where the candidate has no records). Returns ``(candidates, replicates,
+    checkpoints)`` for ``calibrated_scores``. With weights proportional to the shadow counts this is the pooled shadow
+    loss; share weights move the emphasis to the classes where the candidate is a large part of the class.
+    """
+    x = np.asarray(per_class_losses, dtype=np.float64)
+    w = np.asarray(weights, dtype=np.float64)
+    if np.isnan(np.where(w[:, None, None, :] > 0, x, 0.0)).any():
+        raise ValueError("a weighted class has no shadow loss")
+    return np.einsum("crtk,ck->crt", np.nan_to_num(x, nan=0.0), w)
+
+
+def sample_size_feature(class_logits: np.ndarray, weights: np.ndarray) -> np.ndarray:
+    """Attacker 2c: the log variance of round-to-round changes of class-wise mean logits, per candidate.
+
+    ``class_logits`` is ``(replicates, checkpoints, classes)``: per released model, the mean logit of each class over
+    the attacker's probe set (run-level). Per replicate and class, ``v_c = log var_t(l_{t,c} - l_{t-1,c})``; the
+    candidate's feature is ``sum_c w_c v_c`` with ``weights`` ``(candidates, classes)``. Returns ``(candidates,
+    replicates, 1)``. Under LSMA a class average gets noisier when one of its holders leaves (fewer estimates, and the
+    once-released holder count is one smaller), so OUT worlds should show larger ``v_c`` on the target's classes.
+    """
+    x = np.asarray(class_logits, dtype=np.float64)
+    if x.ndim != 3 or x.shape[1] < 3:
+        raise ValueError("class_logits must be (replicates, checkpoints >= 3, classes)")
+    v = np.log(np.diff(x, axis=1).var(axis=1, ddof=1))
+    return np.einsum("rk,ck->cr", v, np.asarray(weights, dtype=np.float64))[..., None]
+
+
+def combined_scores(feature_sets: list[np.ndarray], membership: np.ndarray) -> np.ndarray:
+    """Sum of the calibrated log-likelihood-ratio scores of several feature sets (each ``(C, R, K_i)``).
+
+    Each calibrated score is a one-dimensional Gaussian log likelihood ratio, so the sum is the naive-Bayes combination
+    of independent attackers: a one-dimensional summary that cannot cancel across candidates.
+    """
+    return np.sum([calibrated_scores(f, membership) for f in feature_sets], axis=0)
