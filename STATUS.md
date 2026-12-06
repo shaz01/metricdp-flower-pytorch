@@ -1,7 +1,7 @@
 # Project Status
 
 **Branch:** `feature/cia-v5-lsma` (Agent L's home branch for v5 STATUS updates)
-**Last updated:** 2026-12-06 15:10, Agent L (CUDA laptop): Q3-T done (64 composite runs at 100 rounds; G-Q3 confirmed: best blind attacker 0.537 / 0.534 against the model's 0.562 / 0.549; `reports/cia_v5_q3t.md`; paper and R3 updated). S2 warm-start pilot running (started 14:45, 8 runs). Done: S1, S2 (negative), S4 part (i), Q3-T, V1, V2, A0, X1, X2, W1 draft, R3 draft.
+**Last updated:** 2026-12-06 17:00, Agent L (CUDA laptop): the whole v5 queue is finished. S2 warm-start pilot done (final accuracy 0.136 / 0.144, LSMA does not learn after the switch). Q3-T: G-Q3 confirmed. S4 part (i): surrogate - real -0.051 [-0.078, -0.025]. GPU idle. Closing summary in the agent's owner summary file; nothing merged into master. Done: S1, S2 (negative), S4 part (i), Q3-T, V1, V2, A0, X1, X2, W1 draft, R3 draft.
 (`research/cia_review_2026-10/SYNTHESIS.md`) merged into `master`; the owner is choosing new directions from the
 synthesis. 2026-10-15: WP0-WP2 merged, D1 stopped. 2026-10-10: CIA literature review and agent roadmap added
 (`HANDOFF.md`, `research/cia_review_2026-10/`)
@@ -292,7 +292,7 @@ found during the redo). After that, Phase 2 (mechanism redesign) is the next maj
 
 | Machine | Job | Branch | Log |
 |---|---|---|---|
-| CUDA laptop (GPU) | S2 warm-start pilot (8 runs, started 2026-12-06 14:45; decision 4) | feature/cia-v5-lsma-cnn, feature/cia-v5-premise, feature/cia-v5-q3t | ~/cia-laptop/v5/logs/queue.log |
+| CUDA laptop (GPU) | idle (queue finished 2026-12-06 16:30) | feature/cia-v5-lsma-cnn, feature/cia-v5-premise, feature/cia-v5-q3t | ~/cia-laptop/v5/logs/queue.log |
 
 **v5 (Agent L):** background jobs under `~/cia-laptop/v5/` (local), logs `~/cia-laptop/v5/logs/`.
 
