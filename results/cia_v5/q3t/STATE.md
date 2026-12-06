@@ -60,3 +60,4 @@ statement against metric privacy at 100 rounds is dropped. GPU order (3(e)): aft
 - 2026-12-06 03:38: first two runs done in about 20 min (two in parallel); projection 32 pairs x 20 min = about 11 GPU-h, within the 25 GPU-h cap. Expected end about 14:00.
 - 2026-12-06 04:41: 6 of 64 runs in 84 min (about 28 min per parallel pair; GPU idle during the per-round CPU evaluation). Revised projection about 15 GPU-h, within the 25 GPU-h cap; expected end about 18:00.
 - 2026-12-06 14:44: all 64 runs done (about 11.5 GPU-h). Analysis: C1 reproduced (-0.095 [-0.137, -0.053]); G-Q3 confirmed at both levels (blind top-k 0.537 [0.492, 0.581] vs model 0.562; 0.534 [0.501, 0.567] vs 0.549). Report reports/cia_v5_q3t.md. Q3-T done.
+- 2026-12-06: uv run pytest: 1021 passed, 2 skipped, (noise-independence module deselected while the GPU is busy).
