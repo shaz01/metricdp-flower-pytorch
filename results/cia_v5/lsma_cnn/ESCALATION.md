@@ -76,3 +76,7 @@ is pre-authorized: `results/cia_v5/lsma_cnn/warm_start/STATE.md`. (c) It runs af
 **Pilot completed 2026-12-05 20:18** (16 of 16 runs): mean final accuracy 0.151 / 0.114 (class-sliced, free /
 r = 0.003092) and 0.139 / 0.113 (one-step); no run above 0.281 at any round. `pilot.json` chose class-sliced.
 Closing report: `reports/cia_v5_s2_lsma_cnn.md`.
+
+**Warm-start pilot done 2026-12-06 16:30** (decision 4(b); 8 runs, about 1.75 GPU-h): final accuracy 0.136 (r = 0) and
+0.144 (r = 0.003092), against 0.589 and 0.535 at the switch; below the 0.70 reading and no learning after the switch.
+Report section in `reports/cia_v5_s2_lsma_cnn.md`. No follow-up screen was run (a new owner decision).
