@@ -91,3 +91,19 @@ def test_data_module_factories_resolve():
         module = load_data_module(factory, {})
         assert module.canonical_num_partitions == 3
         assert list(module.active_partition_ids) == ([0, 1, 2] if world == "in" else [0, 1])
+
+
+def test_inflation_options_are_off_by_default_and_pinned_when_on():
+    """v6 A1: the committed manifests still match; the attacked runs pin the attacker and the repair."""
+    plain = plan(config="mp", privacy="metric-privacy")[0]
+    kw = dict(output_dir=Path("x"), max_parallel_clients=3, client_cpus=1.0)
+    assert "inflation" not in paper_runner.manifest(plain) and "--inflation-lambda" not in plain.runner_args(**kw)
+    attacked = plan(config="mp-inf", privacy="metric-privacy", inflation_lambda=10.0, distance_on_clipped=True)
+    for run in attacked:  # client 0 is a non-target client, present in both worlds
+        assert paper_runner.INFLATION_CLIENT in run.active and paper_runner.INFLATION_CLIENT != paper_runner.TARGET
+        args = run.runner_args(**kw)
+        assert args[args.index("--inflation-client") + 1] == "0" and "--metric-distance-on-clipped" in args
+        pinned = paper_runner.manifest(run)
+        assert pinned["inflation"] == {"client": 0, "lambda": 10.0, "mode": "always"} and pinned["distance_on_clipped"]
+    with pytest.raises(ValueError):
+        plan(inflation_lambda=10.0)  # global DP has no distance to inflate

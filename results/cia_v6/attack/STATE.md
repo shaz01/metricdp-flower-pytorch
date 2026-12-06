@@ -1,0 +1,64 @@
+# A1 attack paper, cut-down set: state
+
+Package A1 of `research/cia_roadmap_v6/ROADMAP.md` (Section 2; owner decision 1 of Section 10 pre-authorizes the GPU
+runs within the cap of 80 GPU-h; Section 1 decisions 5-6). Agent L, CUDA laptop. Branch `feature/cia-v6-attack`.
+Started 2026-12-06. Threat model T-C throughout: results stand apart from every passive gate.
+
+## Five bullets (written before the first run)
+
+- **Hypothesis.** Metric privacy's noise is `z C / (n_t d_t)` with `d_t` the largest pairwise model distance, so one
+  participant that inflates its submission lowers everyone's noise. v5 X1 showed this on the head and on EuroSAT at
+  `lambda = 10` (noise cut to 15-18%, AUC 0.719 against vanilla 0.723). A1 asks (1) whether the same holds in the
+  original paper's 3-client Alzheimer setting, (2) whether it survives a stealth limit (`d_t <= 3x` the honest median
+  pairwise distance, decision 6), also when inflating in alternate rounds, and (3) whether the private-median repair (b)
+  holds on the CNN.
+- **Design.** All three sets pair the attacked runs with committed unattacked runs on the same seeds. No private
+  randomness is shared between worlds: set 1 draws each world's client and noise seed from
+  `SeedSequence([design_seed, pair, world])` (P1's rule); sets 2-3 give every replicate its own streams and the
+  attacker its own direction stream `default_rng([client_seed, slot, round, 7])` (X1's rule), so a candidate's IN and
+  OUT trials come from different replicates.
+  - Set 1 (3-client Alzheimer, P1's design, `results/cia_v3/infra/paper_runner.py`, design seed 1, 20 pairs, 20 rounds):
+    client 0 (a non-target client, present in both worlds; the OUT world has clients 0 and 1) inflates with
+    `lambda = 10` every round. Four configs: `mpinf-z0.01`, `mpinf-z0.024`, `mpclipinf-z0.01`, `mpclipinf-z0.024`
+    (repair (a): `d_t` on clipped models), 40 runs each, 160 runs. Unattacked references (committed, same seeds):
+    P1's `vanilla`, `gdp-z0.01`, `mp-z0.01`, `gdp-z0.024`, `mp-z0.024`. The paper's `z = 0.01` and `z_acc = 0.024`.
+    Estimate about 0.064 run-hours per world (P1), so about 10 GPU-h (cap 28).
+  - Set 2 (stealth, EuroSAT, P3's design: `design_seed = 2`, `R = 32`, 32 replicates, `--checkpoint-every 1`):
+    metric privacy 2x and 4x (noise ratios 0.003092, 0.006184), attacker as X1 (slot 0). Stealth `lambda_s` chosen
+    before the main runs by a pilot on replicate 0 at 2x, `lambda` in {2, 2.5, 3, 3.5}: the largest value whose
+    per-round `d_t` / (median pairwise distance among honest clients) has a maximum at most 2.8 over all 50 rounds (a
+    7% margin under the limit of 3; pilot runs are used for distances only and never for AUC). Configs `a1-stealth-r2x`,
+    `a1-stealth-r4x` (every round at `lambda_s`) and `a1-stealthalt-r2x`, `a1-stealthalt-r4x` (odd rounds at the same
+    `lambda_s`), 128 runs, about 28 GPU-h (cap 32). The per-round ratio is logged from the committed pairwise-distance
+    diagnostics and reported per run (share of rounds at most 3, maximum).
+  - Set 3 (repair (b), EuroSAT, same design): `--privacy private-median` (public bounds 0.3 in [0.03, 1.0], the
+    runner's EuroSAT profile) attacked at `lambda = 10` every round, 2x and 4x, configs `a1-pm-inf10-r2x`,
+    `a1-pm-inf10-r4x`, 64 runs, about 14 GPU-h (cap 16). Attacked only (roadmap).
+- **Attackers and metrics.** The attacker is the T-C participant of X1 (inflation) that also runs the standard calibrated
+  attacker (shadow losses, leave-one-replicate-out; set 1: P1's calibrated attacker over the 40 trajectories and the
+  paper's own pooled statistic per pair). Vanilla validation: M2's vanilla runs reach 0.723 on EuroSAT (at least 0.65);
+  in set 1 P1's calibrated vanilla attacker reaches only 0.637 [0.474, 0.801] (a 20-pair, 3-client design), so set 1's
+  vanilla reference is weak by construction and is reported as such. Metrics: AUC with the pair jackknife (97.5% on
+  EuroSAT; 95% and 97.5% in set 1, one target), TPR at 1% and 5% FPR, accuracy, mean noise std against the unattacked
+  runs, and `d'` ratios only where the reference AUC is at least 0.55. Reproduce first: P3's metric privacy 1x AUC
+  0.706 and X1's attacked EuroSAT numbers (AUC 0.719 at 2x); set 1 reproduces P1's calibrated AUCs.
+- **Rule (copied from ROADMAP Section 2, A1).** "Outcome reading (fixed now, reported not gated): "configured
+  protection removed" if attacked minus vanilla AUC lies above -0.02 by the pair jackknife at 97.5%; stealth succeeds if
+  it holds at the 3x limit." Reading notes fixed now: (a) in set 1 unattacked metric privacy is already above vanilla
+  (P1: 1.000 and 0.985 against 0.637), so the rule is vacuously met and is reported as "ceiling: not informative"; the
+  informative set-1 outcomes are the noise cut and the accuracy at the configured `z`, plus the paper's pooled statistic
+  against its 0.493; (b) in set 2, stealth "holds at the 3x limit" only if the compliance rule above is met in the main
+  runs (every run's share of rounds at most 3x is reported; a run with more than 5% of rounds above 3x is listed); (c) an
+  untestable configuration (runs diverge, or the attacker is blind on vanilla) is reported as such. Stop conditions:
+  attacker blind, a set projecting above 1.25x its cap (set 1 35, set 2 40, set 3 20; total 80 GPU-h), or an ambiguous
+  protocol question: `ESCALATION.md`.
+- **Files.** Changed, defaults off: `results/cia_v3/infra/paper_runner.py` (inflation and repair (a) options, manifests
+  of existing runs unchanged) and its test. New: this file, `results/cia_v6/attack/` (runners, analysis, `tables/`,
+  `tests/`), `reports/cia_v6_a1_attack.md`; and the draft `research/cia_attack_paper_draft/` on
+  `docs/cia-attack-paper-draft`. Run outputs: set 1 in `results/cia_v6/attack/paper_setting/`, sets 2-3 in
+  `results/cia_v6/attack/results/`. No change to the strategy or the client.
+
+## Log
+
+- 2026-12-06: worktree opened; inflation options added to the 3-client runner (9 tests pass); 3-round smoke run of the
+  attacked 3-client setting works (distance 22 against 2 unattacked pair distances; diagnostics logged).

@@ -35,6 +35,7 @@ LAYOUT_SEED = 42
 SHADOW_FRACTION = 0.10
 SHADOW_NOISE_STD_FRACTION = 0.20
 PRIVACY_MODES = ("vanilla", "global-dp", "metric-privacy")
+INFLATION_CLIENT = 0  # v6 A1 (T-C): a non-target client, active in both worlds
 WORLDS = ("in", "out")
 DATA_MODULES = {"in": "results.contest_at_scale.plan_suite.planned_runs:create_alzheimer_in",
                 "out": "results.contest_at_scale.plan_suite.planned_runs:create_alzheimer_out"}
@@ -65,6 +66,9 @@ class PaperRun(Combo):
     design_seed: int
     client_seed: int
     noise_seed: int
+    inflation_lambda: float = 0.0  # v6 A1 (T-C): client INFLATION_CLIENT inflates the model distance (0 = off)
+    inflation_mode: str = "always"
+    distance_on_clipped: bool = False  # v6 A1 repair (a)
 
     @property
     def active(self):
@@ -75,11 +79,17 @@ class PaperRun(Combo):
                 "--layout-seed", str(LAYOUT_SEED), "--init-seed", str(LAYOUT_SEED),
                 "--client-seed", str(self.client_seed), "--noise-seed", str(self.noise_seed),
                 "--require-all-clients")
+        if self.inflation_lambda:  # v6 A1 (default off: existing runs and manifests unchanged)
+            args = (*args, "--inflation-client", str(INFLATION_CLIENT), "--inflation-lambda",
+                    repr(self.inflation_lambda), "--inflation-mode", self.inflation_mode)
+        if self.distance_on_clipped:
+            args = (*args, "--metric-distance-on-clipped")
         return (*args, "--log-noise-diagnostics") if self.privacy != "vanilla" else args
 
 
 def build_runs(*, config, privacy, noise_multiplier, pairs, design_seed, pair_subset=None, rounds=ROUNDS,
-               aggregation_weighting="num-examples"):
+               aggregation_weighting="num-examples", inflation_lambda=0.0, inflation_mode="always",
+               distance_on_clipped=False):
     """Both worlds of every selected pair, IN first. ``noise_multiplier`` is the paper's ``z`` (std ``z C / n_t``)."""
     if privacy not in PRIVACY_MODES:
         raise ValueError(f"privacy must be one of {PRIVACY_MODES}")
@@ -87,6 +97,10 @@ def build_runs(*, config, privacy, noise_multiplier, pairs, design_seed, pair_su
         raise ValueError("vanilla takes no noise")
     if privacy != "vanilla" and not noise_multiplier > 0:
         raise ValueError("DP runs need a positive noise multiplier")
+    if inflation_lambda < 0 or inflation_mode not in ("always", "alternate"):
+        raise ValueError("inflation_lambda must be >= 0 and inflation_mode 'always' or 'alternate'")
+    if (inflation_lambda or distance_on_clipped) and privacy != "metric-privacy":
+        raise ValueError("inflation and distance_on_clipped apply to metric-privacy only")
     selected = range(pairs) if pair_subset is None else sorted(set(pair_subset))
     runs = []
     for pair in selected:
@@ -101,11 +115,22 @@ def build_runs(*, config, privacy, noise_multiplier, pairs, design_seed, pair_su
                 hyperparams=replace(HYPERPARAMS, rounds=rounds), data_module=DATA_MODULES[world],
                 model_module=MODEL_MODULE, aggregation_weighting=aggregation_weighting, config=config, pair=pair,
                 pairs=pairs, world=world, design_seed=design_seed, client_seed=client_seed, noise_seed=noise_seed,
+                inflation_lambda=inflation_lambda, inflation_mode=inflation_mode,
+                distance_on_clipped=distance_on_clipped,
             ))
     return runs
 
 
 def manifest(run):
+    pinned = _manifest(run)
+    if run.inflation_lambda:  # v6 A1 only, so every committed manifest still matches
+        pinned["inflation"] = {"client": INFLATION_CLIENT, "lambda": run.inflation_lambda, "mode": run.inflation_mode}
+    if run.distance_on_clipped:
+        pinned["distance_on_clipped"] = True
+    return pinned
+
+
+def _manifest(run):
     return {"schema": SCHEMA, "run_name": run.run_name(), "config": run.config, "privacy": run.privacy,
             "noise_multiplier": run.noise_multiplier, "aggregation_weighting": run.aggregation_weighting,
             "pair": run.pair, "pairs": run.pairs, "world": run.world, "design_seed": run.design_seed,
@@ -201,6 +226,10 @@ def main():
     parser.add_argument("--rounds", type=int, default=ROUNDS)
     parser.add_argument("--aggregation-weighting", default="num-examples",
                         help="FedAvg client weights (the paper's Flower FedAvg weights by examples)")
+    parser.add_argument("--inflation-lambda", type=float, default=0.0,
+                        help="v6 A1 (T-C): client 0 inflates the model distance by this multiple (off)")
+    parser.add_argument("--inflation-mode", choices=("always", "alternate"), default="always")
+    parser.add_argument("--distance-on-clipped", action="store_true", help="v6 A1 repair (a): distance on clipped models")
     parser.add_argument("--smoke-rounds", type=int, help="1-5 rounds into an --output outside results/")
     parser.add_argument("--execute", action="store_true")
     parser.add_argument("--max-parallel-clients", type=int, default=3)
@@ -216,7 +245,8 @@ def main():
         rounds = args.smoke_rounds
     runs = build_runs(config=args.config, privacy=args.privacy, noise_multiplier=args.noise_multiplier,
                       pairs=args.pairs, design_seed=args.design_seed, pair_subset=args.pair_subset, rounds=rounds,
-                      aggregation_weighting=args.aggregation_weighting)
+                      aggregation_weighting=args.aggregation_weighting, inflation_lambda=args.inflation_lambda,
+                      inflation_mode=args.inflation_mode, distance_on_clipped=args.distance_on_clipped)
     print(json.dumps({"runs": len(runs), "execute": args.execute, "rounds": rounds,
                       "complete": sum((args.output / r.run_name() / "complete.json").exists() for r in runs),
                       "plan": [{"run_name": r.run_name(), "world": r.world, "client_seed": r.client_seed,
