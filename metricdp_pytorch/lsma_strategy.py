@@ -74,7 +74,9 @@ class LSMAStrategy(FedAvg):
             released.append((flat_current[start:start + n] + update[start:start + n]).reshape(shape))
             start += n
         arrays = ArrayRecord({k: Array(np.asarray(v)) for k, v in zip(keys, released, strict=True)})
-        metrics = MetricRecord({"lsma-clients": len(replies),
+        client_ids = sorted(int(next(iter(r.content.metric_records.values()), MetricRecord()).get("client-id", -1))
+                            for r in replies)
+        metrics = MetricRecord({"lsma-clients": len(replies), "client-ids": client_ids,
                                 "lsma-contributions": int(sum(len(v) for v in contributions.values())),
                                 "lsma-noise-stdv": self.noise_multiplier * self.clipping_norm})
         return arrays, metrics

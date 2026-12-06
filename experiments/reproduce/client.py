@@ -188,6 +188,38 @@ def _train_fedrep(model, trainloader, received, run_config, partition_id, train_
     return losses
 
 
+# --- CIA v5 S2: class-sliced LSMA client (default off) -------------------------------------------------------------
+# With run config ``privacy = lsma`` the client trains one copy of the received model on each class it holds (at least
+# ``lsma-holder-threshold`` records) and returns each as an ``lsma-class-<c>`` ArrayRecord; ``arrays`` is the received
+# model unchanged. The server (``metricdp_pytorch.lsma_strategy``) clips each class delta and averages per class.
+
+
+def lsma_held_classes(labels: Sequence[int], num_classes: int, threshold: int) -> list[int]:
+    counts = torch.bincount(torch.tensor(list(labels), dtype=torch.long), minlength=num_classes)
+    return [c for c in range(num_classes) if int(counts[c]) >= threshold]
+
+
+def _train_lsma(msg, model, trainloader, run_config, partition_id, round_seed, train_kwargs, options):
+    from experiments.cia.datasets.shadow import _labels_from_dataset
+    from metricdp_pytorch import lsma
+    from metricdp_pytorch.lsma_strategy import class_record_name
+
+    received = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+    labels = list(_labels_from_dataset(trainloader.dataset))
+    threshold = int(run_config.get("lsma-holder-threshold", lsma.HOLDER_THRESHOLD))
+    records, losses = {}, []
+    for c in lsma_held_classes(labels, _num_classes(model), threshold):
+        indices = [i for i, y in enumerate(labels) if int(y) == c]
+        loader = make_indexed_loader(trainloader.dataset, indices, batch_size=trainloader.batch_size, shuffle=True,
+                                     seed=_client_round_seed(round_seed, c, 0))
+        model.load_state_dict(received)
+        losses += train_with_adam(model, loader, **train_kwargs, **options)
+        model.cpu()
+        records[class_record_name(c)] = ArrayRecord(model.state_dict())
+    model.load_state_dict(received)
+    return records, losses or [0.0]
+
+
 @app.train()
 def train(msg: Message, context: Context) -> Message:
     """Train the received global PaperCNN on one MRI client partition."""
@@ -227,7 +259,12 @@ def train(msg: Message, context: Context) -> Message:
     train_kwargs = {"epochs": int(run_config.get("local-epochs", 5)), "learning_rate": effective_learning_rate,
                     "weight_decay": float(run_config.get("weight-decay", 0.0)), "device": device,
                     "proximal_mu": float(train_config.get("proximal-mu", 0.0))}
-    if _fedrep(run_config):
+    lsma_records = {}
+    if (str(run_config.get("privacy", "")) == "lsma"  # v5 S2; warm start: ordinary training up to the switch
+            and int(train_config["server-round"]) > int(run_config.get("lsma-warm-rounds", 0))):
+        lsma_records, epoch_losses = _train_lsma(msg, model, trainloader, run_config, partition_id, round_seed,
+                                                 train_kwargs, options)
+    elif _fedrep(run_config):
         received = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
         epoch_losses = _train_fedrep(model, trainloader, received, run_config, partition_id, train_kwargs, options)
     else:
@@ -241,6 +278,7 @@ def train(msg: Message, context: Context) -> Message:
         content=RecordDict(
             {
                 "arrays": ArrayRecord(model.state_dict()),
+                **lsma_records,
                 "metrics": MetricRecord(
                     {
                         "client-id": partition_id,

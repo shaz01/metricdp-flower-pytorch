@@ -50,7 +50,7 @@ SHADOW_FRACTION = 0.10
 FRONTIER_RATIO = 0.001546  # noise std / clipping norm at the v1 EuroSAT frontier (WP2, WP6)
 DATA_MODULE = "results.cia_v2.randomized_inclusion.data:create_data_module"
 MODEL_MODULE = "experiments.reproduce.eurosat_cnn:create_model"
-PRIVACY_MODES = ("vanilla", "global-dp", "metric-privacy", "private-median", "subsampled-global-dp")
+PRIVACY_MODES = ("vanilla", "global-dp", "metric-privacy", "private-median", "subsampled-global-dp", "lsma")  # lsma: v5 S2
 # WP3's private median (A1): initial median client distance and its public bounds. v1's EuroSAT metric-privacy runs at
 # 48 clients logged pairwise client distances with median 0.39-0.53, so client-to-global distances near 0.3.
 MEDIAN_QUANTILE, MEDIAN_QUANTILE_MIN, MEDIAN_QUANTILE_MAX = 0.3, 0.03, 1.0
@@ -212,6 +212,9 @@ class InclusionRun(Combo):
     always_in_count: int | None = None  # v3 P3 follow-up: non-candidate slots that take part (None = all)
     personalization: str = "none"  # v4 Q5: "fedrep" keeps heads local and scores a body probe
     scoring: str = "loss"  # v4 Q5: "probe" (control) or "alignment" (PROTOCOL.md Section 7) scoring; training unchanged
+    class_logging: bool = False  # v5 S2: per-class shadow losses and per-class mean test log-probabilities
+    local_steps: int = 0  # v5 S2 pilot: optimizer steps per local training (per class under LSMA); 0 = epochs
+    lsma_warm_rounds: int = 0  # v5 S2 warm-start pilot: global DP rounds before LSMA
     inflation_lambda: float = 0.0  # v5 X1 (T-C): the first always-in non-candidate inflates the distance (0 = off)
     inflation_mode: str = "always"  # v5 X1: "always" or "alternate" (odd rounds)
     distance_on_clipped: bool = False  # v5 X1 repair (a): metric privacy's distance on clipped models
@@ -267,6 +270,10 @@ class InclusionRun(Combo):
         if self.personalization == "fedrep":  # v4 Q5
             args = (*args, "--personalization", "fedrep", "--head-epochs", str(FEDREP_HEAD_EPOCHS),
                     "--personal-state-dir", str(Path(kwargs["output_dir"]) / PERSONAL_HEADS))
+        if self.local_steps:  # v5 S2 pilot
+            args = (*args, "--local-steps", str(self.local_steps))
+        if self.lsma_warm_rounds:  # v5 S2 warm-start pilot
+            args = (*args, "--lsma-warm-rounds", str(self.lsma_warm_rounds))
         return (*args, "--log-noise-diagnostics") if self.privacy != "vanilla" else args
 
 
@@ -274,7 +281,8 @@ def build_runs(*, config, privacy, noise_ratio, replicates, design_seed, replica
                dataset="eurosat", alpha=None, contribution_cap=0, logit_tau=0.0, sampling_rate=1.0, in_count=None,
                checkpoint_every=0, always_in_count=None, personalization="none", scoring="loss",
                inflation_lambda=0.0, inflation_mode="always", distance_on_clipped=False, canary_count=0,
-               canary_in_distance=False):
+               canary_in_distance=False,
+               class_logging=False, local_steps=0, lsma_warm_rounds=0):
     if privacy not in PRIVACY_MODES:
         raise ValueError(f"privacy must be one of {PRIVACY_MODES}")
     if personalization not in ("none", "fedrep"):
@@ -291,7 +299,9 @@ def build_runs(*, config, privacy, noise_ratio, replicates, design_seed, replica
         raise ValueError("canaries need global-dp or metric-privacy")
     if privacy == "vanilla" and noise_ratio:
         raise ValueError("vanilla takes no noise")
-    if privacy != "vanilla" and not noise_ratio > 0:
+    if privacy == "lsma" and noise_ratio < 0:
+        raise ValueError("LSMA takes a noise ratio >= 0 (0: no server noise, counts still noised)")
+    if privacy not in ("vanilla", "lsma") and not noise_ratio > 0:
         raise ValueError("DP runs need a positive noise ratio")
     if (privacy == "subsampled-global-dp") != (sampling_rate != 1.0) or not 0 < sampling_rate <= 1:
         raise ValueError("subsampled-global-dp needs a sampling rate in (0, 1), and only it takes one")
@@ -329,6 +339,7 @@ def build_runs(*, config, privacy, noise_ratio, replicates, design_seed, replica
             scoring=scoring, inflation_lambda=inflation_lambda, inflation_mode=inflation_mode,
             distance_on_clipped=distance_on_clipped, canary_count=canary_count,
             canary_in_distance=canary_in_distance,
+            class_logging=class_logging, local_steps=local_steps, lsma_warm_rounds=lsma_warm_rounds,
         ))
     return runs
 
@@ -397,6 +408,12 @@ def manifest(run, surrogates):
     if run.canary_count:  # v5 X2 only
         pinned["canaries"] = {"observed": run.canary_count, "unobserved": CANARY_UNOBSERVED, "seed": CANARY_SEED,
                               "in_distance": run.canary_in_distance}
+    if run.local_steps:  # v5 S2 pilot only
+        pinned["local_steps"] = run.local_steps
+    if run.lsma_warm_rounds:  # v5 S2 warm-start pilot only
+        pinned["lsma_warm_rounds"] = run.lsma_warm_rounds
+    if run.class_logging:  # v5 S2 only
+        pinned["class_logging"] = "per-class shadow losses and per-class mean test log-probabilities per checkpoint"
     if run.scoring != "loss":  # v4 Q5 control and Section 7 only
         pinned["scoring"] = {"method": "body probe and full model",
                              "probe": {"model": "multinomial logistic regression", "C": PROBE_C,
@@ -449,6 +466,41 @@ def _shadow_log_prior(loader, num_classes):
 
     counts = torch.bincount(torch.tensor(_labels_from_dataset(loader.dataset)), minlength=num_classes).float()
     return ((counts + 1) / (counts.sum() + num_classes)).log()
+
+
+def _class_losses(model, loader, device, classes):
+    """v5 S2: mean loss of the loader's class-``c`` records per class (None where it has none)."""
+    import torch
+
+    from metricdp_pytorch.utils.device import to_device
+
+    model.to(device)
+    model.eval()
+    total, count = np.zeros(classes), np.zeros(classes)
+    with torch.no_grad():
+        for images, labels in loader:
+            images, labels = to_device(images, device), to_device(labels, device)
+            losses = -torch.log(model(images).gather(1, labels[:, None]).clamp_min(1e-12))[:, 0]
+            np.add.at(total, labels.cpu().numpy(), losses.cpu().numpy())
+            np.add.at(count, labels.cpu().numpy(), 1)
+    return [float(t / n) if n else None for t, n in zip(total, count)]
+
+
+def _class_logprob_means(model, loader, device):
+    """v5 S2: per-class mean log-probability over the public test loader (the sample-size attacker's probe)."""
+    import torch
+
+    from metricdp_pytorch.utils.device import to_device
+
+    model.to(device)
+    model.eval()
+    total, count = None, 0
+    with torch.no_grad():
+        for images, _ in loader:
+            logp = torch.log(model(to_device(images, device)).clamp_min(1e-12))
+            total = logp.sum(0) if total is None else total + logp.sum(0)
+            count += len(images)
+    return (total / count).cpu().tolist()
 
 
 def _loss_and_accuracy(model, loader, device):
@@ -575,11 +627,15 @@ def execute_run(run, output, max_parallel_clients, surrogates=False):
                 checkpoint.unlink()
                 continue
             test_loss, test_accuracy = _loss_and_accuracy(model, test_loader, device)
+            class_logprob = _class_logprob_means(model, test_loader, device) if run.class_logging else None
             for candidate, loaders in sets.items():
                 row = {"round": round_number, "candidate": candidate, "included": candidate in run.included,
                        "test_loss": test_loss, "test_accuracy": test_accuracy}
                 for view, loader in loaders.items():
                     row[f"{view}_loss"], row[f"{view}_accuracy"] = _loss_and_accuracy(model, loader, device)
+                if run.class_logging:  # v5 S2 only
+                    row["shadow_class_losses"] = _class_losses(model, loaders["shadow"], device, _num_classes(model))
+                    row["test_class_logprob"] = class_logprob
                 if run.logit_tau:  # C1: only runs trained with logit adjustment carry the defense-aware score
                     prior = _shadow_log_prior(loaders["shadow"], _num_classes(model))
                     row["shadow_adjusted_loss"] = _adjusted_loss(model, loaders["shadow"], device, prior, run.logit_tau)
@@ -827,6 +883,9 @@ def main():
     parser.add_argument("--distance-on-clipped", action="store_true", help="v5 X1 repair (a)")
     parser.add_argument("--canary-count", type=int, default=0, help="v5 X2: observed canaries (0 = off)")
     parser.add_argument("--canary-in-distance", action="store_true", help="v5 X2: canaries in metric privacy's d_t")
+    parser.add_argument("--class-logging", action="store_true", help="v5 S2: per-class shadow losses and test log-probs")
+    parser.add_argument("--local-steps", type=int, default=0, help="v5 S2 pilot: local optimizer steps (0 = epochs)")
+    parser.add_argument("--lsma-warm-rounds", type=int, default=0, help="v5 S2 warm start: global DP rounds, then LSMA")
     parser.add_argument("--smoke-rounds", type=int, help="1-5 rounds into an --output outside results/")
     parser.add_argument("--execute", action="store_true")
     parser.add_argument("--max-parallel-clients", type=int, default=8)
@@ -849,7 +908,9 @@ def main():
                       personalization=args.personalization, scoring=args.scoring,
                       inflation_lambda=args.inflation_lambda, inflation_mode=args.inflation_mode,
                       distance_on_clipped=args.distance_on_clipped, canary_count=args.canary_count,
-                      canary_in_distance=args.canary_in_distance)
+                      canary_in_distance=args.canary_in_distance,
+                      class_logging=args.class_logging, local_steps=args.local_steps,
+                      lsma_warm_rounds=args.lsma_warm_rounds)
     print(json.dumps({"runs": len(runs), "execute": args.execute, "rounds": runs[0].hyperparams.rounds if runs else rounds,
                       "complete": sum((args.output / r.run_name() / "complete.json").exists() for r in runs),
                       "plan": [{"run_name": r.run_name(), "included": r.included, "client_seed": r.client_seed,

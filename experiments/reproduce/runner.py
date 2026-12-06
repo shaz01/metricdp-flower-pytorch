@@ -116,6 +116,8 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--require-all-clients", action="store_true",
                         help="stop the run if a client fails or does not reply in any round (default: Flower "
                              "aggregates the remaining clients)")
+    parser.add_argument("--lsma-warm-rounds", type=int, default=0,
+                        help="CIA v5 S2 warm start: global DP for this many rounds, then LSMA (privacy lsma only)")
     parser.add_argument("--local-steps", type=int, default=0,
                         help="fixed optimizer steps per round instead of --local-epochs (0 = off)")
     parser.add_argument("--contribution-cap", type=int, default=0,
@@ -476,6 +478,10 @@ def build_run_config(args: argparse.Namespace) -> dict[str, Any]:
         config["consensus-kl-beta"] = args.consensus_kl_beta
     if args.local_steps:
         config["local-steps"] = args.local_steps
+    if args.lsma_warm_rounds:
+        if args.privacy != "lsma" or args.lsma_warm_rounds < 0:
+            raise ValueError("--lsma-warm-rounds needs --privacy lsma and a non-negative value")
+        config["lsma-warm-rounds"] = args.lsma_warm_rounds
     if args.contribution_cap:
         config["contribution-cap"] = args.contribution_cap
     if args.logit_adjustment_tau:
