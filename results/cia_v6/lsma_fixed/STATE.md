@@ -46,3 +46,4 @@ template; `reports/cia_v5_s1_lsma_head.md`). Protocol with the frozen choices: `
 ## Log
 
 - 2026-12-06: worktree opened, STATE written.
+- 2026-12-06: reproduction passed (`reproduction_eurosat.json`): P5 0.639, Q4's PN row, and 24 fresh runs of the refactored pipeline match S1's committed block-1 runs (shadow-loss difference 0.0, accuracy gap 0). EuroSAT train features extracted (fingerprint 30ee5d88...); CIFAR-10 extraction running.
