@@ -35,3 +35,4 @@ Cost: 8 runs at about 0.25 GPU-h each (S2 pilot occupancy), about 2 GPU-h; stop 
 ## Log
 
 - 2026-12-05: STATE written. Queued after Q3-T (decision 4(c)).
+- 2026-12-06 16:30: warm-start pilot done (8 runs, about 1.75 GPU-h). Final accuracy 0.136 (r = 0) and 0.144 (r = 0.003092); below 0.70, no learning after the switch (0.589 / 0.535 at round 10 fall to chance by round 15). Reported in reports/cia_v5_s2_lsma_cnn.md; no follow-up run.

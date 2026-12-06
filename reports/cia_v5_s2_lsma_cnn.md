@@ -67,8 +67,30 @@ this is a property of the method, not an implementation bug.
 
 ## Warm-start pilot (decision 4(b))
 
-Pre-authorized, cap 4 GPU-h, accuracy only: rounds 1-10 global DP at the same noise, then class-sliced LSMA to
-round 50, at no server noise and at `r = 0.003092`, replicates 0-3 (`results/cia_v5/lsma_cnn/warm_start/STATE.md`).
-Reading: mean final accuracy at least 0.70, and whether accuracy at round 50 exceeds accuracy at round 10. It runs
-after S4 part (i) and Q3-T. **Results pending**; this section is filled in when it finishes. Any follow-up screen is a
-new owner decision.
+Pre-authorized, cap 4 GPU-h, accuracy only (`results/cia_v5/lsma_cnn/warm_start/STATE.md`). Rounds 1-10 are global DP
+at the same noise multiplier (clipped FedAvg at `r` = 0), rounds 11-50 are class-sliced LSMA on all layers, P3's
+design, replicates 0-3, 8 runs. Numbers from `results/cia_v5/lsma_cnn/warm_start/analysis.json`.
+
+Mean server accuracy over the 4 replicates:
+
+| Level | Round 5 | Round 10 (switch) | Round 11 | Round 12 | Round 15 | Round 50 | Final per replicate |
+|---|---|---|---|---|---|---|---|
+| `r` = 0 | 0.377 | 0.589 | 0.281 | 0.384 | 0.133 | **0.136** | 0.171 / 0.116 / 0.099 / 0.159 |
+| `r` = 0.003092 | 0.356 | 0.535 | 0.301 | 0.407 | 0.139 | **0.144** | 0.116 / 0.116 / 0.217 / 0.130 |
+
+References on the same design: global DP at `r` = 0.003092 (Q1, replicates 0-3) reaches 0.535 at round 10 and 0.728
+at round 50; vanilla (M2) 0.798.
+
+**Reading (decision 4(b), as fixed in the STATE):**
+- Final accuracy at least 0.70: **no** at either level (0.136 and 0.144).
+- LSMA continues to learn after the switch: **no**. Accuracy falls from 0.589 / 0.535 at the switch to about 0.28-0.30
+  in the first LSMA round, oscillates for a few rounds (a high of 0.384 / 0.407 at round 12, never above it) and settles near chance
+  by round 15, then stays there to round 50.
+
+So starting LSMA from a model that already reaches 0.54-0.59 does not rescue it: the class-sliced update destroys the
+warm-started model within a few rounds. This agrees with the CPU diagnosis above (the per-class updates cancel and the
+combined update points away from FedAvg's). The warm-start variant tried is only the one decision 4(b) names (global DP for
+10 rounds, then all-layer LSMA); the options of last-layer-only LSMA over a shared body or more local steps per class remain
+untried. Any follow-up screen is a new owner decision, and none was run.
+
+GPU: about 1.75 GPU-h (2026-12-06 14:45 to 16:30), within the 4 GPU-h cap.
