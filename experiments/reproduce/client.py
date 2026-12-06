@@ -234,6 +234,8 @@ def train(msg: Message, context: Context) -> Message:
         epoch_losses = train_with_adam(model, trainloader, **train_kwargs, **options)
     model.cpu()
     release_device_cache(device)
+    _inflate(model, msg.content["arrays"].to_torch_state_dict(), run_config, partition_id,
+             int(train_config["server-round"]))
 
     return Message(
         content=RecordDict(
@@ -252,6 +254,40 @@ def train(msg: Message, context: Context) -> Message:
         ),
         reply_to=msg,
     )
+
+
+INFLATION_PURPOSE = 7  # CIA v5 X1: the inflating client's direction stream
+
+
+def _inflate(model, received, run_config, partition_id: int, server_round: int) -> float | None:
+    """CIA v5 X1 (threat model T-C), opt-in: the configured client returns ``theta + u + v``.
+
+    ``u`` is its honest local update; ``v`` has a random Gaussian direction per floating-point array and, in the
+    strategy's mean layer-wise metric, size ``lambda sqrt(2) s``, where ``s`` is the client's own update size in that
+    metric (the client cannot see the others' models; ``sqrt(2) s`` estimates the honest pairwise distance). Mode
+    ``alternate`` inflates in odd rounds only. Returns the size of ``v`` (None when not inflating).
+    """
+    client = run_config.get("inflation-client")
+    if client is None or int(client) != partition_id:
+        return None
+    if str(run_config.get("inflation-mode", "always")) == "alternate" and server_round % 2 == 0:
+        return None
+    import numpy as np
+
+    lam = float(run_config["inflation-lambda"])
+    state = model.state_dict()
+    keys = [k for k, v in state.items() if torch.is_floating_point(v)]
+    own = float(np.mean([float(torch.linalg.vector_norm(state[k].double() - received[k].double())) for k in state]))
+    size = lam * float(np.sqrt(2.0)) * own
+    rng = np.random.default_rng([run_seeds(run_config).client, partition_id, server_round, INFLATION_PURPOSE])
+    # Every array counts in the metric; only floating-point arrays can move, so scale them to keep the mean at size.
+    per_array = size * len(state) / len(keys)
+    for k in keys:
+        g = rng.standard_normal(tuple(state[k].shape))
+        g = g / max(float(np.linalg.norm(g)), 1e-12)
+        state[k] = state[k] + torch.as_tensor(per_array * g, dtype=state[k].dtype)
+    model.load_state_dict(state)
+    return size
 
 
 @app.evaluate()

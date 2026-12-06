@@ -122,6 +122,13 @@ def _parser() -> argparse.ArgumentParser:
                         help="CIA v2 B5: at most this many training records per client per round (0 = off)")
     parser.add_argument("--logit-adjustment-tau", type=float, default=0.0,
                         help="CIA v2 B5: logit-adjusted local loss with the client's label prior (0 = off)")
+    parser.add_argument("--inflation-client", type=int, default=None,
+                        help="CIA v5 X1 (T-C): partition id of the client that inflates the model distance (off)")
+    parser.add_argument("--inflation-lambda", type=float, default=0.0, help="CIA v5 X1: inflation multiple lambda")
+    parser.add_argument("--inflation-mode", choices=("always", "alternate"), default="always",
+                        help="CIA v5 X1: inflate every round, or odd rounds only")
+    parser.add_argument("--metric-distance-on-clipped", action="store_true",
+                        help="CIA v5 X1 repair (a): metric privacy's distance on clipped client models")
     parser.add_argument("--personalization", choices=("none", "fedrep"), default="none",
                         help="CIA v4 Q5: FedRep-style personalization (local heads, body-only release)")
     parser.add_argument("--personal-state-dir", default="",
@@ -474,6 +481,14 @@ def build_run_config(args: argparse.Namespace) -> dict[str, Any]:
         config["personalization"] = "fedrep"
         config["personal-state-dir"] = str(args.personal_state_dir)
         config["head-epochs"] = args.head_epochs
+    if args.inflation_client is not None:  # CIA v5 X1; absent otherwise, so existing configs are unchanged
+        if not args.inflation_lambda > 0:
+            raise ValueError("--inflation-client needs a positive --inflation-lambda")
+        config["inflation-client"] = args.inflation_client
+        config["inflation-lambda"] = args.inflation_lambda
+        config["inflation-mode"] = args.inflation_mode
+    if args.metric_distance_on_clipped:
+        config["metric-distance-on-clipped"] = True
     if args.require_all_clients:
         config["require-all-clients"] = True
     return config

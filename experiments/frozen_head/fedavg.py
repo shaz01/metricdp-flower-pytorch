@@ -100,6 +100,22 @@ def clip_update(update: np.ndarray, clip: float) -> np.ndarray:
     return update if norm <= clip else update * (clip / norm)
 
 
+def layer_distance(head: Head, a: np.ndarray, b: np.ndarray) -> float:
+    """Mean of the per-layer (``W``, ``b``) Euclidean distances between two flat heads."""
+    return float(max_pairwise_layer_distance(head, np.stack([a, b])))
+
+
+def inflation(head: Head, update: np.ndarray, lam: float, rng: np.random.Generator) -> np.ndarray:
+    """CIA v5 X1: ``v`` of size ``lam sqrt(2) s`` in the mean layer-wise metric, random direction per layer."""
+    size = lam * np.sqrt(2.0) * layer_distance(head, update, np.zeros_like(update))
+    split = head.size - head.classes  # flat layout: W first, then b (as max_pairwise_layer_distance)
+    v = np.empty_like(update)
+    for part in (slice(0, split), slice(split, head.size)):
+        g = rng.standard_normal(v[part].shape)
+        v[part] = size * g / max(float(np.linalg.norm(g)), 1e-12)
+    return v
+
+
 def max_pairwise_layer_distance(head: Head, models: np.ndarray) -> float:
     """Maximum over pairs of the mean of the per-layer (``W``, ``b``) Euclidean distances, as
     ``metricdp_strategy.pairwise_model_distances``; ``models`` is ``(clients, size)``."""
@@ -117,7 +133,8 @@ def run(head: Head, init: np.ndarray, clients: Sequence[tuple[np.ndarray, np.nda
         client_seed: int, noise_seed: int, active: Sequence[int] | None = None,
         evaluate: dict[str, tuple[np.ndarray, np.ndarray]] | None = None,
         keep_updates: bool = False, record_thetas: bool = False, calibration: str = "fixed",
-        sampling_rate: float = 1.0, sampling_seed: int | None = None) -> dict:
+        sampling_rate: float = 1.0, sampling_seed: int | None = None, adversary: dict | None = None,
+        distance_on_clipped: bool = False, median: dict | None = None) -> dict:
     """Run ``config.rounds`` rounds; ``clients[i] = (features, labels)`` of client ``i``'s train set.
 
     ``active`` lists the participating clients (default all); the denominator stays ``num_slots``.
@@ -127,14 +144,27 @@ def run(head: Head, init: np.ndarray, clients: Sequence[tuple[np.ndarray, np.nda
     round (``(rounds, size)``) for attack scoring. ``calibration`` and ``sampling_rate`` are P5's options (module
     docstring); with either set, the output also has per-round ``noise_std_by_round``, and ``distance_by_round``
     (metric) or ``sampled_by_round`` (the sampled client ids, sampling).
+
+    CIA v5 X1 options (default off; committed runs are unchanged):
+    ``adversary = {"client", "lambda", "mode" ("always" | "alternate"), "seed"}``: that client submits ``theta + u + v``
+    (threat model T-C), ``v`` with a random direction per layer and size ``lambda sqrt(2) s`` in the mean layer-wise
+    metric, ``s`` its own update size; the server clips ``u + v`` like any update. ``distance_on_clipped``: repair (a),
+    the metric distance between ``theta + clip(u)``. ``calibration="private-median"`` with ``median = {"initial",
+    "minimum", "maximum", "bit_noise_std", "target", "learning_rate"}``: repair (b), the private median of A-5
+    (``metricdp_pytorch.private_metric_strategy``), noise ``z C / (num_slots q_t)``.
     """
     if config.num_slots < 1 or config.clip <= 0 or config.noise_multiplier < 0:
         raise ValueError("Require num_slots >= 1, clip > 0 and noise_multiplier >= 0.")
     active = list(range(len(clients))) if active is None else list(active)
     if len(active) > config.num_slots:
         raise ValueError("More active clients than public slots.")
-    if calibration not in ("fixed", "metric") or not 0 < sampling_rate <= 1:
-        raise ValueError("calibration must be 'fixed' or 'metric' and sampling_rate in (0, 1].")
+    if calibration not in ("fixed", "metric", "private-median") or not 0 < sampling_rate <= 1:
+        raise ValueError("calibration must be 'fixed', 'metric' or 'private-median' and sampling_rate in (0, 1].")
+    if (calibration == "private-median") != (median is not None):
+        raise ValueError("private-median calibration needs its median parameters, and only it takes them.")
+    quantile = None if median is None else float(median["initial"])
+    quantile_by_round = []
+    adversary_rng = None if adversary is None else np.random.default_rng([int(adversary["seed"]), 7])
     if calibration == "metric" and sampling_rate < 1:
         raise ValueError("Metric calibration is defined for full participation only.")
     subsampled = sampling_rate < 1
@@ -161,14 +191,27 @@ def run(head: Head, init: np.ndarray, clients: Sequence[tuple[np.ndarray, np.nda
             features, labels = clients[client]
             rng = np.random.default_rng([client_seed, client, round_index])
             update = local_update(head, theta, features, labels, config, rng)
+            if adversary is not None and client == adversary["client"] and (
+                    adversary.get("mode", "always") == "always" or round_index % 2 == 0):
+                update = update + inflation(head, update, float(adversary["lambda"]), adversary_rng)
             round_norms.append(float(np.linalg.norm(update)))
-            if calibration == "metric":
-                local_models.append(theta + update)
+            if calibration in ("metric", "private-median"):
+                local_models.append(theta + (clip_update(update, config.clip) if distance_on_clipped else update))
             clipped = clip_update(update, config.clip)
             total += clipped
             if keep_updates:
                 round_updates.append(clipped)
         round_std = noise_std
+        if calibration == "private-median":
+            # A-5: noise from q_t (fixed before this round's data), then the noisy-bit update of q.
+            quantile_by_round.append(quantile)
+            round_std = noise_std / quantile
+            distances = [layer_distance(head, m, theta) for m in local_models]
+            bits = sum(d <= quantile for d in distances)
+            fraction = (bits + noise_rng.normal(0.0, float(median["bit_noise_std"]))) / config.num_slots
+            quantile = float(min(max(quantile * np.exp(-float(median.get("learning_rate", 0.2))
+                                                       * (fraction - float(median.get("target", 0.5)))),
+                                     float(median["minimum"])), float(median["maximum"])))
         if calibration == "metric":
             raw = max_pairwise_layer_distance(head, np.stack(local_models))
             if np.isfinite(raw) and raw > 0:
@@ -191,8 +234,10 @@ def run(head: Head, init: np.ndarray, clients: Sequence[tuple[np.ndarray, np.nda
             history[name].append(head.accuracy(theta, features, labels))
     out = {"theta": theta, "accuracy": history, "median_update_norm": norms, "clipped_fraction": clipped_fraction,
            "noise_std": noise_std}
-    if calibration == "metric" or subsampled:
+    if calibration in ("metric", "private-median") or subsampled:
         out["noise_std_by_round"] = noise_by_round
+    if calibration == "private-median":
+        out["quantile_by_round"] = quantile_by_round
     if calibration == "metric":
         out["distance_by_round"] = distance_by_round
     if subsampled:
