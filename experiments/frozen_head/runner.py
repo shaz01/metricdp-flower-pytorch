@@ -27,7 +27,11 @@ from pathlib import Path
 
 import numpy as np
 
+from experiments.frozen_head import dataset as _dataset
+
 RESULTS = Path(__file__).resolve().parents[2] / "results" / "cia_v2" / "formal_regime" / "results"
+if _dataset.NAME != "eurosat":  # CIA v6 L1: the other panels keep their own baseline tuning
+    RESULTS = Path(__file__).resolve().parents[2] / "results" / "cia_v6" / "lsma_fixed" / "results" / _dataset.NAME / "formal_regime"
 TUNING_LAYOUT, EVALUATION_LAYOUT = 43, 42
 SPLIT_FACTOR = {48: 1, 480: 10}
 CLIENT_COUNTS, ROUNDS, MU_TOTALS = (48, 480), (10, 20), (1.0, 2.0, 4.0, 8.0)
