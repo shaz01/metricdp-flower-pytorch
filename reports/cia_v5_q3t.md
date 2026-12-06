@@ -33,8 +33,8 @@ Reproduced first: v4's C1 gate, -0.095 [-0.137, -0.053].
 **G-Q3: confirmed.** Both the model's value and v4's out-of-sample prediction lie inside the best blind attacker's
 interval at both levels. The measured point estimates sit slightly below the model (0.537 against 0.562, 0.534
 against 0.549); at the lower noise the interval reaches down to 0.492, so the blind attacker is not distinguishable
-from chance there. The blind attacker does not gain much from 50 to 100 rounds, in line with the model's small
-predicted increase.
+from chance there. The model predicts only a small increase from 50 rounds (0.551 and 0.533) to 100; this package did not
+re-measure the 50-round blind attacker, so the gain itself is not tested here, only the 100-round level.
 
 Other attackers on the same runs (AUC with 97.5% intervals):
 
