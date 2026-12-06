@@ -31,6 +31,7 @@ X1E = ("feature/cia-v5-dispersion-inflation", "results/cia_v5/dispersion_inflati
 A5 = ("feature/cia-v5-attackers", "results/cia_v5/attackers/item5.json")
 X2 = ("feature/cia-v5-canary-audit", "results/cia_v5/canary_audit/analysis.json")
 S2P = ("feature/cia-v5-lsma-cnn", "results/cia_v5/lsma_cnn/pilot.json")
+Q3T = ("feature/cia-v5-q3t", "results/cia_v5/q3t/analysis.json")
 S4 = ("feature/cia-v5-premise", "results/cia_v5/premise/analysis.json")
 
 
@@ -119,6 +120,14 @@ def checks():
         out += listed(q, lambda c=c: js(X1E, "configs", c, "attacked_minus_vanilla"))
     for c, acc in (("x1-mp-r2x-inf10", "0.678"), ("x1-mp-r4x-inf10", "0.606")):
         add((f"{c} unattacked accuracy", acc, lambda c=c: js(X1E, "configs", c, "unattacked_accuracy")))
+    # Q3-T
+    for c, lv, m in (("q3t-comp-r0.000773", "0.537 [0.492, 0.581]", "0.562"), ("q3t-comp-r0.003092", "0.534 [0.501, 0.567]", "0.549")):
+        out += listed(lv, lambda c=c: [js(Q3T, "gate", c, "auc", k) for k in ("estimate", "low", "high")])
+        add((f"{c} model", m, lambda c=c: js(Q3T, "gate", c, "model_blind_auc")))
+    add(("Q3T T-B 1", "0.885", lambda: js(Q3T, "levels", "known_schedule_TB", "q3t-comp-r0.000773", "estimate")))
+    add(("Q3T T-B 2", "0.852", lambda: js(Q3T, "levels", "known_schedule_TB", "q3t-comp-r0.003092", "estimate")))
+    add(("Q3T acc 1", "0.841", lambda: js(Q3T, "accuracy", "q3t-comp-r0.000773")))
+    add(("Q3T acc 2", "0.798", lambda: js(Q3T, "accuracy", "q3t-comp-r0.003092")))
     # S4 part (i)
     out += listed("-0.051 [-0.078, -0.025]", lambda: js(S4, "feature_skewed", "surrogate_minus_real"))
     out += listed("-0.009 [-0.028, +0.009]", lambda: js(S4, "unskewed_m2", "surrogate_minus_real"))

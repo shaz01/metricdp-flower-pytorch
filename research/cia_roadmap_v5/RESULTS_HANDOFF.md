@@ -3,7 +3,7 @@
 Results handoff for CIA roadmap v5 (package R3), written 2026-12-04 by Agent L. Cumulative: Part A adds every v5
 result; Part B carries forward the v4 handoff (`research/cia_roadmap_v4/RESULTS_HANDOFF.md`, itself cumulative over
 v2 and v3) verbatim. Every number is quoted from a committed report or analysis file; the headline numbers are checked
-against their sources by `handoff/check_numbers.py` (`tables/handoff_v5_number_check.csv`: 307 of 307 match in this draft), which reads each v5
+against their sources by `handoff/check_numbers.py` (`tables/handoff_v5_number_check.csv`: 319 of 319 match in this draft), which reads each v5
 package branch with `git show` and re-runs v4's checks against `master`, where v4 is merged.
 
 **Where the v5 work lives.** Agent L never merges into `master`. Package branches: `feature/cia-v5-lsma` (S0, S1; also
@@ -47,6 +47,10 @@ STATUS), `feature/cia-v5-attackers` (A0), `feature/cia-v5-gossip-screen` (V0), `
    per-client feature transform, the label-matched surrogate attacker falls -0.051 [-0.078, -0.025] below the
    real-shadow attacker (0.699 against 0.750), against -0.009 [-0.028, +0.009] without the transform. LSMA's claim is
    limited to label-skew-dominated settings.
+10. **Q3-T: the Gaussian model's 100-round blind prediction holds (G-Q3 confirmed).** On the composite at 100 rounds
+   the best blind attacker reaches 0.537 [0.492, 0.581] and 0.534 [0.501, 0.567] (model 0.562 and 0.549; v4's
+   prediction 0.571 and 0.547), both inside; the known-schedule attacker reaches 0.885 and 0.852. Accuracy at 100
+   rounds is 0.841 and 0.798.
 
 ## A1. Measurement in v5
 
@@ -186,6 +190,9 @@ Q3-T. Protocol: `results/cia_v5/lsma_cnn/warm_start/STATE.md` (branch `feature/c
 **S4 part (i) done (2026-12-06).** 32 vanilla runs on the feature-skewed EuroSAT partition (about 7 GPU-h, cap 10),
 vanilla validation 0.750; results in summary item 9. Report `reports/cia_v5_s4_premise.md` (branch
 `feature/cia-v5-premise`). Part (ii) not run (decision 4(a)).
+
+**Q3-T done (2026-12-06).** 64 composite runs at 100 rounds (about 11.5 GPU-h, cap 25); G-Q3 confirmed (summary item
+10). Report `reports/cia_v5_q3t.md` (branch `feature/cia-v5-q3t`).
 
 **Decision 5 (2026-12-05 evening).** (a) X1 and X2 enter the audit paper draft now: Section 8 of
 `research/cia_paper_draft/PAPER.md` (branch `docs/cia-paper-draft`), the active attacker under T-C kept apart from the
@@ -368,7 +375,8 @@ Section 3; `ANALYSIS.md` Z1):
   aligned contrasts; without it only a mixture's extra variance is visible. A two-parameter Gaussian model predicts
   0.828 / 0.779 with the schedule (observed 0.820 / 0.788) and 0.551 / 0.533 blind (observed 0.52-0.55), and that blind
   inference grows with training length (0.571 at 100 rounds, 0.656 at 500, 0.715 at 1,000 at `r` 0.000773): an
-  extrapolation, not tested (Q3-T not opened).
+  extrapolation; v5's Q3-T tested the 100-round value and it holds (summary item 10), the 500- and 1,000-round values
+  remain untested.
 - **Cohort decoding is bounded (Q6a-0, frozen head, `ss-mu4`).** Decoding the cohort's label mix from per-class probe
   losses gives a median realized per-round `d'` of 0.495 (gate 0.8; 0.605 without noise; 1.20 if the histogram were
   observed). The decoded schedule adds nothing: 0.594 [0.557, 0.630] against the blind attacker's 0.592 [0.558,
