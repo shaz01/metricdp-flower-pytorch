@@ -1,7 +1,7 @@
 # Project Status
 
 **Branch:** `master`
-**Last updated:** 2026-12-06 (owner session, CUDA laptop): **CIA roadmap v5 complete and merged into `master`** (all 12 v5 branches; suite 1,066 passed, 2 skipped; paper-draft checker 170 decimals, handoff checker 323 of 323). Nothing running. Entry point `research/cia_roadmap_v5/RESULTS_HANDOFF.md`.
+**Last updated:** 2026-12-06 (Agent L, CUDA laptop; v6 running; earlier: owner session): **CIA roadmap v5 complete and merged into `master`** (all 12 v5 branches; suite 1,066 passed, 2 skipped; paper-draft checker 170 decimals, handoff checker 323 of 323). Nothing running. Entry point `research/cia_roadmap_v5/RESULTS_HANDOFF.md`.
 (`research/cia_review_2026-10/SYNTHESIS.md`) merged into `master`; the owner is choosing new directions from the
 synthesis. 2026-10-15: WP0-WP2 merged, D1 stopped. 2026-10-10: CIA literature review and agent roadmap added
 (`HANDOFF.md`, `research/cia_review_2026-10/`)
@@ -17,6 +17,12 @@ section (including the Currently running table) updates more often, at "worth a 
 granularity — see `AGENTS.md`'s "Working across machines" section.
 
 ## Active work
+
+**CIA roadmap v6 (approved 2026-12-06; `research/cia_roadmap_v6/ROADMAP.md`) is running** (Agent L, CUDA laptop, tmux `cia-v6`; nothing merged into `master`).
+Packages and branches: W2 audit-paper finish `docs/cia-paper-finish` (claim map, Figures 3-5, `OWNER_REVIEW.md`: done, updated when L1/A1 land);
+C1-0 cross-silo memo `feature/cia-v6-cross-silo` (done: outcome (b), not measurable with the attackers built, C1 GPU screen does not open);
+L1 LSMA on fixed features `feature/cia-v6-lsma-fixed` (CPU; reproduction passed; rare-class panel running, CIFAR-10 panel after feature extraction);
+A1 attack paper cut-down set `feature/cia-v6-attack` (GPU; set 1, the 3-client Alzheimer attack, running); R4 handoff `docs/cia-v6-handoff` last.
 
 **CIA roadmap v5 is complete and merged (2026-12-06; `research/cia_roadmap_v5/ROADMAP.md` Section 10 decisions 1-5).** No programme
 is open. One agent (Agent L, CUDA laptop) ran every package in about two days. Results, every number checked:
@@ -287,7 +293,8 @@ found during the redo). After that, Phase 2 (mechanism redesign) is the next maj
 
 | Machine | Job | Branch | Log |
 |---|---|---|---|
-| CUDA laptop (GPU) | idle (queue finished 2026-12-06 16:30) | feature/cia-v5-lsma-cnn, feature/cia-v5-premise, feature/cia-v5-q3t | ~/cia-laptop/v5/logs/queue.log |
+| CUDA laptop (GPU) | A1 set 1 (3-client Alzheimer, attacked metric privacy and repair (a), 160 runs), then sets 2-3 (EuroSAT) | feature/cia-v6-attack | ~/cia-laptop/v6/logs/a1_set1.log |
+| CUDA laptop (CPU) | L1 rare-class panel, then CIFAR-10 panel (tuning, 1,856 screen runs each) | feature/cia-v6-lsma-fixed | ~/cia-laptop/v6/logs/l1_eurosat_rare.log |
 
 **v5 (Agent L):** background jobs under `~/cia-laptop/v5/` (local), logs `~/cia-laptop/v5/logs/`.
 
