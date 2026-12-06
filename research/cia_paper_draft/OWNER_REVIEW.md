@@ -1,0 +1,38 @@
+# Audit paper: points that need the owner
+
+Agent L, 2026-12-06 (roadmap v6, W2). The paper (`PAPER.md`, draft 2) is **not final**; nothing here declares it so. No
+numbers beyond committed artifacts; `check_numbers.py` passes (190 decimals, 0 missing).
+
+## Decisions
+
+1. **Framing.** Draft 2 leads with "metric privacy does not protect clients better than global DP" (A-3) and treats the
+   original claim's failure (A-7) as second. Alternative: lead with A-7 (a published claim fails in its own setting),
+   which is the more striking and more easily checked result, and present A-3 as the general finding. Your call.
+2. **How strongly to word X1.** The pre-registered "configured protection removed" rule is **not met** at `R = 32` on
+   EuroSAT (-0.005 [-0.026, +0.016]; the interval's lower end is below -0.02). The draft says "estimates sit at vanilla,
+   intervals too wide". A1 (cut-down set, v6) does not extend `R`; the full attack-paper set (`R = 64`) would. Options:
+   keep the cautious wording, or move X1 into the separate attack paper and keep one paragraph here.
+3. **Venue and format; authors; related work.** Left blank (needs your list). Related work must cite the principle that
+   amplification by subsampling needs a secret sample, membership inference in FL, and one-shot canary audits.
+4. **Whether Section 8 (T-C) stays in this paper** once the attack paper exists, or becomes a pointer.
+5. **LSMA in this paper.** Draft 2 reports LSMA as a bounded fixed-feature result (head passes at 0.843, fails at 0.714;
+   chance accuracy on the CNN). L1's CIFAR-10 and rare-class panels decide whether it is worth more than a paragraph.
+
+## Gaps a reviewer will raise
+
+| Gap | Which package could close it |
+|---|---|
+| One small CNN per dataset, 48 slots, 50 rounds | none planned (a larger-model setting is a new decision) |
+| Attacker class limited to loss and alignment on released models | A0 already tried more; no further plan |
+| Cross-silo (3-5 clients): the A-3 instrument cannot compare mechanisms (loss attacker saturated, 20 pairs) | C1-0 memo: not measurable with the attackers built; a CPU-only 5-client head screen is costed (about 2 CPU-h) and awaits your decision |
+| X1's "removed" rule unresolved at `R = 32` | the full attack-paper set (`R = 64`; 42 GPU-h) |
+| LSMA on a single dataset and no rare-class holders | L1 |
+| No formal guarantee on the CNN | structural; stated |
+
+## Items for review before submission
+
+- Figures: Figure 1-2 (v4), Figures 3-5 (this draft; `figures/`, tables in `tables/`), each with one plain-language
+  claim; none generated from a number that is not in a committed analysis file.
+- Section 3's settings table is still missing (`[Owner: insert...]`): the hyperparameters live in the v2/v3 reports.
+- The A-7 statement "calibrated AUC 0.973-1.000" uses P1's 95% pair jackknife; its upper bounds above 1 are clipped in
+  the paper's text only through the bootstrap column of Table 2.

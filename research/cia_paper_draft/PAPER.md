@@ -1,7 +1,7 @@
 # Metric Privacy Does Not Protect Clients Better Than Global DP: An Audit Against Client Inference in Federated Learning
 
 *Draft 2 (roadmap v6, package W2, 2026-12-06): draft 1 of 2026-12-04 (roadmap v5, package W1; Section 8 added
-2026-12-05) with the claim map of Section 1, Figures 3-5 and the v5 defense results (Sections 7.2-7.3). It is not
+2026-12-05) with the claim map of Section 1, Figures 3-5 and the v5 defense results (Section 7, defenses). It is not
 final: `OWNER_REVIEW.md` lists what needs the owner. It contains no new numbers. Sections 1-7 quote `reports/cia_v4_paper_tables.md` (Q2), `results/cia_v4/sampling/WRITEUP.md` (Q3),
 `research/cia_roadmap_v4/SUMMARY.md` or `research/cia_roadmap_v4/RESULTS_HANDOFF.md`; Section 8 quotes the committed v5
 reports `reports/cia_v5_x1_dispersion_inflation.md` and `reports/cia_v5_x2_canary_audit.md`. `check_numbers.py` verifies
@@ -412,7 +412,7 @@ reduces leakage at matched accuracy, and only while its schedule stays secret.
 - Related work and citations; author list; venue format.
 - Settings table (Section 3) from the v2/v3 reports.
 - Whether to include the analytic Gaussian model of schedule inference as a figure (`tables/z1_analytic_model.csv`).
-- v5 results are in Sections 7.2-7.3 and 8 (draft 2). Open decisions and review points: `OWNER_REVIEW.md`.
+- v5 results are in Section 7 (defenses) and Section 8 (draft 2). Open decisions and review points: `OWNER_REVIEW.md`.
 - v6 results (L1: LSMA on CIFAR-10 and a rare-class panel; A1: the attack in the 3-client setting, stealth, repair (b))
   enter this draft when their reports are committed. The standalone attack paper is a separate draft
   (`research/cia_attack_paper_draft/`).
