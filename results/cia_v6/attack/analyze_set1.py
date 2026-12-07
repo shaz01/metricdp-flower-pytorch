@@ -18,7 +18,6 @@ from experiments.cia.audit_attacks import (
     calibrated_scores, pair_jackknife, pair_jackknife_difference, roc_auc, tpr_at_fpr,
 )
 from results.cia_v3.paper_setting import analyze as p1
-from results.cia_v6.cross_silo.c1_0 import noise_std_by_round
 
 HERE = Path(__file__).resolve().parent
 P1_RUNS = p1.REPO / "results/cia_v3/paper_setting/results"
@@ -26,6 +25,16 @@ A1_RUNS = HERE / "paper_setting" / "results"
 PAIRS = {"mpinf-z0.01": "mp-z0.01", "mpinf-z0.024": "mp-z0.024",
          "mpclipinf-z0.01": "mp-z0.01", "mpclipinf-z0.024": "mp-z0.024"}
 WITHIN = 0.02
+PARAMETERS = 6_517_476  # dp-parameter-count of the paper CNN (as C1-0)
+
+
+def noise_std_by_round(worlds):
+    """Realised noise standard deviation per round (expected l2 norm / sqrt(parameters)); as C1-0."""
+    out = []
+    for folder, manifest in worlds:
+        metrics = json.loads((folder / f"{manifest['run_name']}.json").read_text())["train_metrics"]
+        out.append([metrics[str(r)].get("dp-expected-noise-l2-norm", 0.0) / np.sqrt(PARAMETERS) for r in p1.ROUNDS])
+    return np.array(out)
 
 
 def summarize(root, config):
