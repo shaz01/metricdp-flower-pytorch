@@ -62,3 +62,12 @@ Started 2026-12-06. Threat model T-C throughout: results stand apart from every 
 
 - 2026-12-06: worktree opened; inflation options added to the 3-client runner (9 tests pass); 3-round smoke run of the
   attacked 3-client setting works (distance 22 against 2 unattacked pair distances; diagnostics logged).
+
+## Log 2026-12-07: stealth pilot result and a recorded deviation
+
+Pilot (replicate 0, metric privacy 2x, 50 rounds; `stealth_lambda.json`): maximum d_t / honest median is 2.88 (lambda 2), 3.36 (2.5), 3.84 (3), 4.34
+(3.5); the share of rounds within the decision-6 limit of 3 is 1.00, 0.36, 0, 0. My own pre-set margin (maximum <= 2.8) is met by none, so the
+script escalated. Decision 6 itself (d_t <= 3x the honest median) is met in every pilot round only by lambda = 2. **Deviation:** I use lambda = 2, the
+smallest tested and the only value inside decision 6's limit, and drop the 2.8 margin (an own buffer, not a roadmap rule). Other replicates may
+exceed 3 in some rounds; the report states the per-run compliance share (`stealth.compliance`) and does not call the attack stealthy where it is below 1.
+Gate rules and attackers are unchanged. See ESCALATION.md.
