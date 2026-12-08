@@ -113,3 +113,7 @@ Gate rules and attackers are unchanged. See ESCALATION.md.
   0.130, 0.172, 0.251 and 0.426 at nominal mu 0.5, 1, 2 and 4 (vanilla 0.912), because the fixed denominator N = 6 with 2-5 active clients makes formal noise expensive; matched accuracy needs levels that
   reach the accuracy range between 0.43 and 0.91. Added levels mu 8, 16, 32, 64 for both mechanisms (levels above 8 reuse B4's mu = 8 selection), 4,096 more runs; the targets are then fixed from global DP's
   accuracy curve only: the accuracy at mu 8 and at mu 16. Gate unchanged.
+- 2026-12-08, amendment 2 to item 7 (after the passive analysis `small_head_analysis.json`, before any attacked run): the attack itself is run on the same panel so the small-federation evidence is an attack result and not
+  only a baseline. The background client (client 5, always active, present in both worlds) is the T-C attacker; metric privacy at nominal mu 4, 8, 16 with lambda 2 (stealth-sized) and lambda 10, inflating every round, 512 replicates
+  each: 3,072 runs. Metrics: AUC, noise ratio and attacked minus the unattacked metric-privacy twin (pair jackknife 97.5%) at the same level, with accuracy. Reported, no gate. The attacked runs share replicate seeds with their twins
+  (same design, same seeds), so the attack is the only difference.

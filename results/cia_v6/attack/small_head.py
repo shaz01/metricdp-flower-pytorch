@@ -34,9 +34,12 @@ class Job:
     mechanism: str
     level: float
     replicate: int
+    lam: float = 0.0  # > 0: metric privacy with the background client inflating (threat model T-C)
 
     @property
     def config(self) -> str:
+        if self.lam:
+            return f"mpinf{self.lam:g}-mu{self.level:g}"
         return "vanilla" if self.mechanism == "vanilla" else f"{self.mechanism}-mu{self.level:g}"
 
     @property
@@ -47,6 +50,13 @@ class Job:
 def jobs() -> list[Job]:
     configs = [("vanilla", 0.0)] + [(m, lv) for m in MECHANISMS for lv in LEVELS]
     return [Job(m, lv, j) for m, lv in configs for j in range(REPLICATES)]
+
+
+ATTACK_LAMBDAS, ATTACK_LEVELS = (2.0, 10.0), (4.0, 8.0, 16.0)  # amendment 2 (STATE.md)
+
+
+def attack_jobs() -> list[Job]:
+    return [Job("mp", lv, j, lam) for lam in ATTACK_LAMBDAS for lv in ATTACK_LEVELS for j in range(REPLICATES)]
 
 
 def design() -> np.ndarray:
@@ -111,6 +121,9 @@ def execute(job: Job) -> str:
                         noise_multiplier=fc.noise_multiplier(job.mechanism, job.level), num_slots=CLIENTS)
     client_seed, noise_seed = replicate_seeds(job.replicate)
     options = {"calibration": "metric"} if job.mechanism == "mp" else {}
+    if job.lam:
+        options["adversary"] = {"client": BACKGROUND, "lambda": job.lam, "mode": "always",
+                                "seed": int(np.random.SeedSequence([client_seed, 7]).generate_state(1)[0])}
     out = run(fed["head"], fed["public"].theta, fed["train"], config, client_seed=client_seed, noise_seed=noise_seed,
               active=active, evaluate={"server_test": fed["server_test"]}, record_thetas=True, **options)
     head = fed["head"]
@@ -118,8 +131,8 @@ def execute(job: Job) -> str:
     scale = audit._scale(48, fc.PUBLIC_SIZE)  # the public standardizer of the evaluation layout
     thetas = [fed["public"].theta, *out["thetas"]]
     losses = [[head.loss_and_grad(t, scale(train_x[s]), train_y[s])[0] for t in thetas] for s in ctx["shadows"]]
-    record = {"job": {"mechanism": job.mechanism, "level": job.level, "replicate": job.replicate}, "config_key": job.config,
-              "membership": member.astype(int).tolist(), "active": active, "config": config.as_dict(), "shadow_losses": losses,
+    record = {"job": {"mechanism": job.mechanism, "level": job.level, "replicate": job.replicate, "lambda": job.lam}, "config_key": job.config,
+              "membership": member.astype(int).tolist(), "active": active, "config": config.as_dict(), "lambda": job.lam, "shadow_losses": losses,
               "final_server_test": out["accuracy"]["server_test"][-1], "noise_std": out["noise_std"],
               "noise_std_by_round": out.get("noise_std_by_round"), "distance_by_round": out.get("distance_by_round"),
               "seconds": round(time.time() - started, 2)}
@@ -153,7 +166,7 @@ def targets() -> dict:
 def analyze() -> dict:
     from scipy.stats import norm
 
-    from experiments.cia.audit_attacks import GATE_LEVEL, pair_jackknife, roc_auc, tpr_at_fpr
+    from experiments.cia.audit_attacks import GATE_LEVEL, pair_jackknife, pair_jackknife_difference, roc_auc, tpr_at_fpr
 
     tgt = json.loads((HERE / "small_head_targets.json").read_text())["targets"]
     data = {"vanilla": load("vanilla")}
@@ -181,7 +194,20 @@ def analyze() -> dict:
                                "reference_auc": f, **g, "two_way": r["two_way"],
                                "dprime_ratio": (norm.ppf(m) / norm.ppf(f) if f == f and m == m and f >= 0.55 else None),
                                "equivalent_within_0.03": bool(g["low"] >= -0.03 and g["high"] <= 0.03) if g["low"] == g["low"] else None}
-    out = {"vanilla_auc": levels["vanilla"]["auc"], "vanilla_ok": bool(levels["vanilla"]["auc"][0] >= 0.65), "levels": levels,
+    attacked = {}
+    for lam in ATTACK_LAMBDAS:
+        for lv in ATTACK_LEVELS:
+            c = f"mpinf{lam:g}-mu{lv:g}"
+            if len(list(RUNS.glob(f"{c}_r*.json"))) != REPLICATES:
+                continue
+            d = load(c)
+            iv = pair_jackknife(d["scores"], d["member"], roc_auc, level=GATE_LEVEL)
+            twin = data[f"mp-mu{lv:g}"]
+            diff = pair_jackknife_difference(d["scores"], d["member"], twin["scores"], twin["member"], roc_auc, level=GATE_LEVEL)
+            attacked[c] = {"accuracy": float(d["accuracy"].mean()), "unattacked_accuracy": float(twin["accuracy"].mean()),
+                           "auc": [iv.estimate, iv.low, iv.high], "attacked_minus_unattacked": [diff.estimate, diff.low, diff.high],
+                           "noise_ratio": d["mean_noise_std"] / twin["mean_noise_std"]}
+    out = {"attacked": attacked, "vanilla_auc": levels["vanilla"]["auc"], "vanilla_ok": bool(levels["vanilla"]["auc"][0] >= 0.65), "levels": levels,
            "targets": tgt, "matched_mp_minus_gdp": matched}
     (HERE / "small_head_analysis.json").write_text(json.dumps(out, indent=1, allow_nan=True, default=float) + "\n")
     return out
@@ -192,11 +218,12 @@ if __name__ == "__main__":
     sub = ap.add_subparsers(dest="command", required=True)
     r = sub.add_parser("run"); r.add_argument("--workers", type=int, default=12)
     r.add_argument("--limit", type=int, default=0)
+    r.add_argument("--attack", action="store_true", help="the attacked arms (amendment 2)")
     sub.add_parser("targets"); sub.add_parser("analyze")
     a = ap.parse_args()
     if a.command == "run":
         RUNS.mkdir(parents=True, exist_ok=True)
-        todo = [j for j in jobs() if not j.path.exists()]
+        todo = [j for j in (attack_jobs() if a.attack else jobs()) if not j.path.exists()]
         todo = todo[:a.limit] if a.limit else todo
         print(json.dumps({"jobs": len(jobs()), "pending": len(todo)}), flush=True)
         with ProcessPoolExecutor(max_workers=a.workers) as pool:
