@@ -83,3 +83,15 @@ Gate rules and attackers are unchanged. See ESCALATION.md.
 - **Attackers and metrics.** X2's all-iterates estimator and final-model estimate, `mu_hat` and epsilon at `delta = 1e-5`, accuracy; validation first: X2's analysis reproduces its committed unattacked numbers.
 - **Rule.** Reported, no gate (as X2): empirical `mu` with and without the attack, and the ratio. Cap 6 GPU-h for items 6 and 7 together.
 - **Files.** `results/cia_v6/attack/canary_under_attack.py` (analysis), run data `results/cia_v6/attack/results/`, report section in `reports/cia_v6_a1_attack.md`.
+
+## Log 2026-12-08: version 1.1 item 5 (lambda dose-response on the head, CPU), written before any run
+
+- **Hypothesis.** On the frozen head the noise cut grows with lambda (X1: lambda 10 cuts the noise about 4-5 times and lifts the mu = 2 AUC from 0.631 to 0.810); the dose-response is
+  monotone and saturating, and the stealth-limit lambda (about 2) buys a fraction of it.
+- **Design.** P5's design exactly as X1's head stage (`results/cia_v5/dispersion_inflation/head.py`: 48 clients, 32 replicates, complementary pairs, P5 seeds), metric privacy at mu 2 and 4,
+  arms `mpinf` (always) and `mpalt` (alternate rounds), lambda in {2, 5, 20} new plus X1's lambda 10 (committed), 384 new runs. Seeds are the committed replicate seeds; the attacker's
+  direction seed is derived from the replicate's client seed, so no randomness is shared between worlds beyond the design's. Output `results/cia_v6/attack/dose_response/<lambda>/`.
+- **Attackers and metrics.** The same calibrated shadow-loss attacker; AUC with pair jackknife 97.5%; noise std and mean `d_t` ratio against unattacked metric privacy; the 3x line is where the mean
+  `d_t` ratio exceeds 3 (the stealth limit's proxy on the head, where the honest median is not logged). Reproduction first: X1's head numbers (P5's `gdp-mu2` 0.639, unattacked `mp-mu2` 0.631, `mpinf-mu2` 0.810).
+- **Rule.** Reported, no gate.
+- **Files.** `results/cia_v6/attack/dose_response.py`, `results/cia_v6/attack/dose_response/`, `results/cia_v6/attack/dose_response_analysis.json`, tables, report section.
