@@ -109,3 +109,7 @@ Gate rules and attackers are unchanged. See ESCALATION.md.
   matched-accuracy difference (metric privacy minus global DP) with `formal_cia.matched` at two targets fixed from global DP's accuracy curve only (its accuracies at mu 2 and mu 1, computed before any attack score); `d'` ratio where the reference AUC is at least 0.55; the equivalence reading at +-0.03.
 - **Gate rule (fixed before any run, from DESIGN.md Section 6).** Vanilla attacker AUC at least 0.65, else "attacker blind, stop"; reference AUC at the target at most 0.95, else "saturated, not testable"; metric privacy minus global DP at matched accuracy by the 97.5% pair jackknife; equivalence if the interval lies in +-0.03.
 - **Files.** `results/cia_v6/attack/small_head.py`, `results/cia_v6/attack/small_head/` (runs), `small_head_analysis.json`, tests, report section.
+- 2026-12-08, amendment 1 to item 7 (before any attack score beyond the vanilla gate check, which passed: vanilla AUC 0.939 [0.927, 0.951]): global DP's mean final accuracy on this panel is
+  0.130, 0.172, 0.251 and 0.426 at nominal mu 0.5, 1, 2 and 4 (vanilla 0.912), because the fixed denominator N = 6 with 2-5 active clients makes formal noise expensive; matched accuracy needs levels that
+  reach the accuracy range between 0.43 and 0.91. Added levels mu 8, 16, 32, 64 for both mechanisms (levels above 8 reuse B4's mu = 8 selection), 4,096 more runs; the targets are then fixed from global DP's
+  accuracy curve only: the accuracy at mu 8 and at mu 16. Gate unchanged.

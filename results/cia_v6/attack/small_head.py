@@ -24,7 +24,7 @@ RUNS = HERE / "small_head"
 CLIENTS, CANDIDATES, BACKGROUND = 6, 5, 5  # clients 0-4 are candidates, client 5 is always active
 REPLICATES = 512
 DESIGN_SEED = 20261208
-LEVELS = (0.5, 1.0, 2.0, 4.0)
+LEVELS = (0.5, 1.0, 2.0, 4.0, 8.0, 16.0, 32.0, 64.0)  # amendment 1 (STATE.md): the head's accuracy collapses below mu 8 at 6 clients
 MECHANISMS = ("gdp", "mp")
 runner.SPLIT_FACTOR.setdefault(CLIENTS, 1)
 
@@ -102,7 +102,7 @@ def execute(job: Job) -> str:
     started = time.time()
     ctx = context()
     fed = ctx["fed"]
-    chosen = fc.selection(48, job.mechanism, job.level)  # B4's public selection (no tuning on this panel)
+    chosen = fc.selection(48, job.mechanism, min(job.level, 8.0))  # B4's public selection (levels above 8 take mu 8's); no tuning on this panel
     member = ctx["design"][:, job.replicate]
     active = [c for c in range(CANDIDATES) if member[c]] + [BACKGROUND]
     clip = chosen["clip_multiplier"] * runner.base_clip(CLIENTS, chosen["local_epochs"], chosen["local_lr"], fc.PUBLIC_SIZE)
@@ -144,7 +144,7 @@ def targets() -> dict:
     """Matched-accuracy targets from global DP's accuracy curve only (computed before any attack score)."""
     acc = {f"gdp-mu{lv:g}": float(np.mean([json.loads(p.read_text())["final_server_test"] for p in RUNS.glob(f"gdp-mu{lv:g}_r*.json")]))
            for lv in LEVELS}
-    out = {"gdp_accuracy": acc, "targets": [round(acc["gdp-mu2"], 3), round(acc["gdp-mu1"], 3)],
+    out = {"gdp_accuracy": acc, "targets": [round(acc["gdp-mu8"], 3), round(acc["gdp-mu16"], 3)],
            "note": "from final_server_test only, before any attack score"}
     (HERE / "small_head_targets.json").write_text(json.dumps(out, indent=1) + "\n")
     return out
