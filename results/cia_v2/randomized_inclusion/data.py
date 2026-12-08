@@ -32,6 +32,10 @@ def base_module(alpha, partition_seed=None, dataset="eurosat", cache_dir=None):
         from results.cia_v5.premise.data import FeatureSkewEuroSAT
 
         return FeatureSkewEuroSAT(alpha, partition_seed=partition_seed, cache_dir=cache_dir)
+    if dataset == "femnist":  # v6 item 10: writers as clients (natural feature skew)
+        from results.cia_v6.femnist.data import base_module as femnist
+
+        return femnist(partition_seed=partition_seed, cache_dir=cache_dir)
     if dataset != "eurosat":
         raise ValueError(f"unknown dataset {dataset!r}")
     return DirichletEuroSAT(alpha, partition_seed=partition_seed, cache_dir=cache_dir)

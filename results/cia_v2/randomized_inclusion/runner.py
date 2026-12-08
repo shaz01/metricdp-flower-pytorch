@@ -99,6 +99,14 @@ CIFAR10_CANDIDATES = CIFAR10_TOP_DECILE + (24, 11, 16, 37, 5, 23, 2, 1, 17, 3, 6
                                            19, 9, 20, 41, 33)
 
 
+# FEMNIST by writer (roadmap v6 version 1.1, item 10). Fixed before any run from the seed-42 writer layout
+# (results.cia_v6.femnist.data.partition_summary()): top decile 30 (405 records), 15 (394), 46 (393), 21 (360), 10 (350);
+# then 27 by size quantile (select_candidates), 137 to 327 records.
+FEMNIST_TOP_DECILE = (30, 15, 46, 21, 10)
+FEMNIST_CANDIDATES = FEMNIST_TOP_DECILE + (25, 39, 8, 35, 1, 29, 34, 43, 31, 17, 47, 40, 6, 12, 14, 45, 9, 41, 11, 23, 22,
+                                           13, 3, 0, 2, 38, 19)
+
+
 CANARY_UNOBSERVED = 200  # v5 X2
 CANARY_SEED = 2026120406  # v5 X2: public to the auditor, separate from every noise seed
 
@@ -135,6 +143,10 @@ PROFILES = {
                                    SHADOW_FRACTION, (MEDIAN_QUANTILE, MEDIAN_QUANTILE_MIN, MEDIAN_QUANTILE_MAX)),
     "cifar10": DatasetProfile("cifar10", DATA_MODULE, "experiments.reproduce.cifar10_cnn:create_model", HYPERPARAMS,
                               CIFAR10_TOP_DECILE, CIFAR10_CANDIDATES, SHADOW_FRACTION,
+                              (MEDIAN_QUANTILE, MEDIAN_QUANTILE_MIN, MEDIAN_QUANTILE_MAX)),
+    # v6 item 10: EuroSAT's hyperparameters and shadow fraction; writers are the clients (alpha is unused).
+    "femnist": DatasetProfile("femnist", DATA_MODULE, "experiments.reproduce.femnist_cnn:create_model", HYPERPARAMS,
+                              FEMNIST_TOP_DECILE, FEMNIST_CANDIDATES, SHADOW_FRACTION,
                               (MEDIAN_QUANTILE, MEDIAN_QUANTILE_MIN, MEDIAN_QUANTILE_MAX)),
 }
 
