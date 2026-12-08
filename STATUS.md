@@ -18,11 +18,11 @@ granularity — see `AGENTS.md`'s "Working across machines" section.
 
 ## Active work
 
-**CIA roadmap v6 (approved 2026-12-06; `research/cia_roadmap_v6/ROADMAP.md`) is running** (Agent L, CUDA laptop, tmux `cia-v6`; nothing merged into `master`).
-Packages and branches: W2 audit-paper finish `docs/cia-paper-finish` (claim map, Figures 3-5, `OWNER_REVIEW.md`: done, updated when L1/A1 land);
-C1-0 cross-silo memo `feature/cia-v6-cross-silo` (done: outcome (b), not measurable with the attackers built, C1 GPU screen does not open);
-L1 LSMA on fixed features `feature/cia-v6-lsma-fixed` (CPU; reproduction passed; rare-class panel running, CIFAR-10 panel after feature extraction);
-A1 attack paper cut-down set `feature/cia-v6-attack` (GPU; set 1, the 3-client Alzheimer attack, running); R4 handoff `docs/cia-v6-handoff` last.
+**CIA roadmap v6 (approved 2026-12-06, version 1.1 with items 1-10 on 2026-12-08; `research/cia_roadmap_v6/ROADMAP.md`) is running** (Agent L, CUDA laptop, tmux `cia-v6`; nothing merged into `master`).
+Packages and branches: W2 audit paper `docs/cia-paper-finish` (done incl. v1.1 items 1-4: equivalence margin 0.03, analytic why, pitfall framing, new title; `OWNER_REVIEW.md` still to update);
+C1-0 `feature/cia-v6-cross-silo` (done: outcome (b)); L1 `feature/cia-v6-lsma-fixed` (done: gate passes at CIFAR-10 0.743, fails at 0.572 and on the rare-class panel);
+A1 attack paper `feature/cia-v6-attack` (sets 1-3, items 5-8 and item 6 done and reported; draft `docs/cia-attack-paper-draft`); `feature/cia-v6-attack-r64` (item 9, R=64, GPU running, about 40 h);
+`feature/cia-v6-femnist` (item 10, queued behind R=64); R4 handoff `docs/cia-v6-handoff` last; `~/cia-laptop/v6/OWNER_SUMMARY.md` when all are done.
 
 **CIA roadmap v5 is complete and merged (2026-12-06; `research/cia_roadmap_v5/ROADMAP.md` Section 10 decisions 1-5).** No programme
 is open. One agent (Agent L, CUDA laptop) ran every package in about two days. Results, every number checked:
@@ -293,8 +293,7 @@ found during the redo). After that, Phase 2 (mechanism redesign) is the next maj
 
 | Machine | Job | Branch | Log |
 |---|---|---|---|
-| CUDA laptop (GPU) | A1 set 1 (3-client Alzheimer, attacked metric privacy and repair (a), 160 runs), then sets 2-3 (EuroSAT) | feature/cia-v6-attack | ~/cia-laptop/v6/logs/a1_set1.log |
-| CUDA laptop (CPU) | L1 rare-class panel, then CIFAR-10 panel (tuning, 1,856 screen runs each) | feature/cia-v6-lsma-fixed | ~/cia-laptop/v6/logs/l1_eurosat_rare.log |
+| CUDA laptop (GPU) | A1 item 9: R=64 on EuroSAT (192 runs, replicates 32-63 of six configs), then item 10 FEMNIST by writer | feature/cia-v6-attack-r64, feature/cia-v6-femnist | ~/cia-laptop/v6/logs/a1_queue4.log, a1_queue5.log |
 
 **v5 (Agent L):** background jobs under `~/cia-laptop/v5/` (local), logs `~/cia-laptop/v5/logs/`.
 
