@@ -71,3 +71,15 @@ script escalated. Decision 6 itself (d_t <= 3x the honest median) is met in ever
 smallest tested and the only value inside decision 6's limit, and drop the 2.8 margin (an own buffer, not a roadmap rule). Other replicates may
 exceed 3 in some rounds; the report states the per-run compliance share (`stealth.compliance`) and does not call the attack stealthy where it is below 1.
 Gate rules and attackers are unchanged. See ESCALATION.md.
+
+## Log 2026-12-08: version 1.1 item 6 (canary audit under attack), written before any run
+
+- **Hypothesis.** The attacker's dispersion inflation (lambda = 10) lowers the noise actually deployed, so X2's one-shot canary estimator should measure a larger empirical `mu` than
+  on the unattacked twin runs; with canaries kept out of `d_t` (X2's default) the estimator sees the attacked noise level.
+- **Design.** X2's design and tooling (P3 EuroSAT design, `design_seed = 2`, 48 slots, 32 active; `k = 100` observed and 200 unobserved canaries, canary seed fixed and public, independent of
+  training and noise streams; no private randomness shared between worlds): metric privacy at 1x and 2x with the lambda = 10 attacker (always) and canaries excluded from `d_t`,
+  replicates 0-2 (the three seeds), `--checkpoint-every 50`; configs `a1-canary-inf-r1x`, `a1-canary-inf-r2x` (6 runs, about 1 GPU-h). Reference: X2's committed unattacked runs
+  (`x2-mp-r1x`, `x2-mp-r2x`, same seeds; and global DP at the same levels).
+- **Attackers and metrics.** X2's all-iterates estimator and final-model estimate, `mu_hat` and epsilon at `delta = 1e-5`, accuracy; validation first: X2's analysis reproduces its committed unattacked numbers.
+- **Rule.** Reported, no gate (as X2): empirical `mu` with and without the attack, and the ratio. Cap 6 GPU-h for items 6 and 7 together.
+- **Files.** `results/cia_v6/attack/canary_under_attack.py` (analysis), run data `results/cia_v6/attack/results/`, report section in `reports/cia_v6_a1_attack.md`.
