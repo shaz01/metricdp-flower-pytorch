@@ -95,3 +95,17 @@ Gate rules and attackers are unchanged. See ESCALATION.md.
   `d_t` ratio exceeds 3 (the stealth limit's proxy on the head, where the honest median is not logged). Reproduction first: X1's head numbers (P5's `gdp-mu2` 0.639, unattacked `mp-mu2` 0.631, `mpinf-mu2` 0.810).
 - **Rule.** Reported, no gate.
 - **Files.** `results/cia_v6/attack/dose_response.py`, `results/cia_v6/attack/dose_response/`, `results/cia_v6/attack/dose_response_analysis.json`, tables, report section.
+
+## Log 2026-12-08: version 1.1 item 7 (small-federation head screen, CPU), written before any run
+
+- **Hypothesis.** The cross-silo question C1-0 could not measure (does metric privacy leak like global DP in a federation of 3-6 organizations?) is measurable on the frozen head, where the loss attacker is not saturated
+  and 256 complementary pairs are affordable. Expected: metric privacy equals global DP at matched accuracy (A-3), with the noise-level channel (A-4) visible at this size.
+- **Design.** EuroSAT frozen head (ResNet-18 ImageNet features, as P5/S1), **6 clients: 5 candidates plus one always-active background client; fixed public denominator N = 6** (so the noise-level channel is metric
+  privacy's own and the active count is not revealed by the denominator). Dirichlet 0.3 layout seed 42 (B4's evaluation layout seed), 10 rounds, B4's public hyperparameter selection at 48 clients (`formal_cia.selection`) with the clip
+  base recomputed on the public tuning layout for 6 clients (`runner.base_clip(6, ...)`), 20 public images. R = 512 replicates = 256 complementary pairs over the 5 candidates
+  (each candidate IN in exactly half; the background client always in; design seed 20261208); global DP and metric privacy at nominal mu 0.5, 1, 2, 4 plus vanilla: 9 configurations x 512 = 4,608 runs (about 2 s each).
+  **No private randomness is shared between worlds**: a candidate's IN and OUT trials come from different replicates with independent client and noise seeds (`SeedSequence([design seed, replicate])`).
+- **Attackers and metrics.** The calibrated shadow-loss attacker (10% of each candidate's training records as its shadow set, as audit.panel) over the 11 released heads; AUC with the pair jackknife at 97.5%;
+  matched-accuracy difference (metric privacy minus global DP) with `formal_cia.matched` at two targets fixed from global DP's accuracy curve only (its accuracies at mu 2 and mu 1, computed before any attack score); `d'` ratio where the reference AUC is at least 0.55; the equivalence reading at +-0.03.
+- **Gate rule (fixed before any run, from DESIGN.md Section 6).** Vanilla attacker AUC at least 0.65, else "attacker blind, stop"; reference AUC at the target at most 0.95, else "saturated, not testable"; metric privacy minus global DP at matched accuracy by the 97.5% pair jackknife; equivalence if the interval lies in +-0.03.
+- **Files.** `results/cia_v6/attack/small_head.py`, `results/cia_v6/attack/small_head/` (runs), `small_head_analysis.json`, tests, report section.
