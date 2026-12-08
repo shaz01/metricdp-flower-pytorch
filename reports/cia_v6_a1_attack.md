@@ -71,3 +71,19 @@ runs. Reproduction first: P5's global DP mu 2 AUC 0.639 (passes) and X1's lambda
 **Reading.** The effect is monotone and saturating in lambda: the noise falls roughly as 1/lambda (0.72, 0.40, 0.22, 0.11 at mu 2) and the AUC rises from the unattacked 0.631 to 0.864 at lambda 20.
 Inside the 3x line (distance ratio at most 3: lambda 5 or less always-on, lambda 5 alternate; alternate stays inside to lambda 5 at mu 2) the gain is already large on the head: lambda 5 always-on gives 0.753 at mu 2 (+0.122) with
 the noise at 0.40. Alternate rounds are weaker here in AUC (0.747 against 0.810 at lambda 10) because half the rounds keep honest noise, but weaker also in noise cut (0.64).
+
+## Item 7: small-federation head screen (6 clients, 4,608 + 4,096 CPU runs)
+
+Design and gate: `STATE.md` (item 7 and its amendment). EuroSAT frozen head, 5 candidates plus one always-active background client, fixed denominator `N` = 6, 512 replicates = 256 complementary pairs,
+global DP and metric privacy at nominal `mu` 0.5 to 64, vanilla. Targets fixed from global DP's accuracy only (0.619 at `mu` 8, 0.807 at `mu` 16). Vanilla attacker AUC 0.939 [0.927, 0.951] (gate: at least 0.65, passes).
+Global DP's accuracy collapses below `mu` 8 at this size (0.130, 0.172, 0.251, 0.428 at `mu` 0.5-4; 0.619 at 8; vanilla 0.912), which is why the levels were extended (recorded amendment).
+
+| Target accuracy | Metric privacy AUC | Global DP AUC | Metric privacy - global DP [97.5%] | Two-way bootstrap | `d'` ratio | Within +-0.03 |
+|---|---|---|---|---|---|---|
+| 0.619 | 0.851 | 0.844 | +0.007 [+0.002, +0.012] | [-0.019, +0.039] | 1.03 | yes (jackknife); bootstrap reaches +0.039 |
+| 0.807 | 0.894 | 0.907 | -0.013 [-0.017, -0.009] | [-0.042, +0.038] | 0.942 | yes (jackknife); bootstrap reaches +-0.04 |
+
+**Reading.** At 6 clients, with 256 pairs, the matched-accuracy difference is within +-0.03 by the pair jackknife at both targets: metric privacy leaks like global DP (`d'` ratios 1.03 and 0.942).
+This is A-3 at a small federation on a non-saturated instrument, the measurement C1-0 could not make. The more conservative two-way bootstrap interval is wider than +-0.03 at both targets, so the equivalence
+statement is on the pair-jackknife interval, the project's primary statistic. At equal nominal `mu` metric privacy reaches higher accuracy than global DP at 6 clients (0.549 against 0.251 at `mu` 2): its distance-calibrated noise
+is much smaller there (0.124 against 0.336 mean noise std), which is also why the matched-accuracy comparison, not the nominal level, is the fair one. Table: all per-level AUCs are in `small_head_analysis.json`.
