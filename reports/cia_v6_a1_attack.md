@@ -42,3 +42,32 @@ the script escalated and I continued with lambda 2 (`ESCALATION.md`). Stealth wa
 twin; 0.78-0.80 alternating) and mostly buys accuracy (+0.074 at 2x always); the leakage gain over the unattacked twin is small at 2x (+0.024 and +0.027, intervals just above 0) and not
 detectable at 4x. Because lambda 2 is the only lambda tested inside the stealth limit, this says nothing about an unconstrained attacker (lambda = 10, X1) and
 the intermediate lambdas 1.5-2 were not run.
+
+## Item 5: lambda dose-response on the frozen head (384 new runs, CPU)
+
+P5's design exactly as X1's head stage (48 clients, 32 replicates). Metric privacy at mu 2 and 4; inflating every round (`mpinf`) or in alternate rounds (`mpalt`); lambda 2, 5, 20 new, lambda 10 is X1's committed
+runs. Reproduction first: P5's global DP mu 2 AUC 0.639 (passes) and X1's lambda-10 head numbers (0.810 at mu 2, same loader). Unattacked metric privacy: AUC 0.631 (mu 2), 0.708 (mu 4). Tables:
+`results/cia_v6/attack/tables/dose_response.csv`. Distance ratio = mean `d_t` against unattacked metric privacy (the proxy for the 3x stealth line on the head, where the honest median is not logged).
+
+| Arm | mu | lambda | AUC [97.5%] | Noise / unattacked | `d_t` ratio |
+|---|---|---|---|---|---|
+| always | 2 | 2 | 0.677 [0.638, 0.716] | 0.721 | 1.41 |
+| always | 2 | 5 | 0.753 [0.721, 0.784] | 0.397 | 2.62 |
+| always | 2 | 10 | 0.810 [0.783, 0.836] | 0.215 | 4.89 |
+| always | 2 | 20 | 0.864 [0.845, 0.883] | 0.110 | 9.60 |
+| alternate | 2 | 2 | 0.655 [0.615, 0.696] | 0.862 | 1.24 |
+| alternate | 2 | 5 | 0.710 [0.672, 0.749] | 0.718 | 1.97 |
+| alternate | 2 | 10 | 0.747 [0.714, 0.780] | 0.641 | 3.33 |
+| alternate | 2 | 20 | 0.767 [0.735, 0.799] | 0.598 | 6.12 |
+| always | 4 | 2 | 0.753 [0.721, 0.784] | 0.700 | 1.47 |
+| always | 4 | 5 | 0.814 [0.789, 0.840] | 0.363 | 2.87 |
+| always | 4 | 10 | 0.865 [0.846, 0.884] | 0.192 | 5.46 |
+| always | 4 | 20 | 0.894 [0.875, 0.913] | 0.097 | 10.78 |
+| alternate | 4 | 2 | 0.740 [0.709, 0.772] | 0.853 | 1.25 |
+| alternate | 4 | 5 | 0.784 [0.759, 0.810] | 0.697 | 2.01 |
+| alternate | 4 | 10 | 0.802 [0.778, 0.826] | 0.617 | 3.39 |
+| alternate | 4 | 20 | 0.806 [0.781, 0.830] | 0.573 | 6.23 |
+
+**Reading.** The effect is monotone and saturating in lambda: the noise falls roughly as 1/lambda (0.72, 0.40, 0.22, 0.11 at mu 2) and the AUC rises from the unattacked 0.631 to 0.864 at lambda 20.
+Inside the 3x line (distance ratio at most 3: lambda 5 or less always-on, lambda 5 alternate; alternate stays inside to lambda 5 at mu 2) the gain is already large on the head: lambda 5 always-on gives 0.753 at mu 2 (+0.122) with
+the noise at 0.40. Alternate rounds are weaker here in AUC (0.747 against 0.810 at lambda 10) because half the rounds keep honest noise, but weaker also in noise cut (0.64).
