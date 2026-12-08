@@ -1,6 +1,8 @@
-# One Participant Can Switch Off Metric Privacy's Noise: A Manipulation Attack on Data-Dependent DP Calibration in Federated Learning
+# One Participant Can Shrink Metric Privacy's Noise: A Manipulation Attack on Data-Dependent DP Calibration in Federated Learning
 
-*Draft 0 (roadmap v6, package A1, 2026-12-06), Agent L. Not final. Sections 1-4 quote committed v5 results
+*Title changed from "Switch Off" to "Shrink" (roadmap v6 version 1.1, item 8) until the R = 64 result resolves the pre-registered "removed" rule.*
+
+*Draft 1 (roadmap v6, package A1, 2026-12-08; draft 0 of 2026-12-06), Agent L. Not final. Sections 1-4 quote committed v5 results
 (`reports/cia_v5_x1_dispersion_inflation.md`, `research/cia_roadmap_v5/RESULTS_HANDOFF.md`); Sections 5-7 take the v6 A1
 results when their report is committed and are marked **[pending]** until then. `check_numbers.py` verifies that every
 decimal appears in a committed source. Author list, venue and related work are left for the owner. All results here
@@ -11,12 +13,11 @@ are threat model T-C (an active participant); none enters a passive comparison.*
 Metric privacy sets the server's Gaussian noise in federated learning from the largest pairwise distance between the
 clients' submitted models. That statistic is computed from client submissions, so a client can choose it. One
 participant that adds a large random vector to its model shrinks every client's noise; the server's clipping still
-bounds that participant's own influence, so the attack costs it nothing in standing. On a frozen-feature head the
+bounds that participant's own influence, so the attack costs it nothing in standing. The noise shrinks roughly as 1/lambda in the attacker's inflation factor. On a frozen-feature head the
 attack cuts the noise standard deviation about 4-5 times and raises the client-inference AUC from 0.631 to 0.810 at
 global-DP level `mu` = 2; on an EuroSAT CNN it cuts the noise to 15-18% of its configured level and lifts the AUC to
 0.719, vanilla federated averaging's level (0.723). Two repairs, measuring the distance on clipped models and
-replacing the maximum with a private median, neutralize the attack at a cost in accuracy. **[pending: the original
-paper's 3-client setting, a stealth variant, the repair on the CNN.]** The general lesson: a differential-privacy
+replacing the maximum with a private median, neutralize the attack at a cost in accuracy. The original paper's 3-client setting cannot show added leakage (the unattacked mechanism is already at the ceiling); under a stealth limit (`lambda` = 2) the attack is mild. **[pending: R = 64, the repair on the CNN, canary audit under attack.]** The general lesson: a differential-privacy
 mechanism whose noise is set from client data is manipulable by a client unless the statistic is bounded or privatized.
 
 ## 1. Introduction
@@ -28,8 +29,7 @@ global DP at equal accuracy. This paper asks the adversarial question: *what if 
 
 **Contributions.** (1) The attack: dispersion inflation, derived from the mechanism's code, needing no knowledge of other
 clients (Section 3). (2) Its measured effect on a frozen head, a CNN and **[pending]** the original paper's own
-3-client setting (Sections 4-5). (3) A stealth limit on the attacker and what it costs the attack **[pending]**
-(Section 6). (4) Two repairs, and the general rule for calibrations that depend on client data (Section 7).
+3-client setting (Sections 4-5). (3) A stealth limit on the attacker and what it costs the attack (Section 6). (4) Two repairs, and the general rule for calibrations that depend on client data (Section 7).
 
 ## 2. Mechanism and threat model
 
@@ -75,9 +75,33 @@ protection removed" (the interval of attacked minus vanilla above -0.02) is **no
 at vanilla, the lower bounds (-0.026, -0.031) fall just under -0.02. The design's curve is flat near vanilla (global DP
 at 1x to 4x spans AUC 0.670-0.720), which limits how far any attack can be told apart from "removed".
 
-## 5. The original paper's 3-client setting **[pending A1 set 1]**
+## 5. Dose-response and the original paper's 3-client setting
 
-## 6. A stealth limit **[pending A1 set 2]**
+**Dose-response on the frozen head** (48 clients, 32 replicates; 384 new runs). The noise falls roughly as `1/lambda`: at global DP `mu` = 2 level, inflating
+every round gives noise at 0.721, 0.397, 0.215 and 0.110 of its unattacked level at `lambda` = 2, 5, 10 and 20, and the AUC rises from the unattacked 0.631
+to 0.677, 0.753, 0.810 and 0.864. At `mu` = 4 the AUC goes from 0.708 to 0.753, 0.814, 0.865 and 0.894. Inflating in alternate rounds is weaker: 0.747 at `lambda` = 10 (`mu` = 2, noise at 0.641).
+The mean `d_t` ratio against unattacked metric privacy is 1.41, 2.62, 4.89 and 9.60 at `mu` = 2, so `lambda` = 5 stays inside a 3x outlier filter and already
+gives 0.753 at noise 0.397; `lambda` = 10 and above would be filtered.
+
+**The original paper's 3-client Alzheimer setting** (160 runs, `lambda` = 10). The inflation works mechanically: the noise falls to 0.118 and 0.134 of its unattacked level at `z` = 0.01 and 0.024.
+It cannot show added leakage, because unattacked metric privacy already leaks at the ceiling there (calibrated AUC 1.000 and 0.985, against vanilla 0.637), and even the repaired runs (noise 0.903 and 1.100)
+sit at 0.995 and 0.943. We report it as a mechanical demonstration and not as evidence about leakage; the small-federation evidence is the 3-5 client head screen below **[pending]**.
+
+## 6. A stealth limit
+
+A distance outlier filter (reject a round when `d_t` exceeds 3x the honest median) is the obvious server-side defense. The pilot (replicate 0, EuroSAT, 2x) gives a largest `d_t` ratio of 2.88 at `lambda` = 2, 3.36 at
+2.5, 3.84 at 3 and 4.34 at 3.5, so only `lambda` = 2 stays inside the limit; we used `lambda` = 2 (a deviation from the pre-set 2.8 safety margin, recorded in `ESCALATION.md`). Even then
+the attack is not stealthy in every run: the share of rounds within 3x is 0.991-0.996 and 26-29 of 32 runs are fully inside.
+
+| Config (`lambda` = 2) | AUC [97.5%] | vs unattacked twin | Noise / twin | Accuracy (twin) |
+|---|---|---|---|---|
+| always, 2x | 0.702 [0.646, 0.759] | +0.024 [+0.003, +0.045] | 0.556 | 0.752 (0.678) |
+| always, 4x | 0.668 [0.616, 0.719] | -0.018 [-0.047, +0.011] | 0.597 | 0.678 (0.606) |
+| alternate, 2x | 0.705 [0.654, 0.757] | +0.027 [+0.005, +0.049] | 0.783 | 0.698 (0.678) |
+| alternate, 4x | 0.677 [0.629, 0.726] | -0.008 [-0.037, +0.021] | 0.802 | 0.611 (0.606) |
+
+Under the stealth limit the attack roughly halves the noise and mostly buys accuracy (up to +0.074); the leakage gain is small at 2x and not detectable at 4x. The "removed" rule is not met in any of the four.
+**The stealth-constrained attack is therefore mild on the CNN; the unconstrained attack (Section 4) is the strong one**, and a server that filters outlier distances forces the attacker to the weaker regime.
 
 ## 7. Repairs and the general lesson
 
