@@ -12,7 +12,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 SOURCES = ["reports/cia_v4_paper_tables.md", "results/cia_v4/sampling/WRITEUP.md",
            "research/cia_roadmap_v4/SUMMARY.md", "research/cia_roadmap_v4/RESULTS_HANDOFF.md",
-           "research/cia_roadmap_v4/ANALYSIS.md", "research/cia_roadmap_v5/RESULTS_HANDOFF.md",
+           "research/cia_roadmap_v4/ANALYSIS.md", "research/cia_roadmap_v2/REVIEW.md", "research/cia_roadmap_v5/RESULTS_HANDOFF.md",
            "reports/cia_v5_s1_lsma_head.md", "reports/cia_v5_v1_release_policy.md",
            "reports/cia_v5_v2_secret_submodels.md", "reports/cia_v5_a0_attackers.md",
            "reports/cia_v3_p1_paper_setting.md"]

@@ -1,4 +1,6 @@
-# Metric Privacy Does Not Protect Clients Better Than Global DP: An Audit Against Client Inference in Federated Learning
+# Equal Accuracy, Equal Leakage: Auditing Metric Privacy Against Client Inference in Federated Learning
+
+*Working title; the owner picks the final title. Earlier working title: "Metric Privacy Does Not Protect Clients Better Than Global DP".*
 
 *Draft 2 (roadmap v6, package W2, 2026-12-06): draft 1 of 2026-12-04 (roadmap v5, package W1; Section 8 added
 2026-12-05) with the claim map of Section 1, Figures 3-5 and the v5 defense results (Section 7, defenses). It is not
@@ -11,11 +13,19 @@ for the owner.*
 ## Abstract
 
 Metric privacy calibrates the server's Gaussian noise in differentially private federated learning to the observed
-maximum distance between client models. It has been proposed as a way to protect individual clients at lower cost than
-global differential privacy (DP). We audit this claim against client inference, where an attacker decides from the
-released global models whether a given client took part in training. We use randomized-inclusion audits with
-complementary replicate pairs, a calibrated likelihood-ratio attacker, and a matched-accuracy statistic. That statistic
-compares mechanisms at equal model accuracy rather than at equal nominal privacy.
+maximum distance between client models, and has been proposed as a way to protect individual clients at lower cost than
+global differential privacy (DP). We audit that claim against client inference, where an attacker decides from the
+released global models whether a given client took part. Three claims:
+
+1. **The original claim fails in its own setting.** In the original paper's 3-client setting the target client is
+   identifiable under both mechanisms (calibrated AUC 0.973-1.000).
+2. **At matched accuracy metric privacy is equivalent to global DP.** Randomized-inclusion audits with complementary
+   replicate pairs, a calibrated likelihood-ratio attacker and a matched-accuracy statistic find differences within
+   +-0.03 AUC in the cells the design can resolve, on EuroSAT, CIFAR-10, a frozen-feature head and an 8-client federation.
+3. **An active participant can cut the noise.** One participant that inflates the spread of its model shrinks the noise
+   several-fold; measuring the spread on clipped models or with a private median repairs it at a cost in accuracy.
+
+The details follow as findings.
 
 **Finding 1.** At matched accuracy, metric privacy leaks like global DP. This holds:
 - on EuroSAT with a CNN, including an attacker that watches all 51 rounds (+0.008 [-0.010, +0.027] AUC at accuracy
@@ -115,6 +125,14 @@ it here.]
 
 ## 3. Audit methodology
 
+**A measurement pitfall that shaped the design.** In the repository's earlier measurements the IN and OUT trajectories
+of one seed ran the *same* server-side random sequence, so they drew the same DP noise: the realized-noise correlation between
+IN and OUT of one seed was 0.925 to 0.997 at 48 clients (median 0.984), against about 0 for different seeds
+(`research/cia_roadmap_v2/REVIEW.md`, Finding 1). Paired scores then cancel the noise, and the apparent finding that "leakage barely
+responds to noise" was partly an artifact of the pairing. Every comparison in this paper therefore uses independent seeds for the two
+worlds, which is what randomized inclusion with complementary pairs below provides. We believe this pitfall applies to any
+audit that compares a trajectory with and without a client under one seed.
+
 **Randomized inclusion.** In each replicate, each of 32 candidate clients is IN or OUT. Replicates come in
 complementary pairs `(2p, 2p + 1)`, so every candidate is IN in exactly one replicate of each pair. Each replicate has
 its own client, noise and sampling seeds. **No private randomness is shared between worlds**: a candidate's IN and OUT
@@ -162,15 +180,22 @@ right.
 
 **Table 1.** Metric privacy minus global DP at matched accuracy (negative = metric privacy leaks less).
 
-| Setting | Attacker | Target accuracy | Difference [97.5%] | `d'` ratio |
-|---|---|---|---|---|
-| EuroSAT | standard, 11 checkpoints | 0.740 | -0.000 [-0.019, +0.018] | 1.00 |
-| EuroSAT | standard, 11 checkpoints | 0.660 | +0.015 [-0.016, +0.045] | 1.09 |
-| EuroSAT | every round, 51 | 0.740 | +0.008 [-0.010, +0.027] | 1.04 |
-| EuroSAT | every round, 51 | 0.660 | +0.015 [+0.000, +0.030] | 1.09 |
-| CIFAR-10 | standard, 11 checkpoints | 0.547 | -0.002 [-0.008, +0.005] | 0.98 |
-| Frozen head, 48 clients | standard | 0.843 | +0.008 [-0.001, +0.017] | 1.06 |
-| Frozen head, 48 clients | standard | 0.714 | -0.005 [-0.015, +0.004] | 0.93 |
+| Setting | Attacker | Target accuracy | Difference [97.5%] | `d'` ratio | Within +-0.03? |
+|---|---|---|---|---|---|
+| EuroSAT | standard, 11 checkpoints | 0.740 | -0.000 [-0.019, +0.018] | 1.00 | yes |
+| EuroSAT | standard, 11 checkpoints | 0.660 | +0.015 [-0.016, +0.045] | 1.09 | no: inconclusive (upper bound +0.045) |
+| EuroSAT | every round, 51 | 0.740 | +0.008 [-0.010, +0.027] | 1.04 | yes |
+| EuroSAT | every round, 51 | 0.660 | +0.015 [+0.000, +0.030] | 1.09 | at the edge (upper bound +0.030) |
+| CIFAR-10 | standard, 11 checkpoints | 0.547 | -0.002 [-0.008, +0.005] | 0.98 | yes |
+| Frozen head, 48 clients | standard | 0.843 | +0.008 [-0.001, +0.017] | 1.06 | yes |
+| Frozen head, 48 clients | standard | 0.714 | -0.005 [-0.015, +0.004] | 0.93 | yes |
+
+**Equivalence reading.** The 0.03 AUC margin is the margin the v2-v4 gates fixed in advance (roadmap v6, Section 5); we state it here as the margin of an equivalence test: two mechanisms are *equivalent* in a
+cell if the 97.5% interval of their difference lies inside +-0.03. Five of the seven cells are equivalent. The
+0.660 cell under the standard attacker is inconclusive (its interval reaches +0.045), and the 0.660 every-round cell sits
+exactly at the edge (+0.015 [+0.000, +0.030]); both point towards metric privacy leaking slightly *more*, never less.
+No cell shows metric privacy better by more than the margin. The 8-client cells (+0.012 [-0.029, +0.053] and
++0.000 [-0.039, +0.039]) are inconclusive, not equivalent.
 
 **Reading.**
 - In every testable cell metric privacy is within a few hundredths of global DP. Its `d'` ratio is 0.93-1.09.
@@ -186,6 +211,20 @@ right.
 
 **Why.** At equal accuracy the released models carry the same information about a client. How the noise was calibrated
 does not change what the release contains.
+
+**An analytic reading (Gaussian model, `research/cia_roadmap_v4/ANALYSIS.md`).** Model one round's release as the clean
+aggregate plus Gaussian noise of standard deviation `sigma_t`, and a client as shifting the clean aggregate by at most its
+clipped contribution `Delta` (the same for both mechanisms). The Neyman-Pearson test between the worlds then has
+separability `d'_t = Delta / sigma_t` per round, and rounds add: `d'^2 = sum_t Delta^2 / sigma_t^2`. Accuracy, to first order, falls with the total
+noise energy `sum_t sigma_t^2`. For a fixed total noise energy `sum_t 1/sigma_t^2` is smallest when every `sigma_t` is equal
+(Cauchy-Schwarz: `sum 1/sigma_t^2 >= T^2 / sum sigma_t^2`). So a noise level that varies with the data, as metric privacy's does, can
+only match or exceed the leakage of constant noise (global DP) at equal noise energy, never fall below it; if the noise level is
+the *only* thing that differs, the matched difference is non-negative, and it is zero when the level barely varies. This is
+what the data show: metric privacy's `d'` ratio against global DP is 0.93-1.09, within the sampling error of the design. **Assumptions:**
+accuracy depends on the noise only through its energy; the clipped contribution `Delta` is equal in both mechanisms; the
+attacker's test is the optimal one, so a weaker attacker (ours) sees less. Where they fail (a mechanism that changes `Delta`,
+or the noise's direction, not just its level) the argument says nothing, which is why the subsampling and label-channel
+defenses of Section 7 are tested empirically.
 
 **Global DP's own frontier on EuroSAT.**
 - From 1x to 8x noise, the attack AUC falls by about 0.05 while accuracy falls from 0.786 to 0.543.
