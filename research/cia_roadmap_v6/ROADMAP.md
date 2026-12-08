@@ -108,8 +108,57 @@ Cumulative handoff v2-v6 in the format of v5's, every headline number checked.
 4. R4 last. Then Agent L writes `~/cia-laptop/v6/OWNER_SUMMARY.md` (outcomes with numbers, what waits on the owner,
    branches ready to merge, what the full attack-paper set would still cost).
 
+## 5. Version 1.1 additions (2026-12-08; Section 10 decision 2)
+
+Proposed after the first v6 results, to make both papers stronger. All pre-authorized under Section 10 decision 2, within
+their caps and under the same stop rules (decision 2 of Section 1). Order: the CPU items start now, beside A1's set 3;
+GPU items follow set 3 in the order below.
+
+### Audit paper (W2 additions; no GPU; branch `docs/cia-paper-finish`)
+1. **Formal equivalence margin.** Fix a margin of 0.03 AUC (stated in the paper as pre-registered by the v2-v4 gates) and
+   re-express every headline matched-accuracy comparison with an equivalence reading (interval inside +-0.03, or not), from
+   committed intervals only. The borderline comparison at 0.660 (+0.015 [+0.000, +0.030]) is reported as at the edge.
+2. **A short analytic "why".** Half a page from v4's Gaussian model (Z3): at equal effective noise the separability is equal,
+   so a data-dependent noise level cannot beat global DP at matched accuracy; state its assumptions and where the
+   empirical `d'` ratio 0.93-1.09 agrees.
+3. **Measurement pitfall as a contribution.** Foreground v2's finding that IN and OUT trajectories of one seed drew the same
+   DP noise (realized-noise correlation 0.93-1.00 at 48 clients), so paired scores cancel the noise and "leakage barely
+   responds to noise" was partly an artifact; it motivates the audit design.
+4. **New abstract and title.** Three claims (equivalent at matched accuracy; the original claim fails in its own setting;
+   an active participant can cut the noise, with repairs); open with A-7 as the hook, A-3 as the thesis. Working title:
+   "Equal Accuracy, Equal Leakage: Auditing Metric Privacy Against Client Inference in Federated Learning". The owner picks
+   the final title. Update the paper with L1's and A1's results and re-run the checker.
+
+### Attack paper (A1 additions; branch `feature/cia-v6-attack`, draft on `docs/cia-attack-paper-draft`)
+5. **Dose-response on the frozen head (CPU, about 3 CPU-h).** P5's design, metric privacy at mu 2 (and one more level),
+   `lambda` in {2, 5, 10, 20}, inflation always on and alternate rounds; noise ratio and attacked AUC against `lambda`, with the
+   3x outlier-filter line. Reproduce X1's head numbers first (0.631 unattacked, 0.810 at `lambda` = 10).
+6. **Canary audit under attack (GPU, about 3 GPU-h, cap 6 for items 6 and 7 together).** X2's tooling (canaries excluded from
+   `d_t`), metric privacy at 1x and 2x with the `lambda` = 10 attacker present, 3 seeds, against X2's unattacked runs;
+   report the empirical `mu` with and without the attack. Reproduce X2's unattacked numbers first.
+7. **3-5 client head screen (CPU, about 2 CPU-h)** as costed in `research/cia_roadmap_v6/cross_silo/DESIGN.md` Section 6;
+   replaces the saturated 3-client set 1 as the main small-federation evidence (set 1 stays as the mechanical demonstration).
+8. **Reframe.** The attack paper's title and abstract say "cut" or "shrink" the noise, not "switch off", unless item 9 resolves
+   the "removed" rule; add a short section on other data-dependent calibrations (adaptive clipping) as analysis only, the
+   incompatibility with secure aggregation, and the repair trade-off as a frontier.
+
+### Optional packages, pre-authorized by decision 2
+9. **R = 64 on EuroSAT (GPU, about 42 GPU-h, cap 45; branch `feature/cia-v6-attack-r64`).** Replicates 32-63 of X1's EuroSAT
+   configurations (attacked metric privacy 2x and 4x, repair (a) at 4x, vanilla, unattacked metric privacy 2x and 4x; same
+   design seed), so the "removed" rule is read at `R = 64`. Reproduce X1's `R = 32` readings first. Result reported in both
+   papers' wording.
+10. **FEMNIST by writer (GPU, about 15-25 GPU-h, cap 30; branch `feature/cia-v6-femnist`).** Natural feature skew. Protocol
+   first (writers as clients, public records from held-out writers, the P3 design as far as it transfers, `R = 32`, every round
+   logged), then: vanilla (attacker validation at least 0.65 and the D-1 surrogate test of S4 part (i)), global DP and metric
+   privacy at matched accuracy (A-3 on a natural partition). If the dataset cannot be obtained or the design does not transfer,
+   write `ESCALATION.md`, close with the reason and continue; a one-time download is allowed.
+
+**Not authorized:** a larger-model or longer-training study (needs a design and a decision), any LSMA work beyond L1.
+**Cap:** v6's additions are 6 + 45 + 30 = 81 GPU-h on top of Section 1 decision 3, so v6 totals about 181 GPU-h.
+
 ## 10. Owner decisions after approval
 
 | # | Decision |
 |---|---|
 | 1 | **2026-12-06: v6 approved** (owner, in a Claude Code session on the laptop, after being shown the plan, caps and defaults): all four directions (W2, L1, A1 cut-down set, C1) with the Section 1 defaults. Gated training runs are pre-authorized as in v5 decision 1, within the Section 2 caps (A1 80, C1 20 GPU-h). The full attack-paper set and any further LSMA work are separate owner decisions |
+| 2 | **2026-12-08: version 1.1 additions approved and pre-authorized** (owner, in a Claude Code session on the laptop, after being shown the estimates): Section 5 items 1-10 (audit-paper additions; the three cheap attack-paper items with a GPU cap of 6 GPU-h; the `R = 64` extension, cap 45 GPU-h; FEMNIST, cap 30 GPU-h), under Section 1 decision 2's stop rules. Expected finish: about Friday 11 December or the weekend. A larger-model study is not authorized |
