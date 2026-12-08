@@ -106,3 +106,15 @@ Vanilla AUC is 0.939 [0.927, 0.951].
 (`R` = 32, not met; the stealth arms there add at most +0.027). The attacker is one sixth of the federation, so its inflation moves the noise of everyone (0.44-0.54 of the twin at lambda 2) and the
 unattacked mechanism sits only 0.03-0.07 below vanilla at these levels, a small gap to close. Caveats: the attack also raises accuracy (0.788 against 0.684 at `mu` 4), so these are not matched-accuracy comparisons; the
 head is a frozen-feature model; one attacker in a federation of six is a stronger position than one in 32 active clients.
+
+## Set 3: repair (b), private median, CNN (EuroSAT, λ=10, always inflating)
+
+Source: `results/cia_v6/attack/analysis_sets23.json` (configs `a1-pm-inf10-r2x`, `a1-pm-inf10-r4x`; 64 runs each).
+Noise-ratio caveat: the analysis reports mean noise std 0.0 for these runs because the private-median runs do not record that key (the script defaults a missing key to 0). The noise ratio is therefore NOT measured here and must not be quoted.
+
+| config | accuracy (twin) | AUC | attacked − unattacked [97.5%] | "removed" rule |
+|---|---|---|---|---|
+| private median, 2x | 0.612 (0.678) | 0.647 | −0.032 [−0.073, +0.009] | not met |
+| private median, 4x | 0.462 (0.606) | 0.619 | −0.066 [−0.102, −0.030] | not met |
+
+Reading: with the private median the inflating participant does not raise the attacker's AUC (it falls below the unattacked twin at 4x), so the pre-registered "removed" rule is not met. The cost is accuracy (−0.07 at 2x, −0.14 at 4x), so these are not matched-accuracy comparisons; the repair trades utility for robustness.
