@@ -87,3 +87,22 @@ Global DP's accuracy collapses below `mu` 8 at this size (0.130, 0.172, 0.251, 0
 This is A-3 at a small federation on a non-saturated instrument, the measurement C1-0 could not make. The more conservative two-way bootstrap interval is wider than +-0.03 at both targets, so the equivalence
 statement is on the pair-jackknife interval, the project's primary statistic. At equal nominal `mu` metric privacy reaches higher accuracy than global DP at 6 clients (0.549 against 0.251 at `mu` 2): its distance-calibrated noise
 is much smaller there (0.124 against 0.336 mean noise std), which is also why the matched-accuracy comparison, not the nominal level, is the fair one. Table: all per-level AUCs are in `small_head_analysis.json`.
+
+### Item 7, attacked arms (amendment 2: 3,072 further runs)
+
+The background client (client 5, present in both worlds, one of six) is the T-C attacker, inflating every round at lambda 2 (inside the stealth limit on the CNN) or 10, against metric privacy at nominal `mu` 4, 8, 16; same replicate seeds as the unattacked twins.
+Vanilla AUC is 0.939 [0.927, 0.951].
+
+| Arm | Accuracy (twin) | AUC [97.5%] | Attacked - unattacked [97.5%] | Attacked - vanilla [97.5%] | Noise / twin | "Removed" rule |
+|---|---|---|---|---|---|---|
+| lambda 2, mu 4 | 0.788 (0.684) | 0.939 [0.930, 0.948] | +0.072 [+0.065, +0.079] | -0.000 [-0.010, +0.010] | 0.539 | met |
+| lambda 2, mu 8 | 0.876 (0.844) | 0.947 [0.938, 0.955] | +0.044 [+0.035, +0.054] | +0.008 [-0.001, +0.016] | 0.484 | met |
+| lambda 2, mu 16 | 0.896 (0.880) | 0.947 [0.938, 0.955] | +0.041 [+0.033, +0.049] | +0.008 [-0.000, +0.016] | 0.442 | met |
+| lambda 10, mu 4 | 0.861 (0.684) | 0.950 [0.942, 0.958] | +0.083 [+0.073, +0.093] | +0.011 [+0.001, +0.020] | 0.149 | met |
+| lambda 10, mu 8 | 0.876 (0.844) | 0.950 [0.942, 0.958] | +0.047 [+0.036, +0.059] | +0.011 [+0.002, +0.019] | 0.107 | met |
+| lambda 10, mu 16 | 0.877 (0.880) | 0.949 [0.941, 0.957] | +0.044 [+0.033, +0.054] | +0.010 [+0.002, +0.019] | 0.092 | met |
+
+**Reading.** In a 6-client federation the attack raises leakage to vanilla's level even at lambda 2, with the pre-registered rule met in all six arms (the interval of attacked minus vanilla lies above -0.02), unlike the CNN at 32 active clients
+(`R` = 32, not met; the stealth arms there add at most +0.027). The attacker is one sixth of the federation, so its inflation moves the noise of everyone (0.44-0.54 of the twin at lambda 2) and the
+unattacked mechanism sits only 0.03-0.07 below vanilla at these levels, a small gap to close. Caveats: the attack also raises accuracy (0.788 against 0.684 at `mu` 4), so these are not matched-accuracy comparisons; the
+head is a frozen-feature model; one attacker in a federation of six is a stronger position than one in 32 active clients.

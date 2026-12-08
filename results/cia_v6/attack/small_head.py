@@ -204,7 +204,9 @@ def analyze() -> dict:
             iv = pair_jackknife(d["scores"], d["member"], roc_auc, level=GATE_LEVEL)
             twin = data[f"mp-mu{lv:g}"]
             diff = pair_jackknife_difference(d["scores"], d["member"], twin["scores"], twin["member"], roc_auc, level=GATE_LEVEL)
-            attacked[c] = {"accuracy": float(d["accuracy"].mean()), "unattacked_accuracy": float(twin["accuracy"].mean()),
+            vdiff = pair_jackknife_difference(d["scores"], d["member"], van["scores"], van["member"], roc_auc, level=GATE_LEVEL)
+            attacked[c] = {"attacked_minus_vanilla": [vdiff.estimate, vdiff.low, vdiff.high],
+                           "configured_protection_removed": bool(vdiff.low >= -0.02), "accuracy": float(d["accuracy"].mean()), "unattacked_accuracy": float(twin["accuracy"].mean()),
                            "auc": [iv.estimate, iv.low, iv.high], "attacked_minus_unattacked": [diff.estimate, diff.low, diff.high],
                            "noise_ratio": d["mean_noise_std"] / twin["mean_noise_std"]}
     out = {"attacked": attacked, "vanilla_auc": levels["vanilla"]["auc"], "vanilla_ok": bool(levels["vanilla"]["auc"][0] >= 0.65), "levels": levels,
