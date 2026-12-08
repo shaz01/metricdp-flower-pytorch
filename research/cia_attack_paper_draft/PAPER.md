@@ -89,7 +89,9 @@ sit at 0.995 and 0.943. We report it as a mechanical demonstration and not as ev
 
 **A small federation on the head** (6 clients: 5 candidates and one always-active client, fixed denominator 6, 256 complementary pairs, 8,704 runs). Where the original paper's setting saturates, this one does not: the vanilla attacker reaches
 0.939 [0.927, 0.951] and global DP's AUC at the matched accuracies is 0.844 and 0.907. Metric privacy minus global DP at matched accuracy is +0.007 [+0.002, +0.012] (accuracy 0.619) and -0.013 [-0.017, -0.009]
-(0.807), `d'` ratios 1.03 and 0.942. This is the passive baseline for the attack: metric privacy at 6 clients leaks like global DP, so any excess leakage under attack is the attack's. The attack itself was not run at 6 clients.
+(0.807), `d'` ratios 1.03 and 0.942. This is the passive baseline for the attack: metric privacy at 6 clients leaks like global DP, so any excess leakage under attack is the attack's. **With one participant of the six inflating**, the AUC rises to vanilla's level even at `lambda` = 2: attacked minus vanilla +0.008 [-0.001, +0.016] at `mu` 8 and +0.008 [-0.000, +0.016] at `mu` 16
+(0.947 against vanilla 0.939), +0.011 [+0.002, +0.019] at `lambda` = 10 (`mu` 8), with the noise at 0.484 (`lambda` = 2) and 0.107 (`lambda` = 10) of the unattacked level; the pre-registered "removed" rule is met in all six arms. The attack also raises accuracy
+(0.788 against 0.684 at `mu` 4, `lambda` = 2), so these are not matched-accuracy comparisons. In a federation this small the stealth-sized attacker is enough.
 
 ## 6. A stealth limit
 
