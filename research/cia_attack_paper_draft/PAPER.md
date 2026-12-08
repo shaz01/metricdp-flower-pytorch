@@ -85,7 +85,11 @@ gives 0.753 at noise 0.397; `lambda` = 10 and above would be filtered.
 
 **The original paper's 3-client Alzheimer setting** (160 runs, `lambda` = 10). The inflation works mechanically: the noise falls to 0.118 and 0.134 of its unattacked level at `z` = 0.01 and 0.024.
 It cannot show added leakage, because unattacked metric privacy already leaks at the ceiling there (calibrated AUC 1.000 and 0.985, against vanilla 0.637), and even the repaired runs (noise 0.903 and 1.100)
-sit at 0.995 and 0.943. We report it as a mechanical demonstration and not as evidence about leakage; the small-federation evidence is the 3-5 client head screen below **[pending]**.
+sit at 0.995 and 0.943. We report it as a mechanical demonstration and not as evidence about leakage; the small-federation evidence is the 6-client head screen below.
+
+**A small federation on the head** (6 clients: 5 candidates and one always-active client, fixed denominator 6, 256 complementary pairs, 8,704 runs). Where the original paper's setting saturates, this one does not: the vanilla attacker reaches
+0.939 [0.927, 0.951] and global DP's AUC at the matched accuracies is 0.844 and 0.907. Metric privacy minus global DP at matched accuracy is +0.007 [+0.002, +0.012] (accuracy 0.619) and -0.013 [-0.017, -0.009]
+(0.807), `d'` ratios 1.03 and 0.942. This is the passive baseline for the attack: metric privacy at 6 clients leaks like global DP, so any excess leakage under attack is the attack's. The attack itself was not run at 6 clients.
 
 ## 6. A stealth limit
 
