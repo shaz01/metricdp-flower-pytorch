@@ -189,9 +189,15 @@ right.
 | CIFAR-10 | standard, 11 checkpoints | 0.547 | -0.002 [-0.008, +0.005] | 0.98 | yes |
 | Frozen head, 48 clients | standard | 0.843 | +0.008 [-0.001, +0.017] | 1.06 | yes |
 | Frozen head, 48 clients | standard | 0.714 | -0.005 [-0.015, +0.004] | 0.93 | yes |
+| Frozen head, 6 clients | standard | 0.619 | +0.007 [+0.002, +0.012] | 1.03 | yes |
+| Frozen head, 6 clients | standard | 0.807 | -0.013 [-0.017, -0.009] | 0.942 | yes |
+
+*The 6-client rows come from the v6 small-federation screen (256 complementary pairs, fixed denominator 6;
+`reports/cia_v6_a1_attack.md`, item 7): the pair-jackknife interval lies inside +-0.03, while the two-way bootstrap
+interval ([-0.019, +0.039] and [-0.042, +0.038]) does not, so the equivalence statement rests on the jackknife.*
 
 **Equivalence reading.** The 0.03 AUC margin is the margin the v2-v4 gates fixed in advance (roadmap v6, Section 5); we state it here as the margin of an equivalence test: two mechanisms are *equivalent* in a
-cell if the 97.5% interval of their difference lies inside +-0.03. Five of the seven cells are equivalent. The
+cell if the 97.5% interval of their difference lies inside +-0.03. Seven of the nine cells are equivalent. The
 0.660 cell under the standard attacker is inconclusive (its interval reaches +0.045), and the 0.660 every-round cell sits
 exactly at the edge (+0.015 [+0.000, +0.030]); both point towards metric privacy leaking slightly *more*, never less.
 No cell shows metric privacy better by more than the margin. The 8-client cells (+0.012 [-0.029, +0.053] and

@@ -37,6 +37,11 @@ def main() -> int:
         text = local.read_text() if local.exists() else subprocess.check_output(
             ["git", "-C", str(ROOT), "show", f"origin/{branch}:{path}"], text=True)
         known |= numbers(text)
+    for branch, path in (("feature/cia-v6-attack", "reports/cia_v6_a1_attack.md"),
+                         ("feature/cia-v6-attack-r64", "reports/cia_v6_a1_r64.md")):
+        r = subprocess.run(["git", "show", f"origin/{branch}:{path}"], cwd=ROOT, capture_output=True, text=True)
+        if r.returncode == 0:
+            known |= numbers(r.stdout)
     missing = sorted(numbers(paper) - known, key=float)
     print(f"{len(numbers(paper))} distinct decimals in PAPER.md; {len(missing)} not found in the sources")
     for m in missing:
