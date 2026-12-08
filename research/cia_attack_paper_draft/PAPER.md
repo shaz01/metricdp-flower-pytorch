@@ -116,7 +116,25 @@ The calibration statistic must have bounded sensitivity to one client (a clipped
 from public information. A canary audit (Section 8 of the companion paper) shows how to measure the noise that is
 actually deployed, with canaries kept out of the statistic.
 
-## 8. Limitations and what is still missing
+## 8. Beyond metric privacy: other data-dependent calibrations, secure aggregation, and the repair frontier
+
+*This section is analysis only; no experiment in this paper tests it.*
+
+**Other data-dependent calibrations.** Any DP mechanism whose noise scale is computed from client submissions has the same structure: a statistic `f` of the submissions sets `sigma`, and
+a participant who can move `f` moves `sigma`. Adaptive clipping (the clipping bound follows a quantile of client update norms, as in quantile-based adaptive clipping for DP federated learning) is the closest
+case: a participant that reports a large norm moves the bound, and with it both the clipped signal and the noise scaled to the bound. The difference from metric privacy is the sensitivity of the statistic: a quantile of norms moves
+by a bounded amount per participant (one rank), while a maximum moves arbitrarily. That is the content of the repair of Section 7: replace a statistic of unbounded sensitivity with one of bounded sensitivity (a clipped distance, a private
+median), or compute it from public information. We do not test adaptive clipping.
+
+**Secure aggregation.** The attack needs the server to compute `d_t` from individual models, which secure aggregation hides. A server that wants metric privacy's noise level therefore cannot use plain secure aggregation: the
+distances are pairwise functionals of individual submissions, and computing them securely adds a protocol that itself reveals a statistic about each client. Where `d_t` is computed inside such a protocol the attack changes form (the
+participant must inflate what the protocol measures) and the repairs become protocol design questions (a clipped distance inside the protocol). We state this incompatibility as a deployment constraint, not a measured result.
+
+**The repair trade-off as a frontier.** The repairs are not free. Repair (a), distance on clipped models, bounds `d_t` by `2C` but leaves the attacker able to push `d_t` to the bound (noise 0.58 of its configured level on the CNN at 4x); repair (b), the private median,
+bounds the effect of one participant but costs accuracy (head, `mu` = 2: 0.688 and 0.736 against 0.830 for the unrepaired mechanism). Read as a frontier in (accuracy, worst-case noise cut), the unrepaired mechanism sits at best accuracy and
+unbounded noise cut, global DP at the corner with no cut and the accuracy of its fixed noise, and the repairs between them. **[pending: R = 64 and the CNN private-median result place the repairs on this frontier.]**
+
+## 9. Limitations and what is still missing
 
 The cut-down experiment set is the one in `research/cia_roadmap_v6/ROADMAP.md`. **Not run:** `R = 64` on EuroSAT (which
 would resolve the "removed" rule), a `lambda` sweep, CIFAR-10. The EuroSAT attack curve is flat near vanilla, so the
