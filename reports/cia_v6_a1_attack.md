@@ -118,3 +118,14 @@ Noise-ratio caveat: the analysis reports mean noise std 0.0 for these runs becau
 | private median, 4x | 0.462 (0.606) | 0.619 | −0.066 [−0.102, −0.030] | not met |
 
 Reading: with the private median the inflating participant does not raise the attacker's AUC (it falls below the unattacked twin at 4x), so the pre-registered "removed" rule is not met. The cost is accuracy (−0.07 at 2x, −0.14 at 4x), so these are not matched-accuracy comparisons; the repair trades utility for robustness.
+
+## Item 6: canary audit under attack (EuroSAT CNN, metric privacy, λ=10, always inflating, canaries outside d_t)
+
+Source: `results/cia_v6/attack/canary_under_attack.json` (script `canary_under_attack.py`; 3 seeds per level; X2 design, k=100 observed, 200 unobserved canaries, delta 1e-5). Reference: X2's committed unattacked `x2-mp-*` numbers (the reference values 79.03 and 43.11 are read from the committed `analysis.json`). Reported, no gate.
+
+| level | all-iterates mu_hat attacked (unattacked) | ratio | final-model mu_hat attacked (unattacked) | noise ratio | accuracy attacked (unattacked) |
+|---|---|---|---|---|---|
+| 1x | 297.8 (79.0) | 3.77 | 52.8 (43.9) | 0.140 | 0.765 (0.739) |
+| 2x | 221.3 (43.1) | 5.13 | 52.2 (33.0) | 0.150 | 0.759 (0.691) |
+
+Reading: the empirical privacy loss measured by the canary estimator rises 3.8x to 5.1x (all iterates) when one participant inflates d_t (mean d_t 4.09 against 0.57-0.61 unattacked), tracking the cut in the deployed noise to 14-15% of the unattacked level. The final-model estimate rises less (1.2x, 1.6x). The estimator sees the attack, so the audit is not blind to it; epsilon values at delta 1e-5 are in the JSON. Attacked runs also reach higher accuracy, so these are not matched-accuracy comparisons.
