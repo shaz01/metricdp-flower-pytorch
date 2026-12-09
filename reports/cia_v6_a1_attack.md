@@ -129,3 +129,47 @@ Source: `results/cia_v6/attack/canary_under_attack.json` (script `canary_under_a
 | 2x | 221.3 (43.1) | 5.13 | 52.2 (33.0) | 0.150 | 0.759 (0.691) |
 
 Reading: the empirical privacy loss measured by the canary estimator rises 3.8x to 5.1x (all iterates) when one participant inflates d_t (mean d_t 4.09 against 0.57-0.61 unattacked), tracking the cut in the deployed noise to 14-15% of the unattacked level. The final-model estimate rises less (1.2x, 1.6x). The estimator sees the attack, so the audit is not blind to it; epsilon values at delta 1e-5 are in the JSON. Attacked runs also reach higher accuracy, so these are not matched-accuracy comparisons.
+
+## Items 11, 13, 14: federation-size sweep, best stealth attacker, filter and private-median breakdown (frozen head, CPU)
+
+Source: `results/cia_v6/attack/fed_size_analysis.json` (mu = 8) and `fed_size_analysis_mu2.json` (mu = 2, amendment 1), tables `tables/fed_size_mu8.csv`, `tables/fed_size_mu2.csv`; runs in `fed_size/` and `fed_size_mu2/`; code `fed_size.py`; protocol and amendment in `STATE.md`. 512 replicates in complementary pairs per cell, pair jackknife at 97.5%. Design: 5 candidates, n - 6 honest clients always active, the last client is the (possibly inflating) participant, fixed denominator n. Reproduction first: at n = 6 and mu = 8 the new runner reproduces item 7's run `mpinf10-mu8_r000` bit for bit (same accuracy 0.8859 and shadow losses). "Removed" = interval of (attacked - vanilla) above -0.02.
+
+**Item 11: attack strength against federation size.** Metric privacy, one inflating participant (always on). Noise ratio is against unattacked metric privacy; AUC gain is attacked minus unattacked metric privacy.
+
+| mu | n | vanilla AUC | unattacked mp AUC | lambda 2: noise ratio, AUC gain | lambda 10: noise ratio, AUC gain | "removed" (lambda 10) |
+|---|---|---|---|---|---|---|
+| 8 | 6 | 0.940 | 0.902 | 0.484, +0.044 | 0.107, +0.047 | met (+0.009 [0.003, 0.015]) |
+| 8 | 12 | 1.000 | 0.985 | 0.745, +0.006 | 0.200, +0.014 | met (saturated) |
+| 8 | 24 | 1.000 | 0.983 | 0.487, +0.016 | 0.115, +0.017 | met (saturated) |
+| 8 | 48 | 0.999 | 0.974 | 0.671, +0.016 | 0.188, +0.023 | met (saturated) |
+| 2 | 12 | 0.999 | 0.794 | 0.719, +0.050 | 0.263, +0.159 | not met (-0.046 [-0.056, -0.036]) |
+| 2 | 24 | 1.000 | 0.711 | 0.686, +0.077 | 0.207, +0.271 | not met (-0.018 [-0.023, -0.013]) |
+| 2 | 48 | 1.000 | 0.674 | 0.625, +0.111 | 0.164, +0.313 | met (-0.012 [-0.016, -0.009]) |
+
+Reading: (a) the noise cut does not shrink with federation size (lambda 10 cuts noise to 0.11-0.26 at every n; lambda 2 to 0.48-0.75). (b) At mu = 8 the attacker is saturated for n >= 12 (vanilla AUC about 1.0), so AUC gains and the "removed" rule are uninformative there; the "removed" rule being met at mu = 8 is a ceiling effect. (c) Where the attacker is not saturated (mu = 2), the AUC gain grows with n (lambda 10: +0.16, +0.27, +0.31 at n = 12, 24, 48), because the unattacked mechanism leaves more to remove as n grows (unattacked AUC 0.79, 0.71, 0.67); the rule "removed" is met only at n = 48. So the prediction that small federations are the exposed case is not supported by this design; if anything larger federations lose more AUC to the attack at a fixed noise multiplier. n = 6 is excluded at mu = 2 (item 7 amendment 1: accuracy collapses). The attack also raises accuracy (for example 0.744 to 0.903 at n = 12, lambda 10, mu 2), so these are not matched-accuracy comparisons.
+
+**Item 13: best stealth attacker (oracle upper bound).** The inflating participant sees all honest models each round and sets `lambda_t` by bisection so that the largest pairwise distance equals 0.95 x 3 x the median honest pairwise distance (an explicit oracle upper bound; no real attacker knows the honest models).
+
+| mu | n | noise ratio | AUC gain over unattacked mp | lambda 2 (fixed) noise ratio, AUC gain |
+|---|---|---|---|---|
+| 8 | 6 | 0.551 | -0.014 | 0.484, +0.044 |
+| 8 | 12 | 0.477 | +0.010 | 0.745, +0.006 |
+| 8 | 24 | 0.569 | +0.016 | 0.487, +0.016 |
+| 8 | 48 | 0.644 | +0.016 | 0.671, +0.016 |
+
+Reading: the oracle stealth attacker cuts noise to 0.48-0.64 of the unattacked level, about the same as a fixed lambda = 2, not the 0.33 the 3x limit allows; the honest median it is compared against moves with the attacker's own contribution, and the 0.95 safety margin and the layer-mean metric lose the rest. Its AUC gain is within a few hundredths of lambda = 2's. The EuroSAT 2x check was not run: the head result (noise ratio 0.48-0.64, not below 0.6 at n = 48 only marginally) did not meet the pre-registered trigger "noise ratio below 0.6 at n = 48" (0.644).
+
+**Item 14(a): the filter as a defense.** *EuroSAT, committed diagnostics* (`filter_detection.json`; rule: flag the round if `d_t` exceeds k times the median of all pairwise distances, k in 2-5; server-side, no knowledge of who is honest): lambda = 10 runs (X1) have median ratio 9.9 and are flagged in every round at every k from 2 to 5; lambda = 2 runs (A1 set 2, always on) have median ratio 2.6-2.7, flagged in every round at k = 2 and in 0.0-0.3% of rounds at k >= 3; alternate lambda = 2 is flagged in 50% of rounds at k = 2 (every attacked round). False alarms on the unattacked twins `p3-mp-r2x` and `q1-mp-r4x`: 0.000 at every k (maximum ratio 1.67). A filter at k = 2 therefore detects both the full and the stealth-sized attack on EuroSAT with no false alarms, at the cost of nothing in the clean runs observed. *Head, attack after filtering* (lambda = 10 always on, rejected rounds leave the head unchanged): at n = 12, 24 and 48 every round is rejected at every k (accuracy stays at the public-only head's 0.713, no model is released): the filter stops the attack and also the service (a denial of service by one participant). At n = 6 the filter is blind when the attacker is in half or more of the pairs (2-4 active clients: 0 rounds rejected) and rejects every round when 5 are active; the pooled n = 6 AUC (0.743) mixes released and non-released replicates and is not an attack result. The all-pairs median is weak exactly in the tiny federations.
+
+**Item 14(b): private-median breakdown against colluders** (lambda = 10, always on, private median; noise ratio against unattacked metric privacy at the same n; AUC gain against unattacked private median).
+
+| n | colluders | noise ratio | AUC | AUC gain over unattacked private median |
+|---|---|---|---|---|
+| 6 | 0 (pmed) / 1 | 1.062 / 0.933 | 0.926 / 0.956 | +0.030 |
+| 12 | 0 / 1 / 2 / 3 / 4 / 6 | 1.368 / 1.306 / 1.227 / 1.151 / 1.090 / 0.998 | 0.973 / 0.970 / 0.964 / 0.953 / 0.958 / 0.986 | -0.003 / -0.009 / -0.020 / -0.015 / +0.013 |
+| 24 | 0 / 1 | 1.502 / 1.460 | 0.939 / 0.942 | +0.003 |
+| 48 | 0 / 1 / 2 / 4 / 8 / 16 / 24 | 1.854 / 1.822 / 1.792 / 1.729 / 1.616 / 1.442 / 1.255 | 0.913 / 0.913 / 0.916 / 0.922 / 0.932 / 0.953 / 0.968 | 0.000 / +0.003 / +0.009 / +0.019 / +0.040 / +0.055 |
+
+Reading: one colluder does nothing to the private median at n >= 12 (noise ratio and AUC within 0.01 of the unattacked median); the repair degrades steadily as colluders grow, and at n/2 colluders (6 of 12; 24 of 48) the extra noise it adds over metric privacy is gone (noise ratio 1.00 at n = 12) and the AUC gain is +0.013 (n = 12) and +0.055 (n = 48). At n = 12 the AUC is saturated near 0.97-0.99, so the AUC column is a weak instrument there; the noise ratio is the clean measure. At n = 6 only one colluder is possible in this design (a single non-candidate client). This tests private-median breakdown at a fixed lambda = 10 only; colluders each submit independent random directions.
+
+**Item 12: formal statement.** See `mu_eff.py`: under the unrepaired calibration `mu_eff(lambda) >= sqrt(T)(sqrt(2) lambda s - s - s_max)/z` grows linearly without bound; with repair (a) `mu_eff <= 2 C sqrt(T)/z` for every lambda. Overlay (`tables/mu_eff_overlay.csv`): the distance ratio predicts the measured noise ratio to within 5% (head dose-response: implied 0.204 vs measured 0.215 at lambda 10, mu 2; EuroSAT canary audit 0.140 vs 0.140 at 1x and 0.149 vs 0.150 at 2x); the canary audit's empirical all-iterates `mu` rises by 3.8x and 5.1x against the formal ratio 7.1 and 6.7 (the final-model estimate by 1.2x and 1.6x), so the formal worst case overstates the one-shot empirical estimate.
