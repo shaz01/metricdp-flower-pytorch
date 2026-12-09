@@ -153,8 +153,33 @@ GPU items follow set 3 in the order below.
    privacy at matched accuracy (A-3 on a natural partition). If the dataset cannot be obtained or the design does not transfer,
    write `ESCALATION.md`, close with the reason and continue; a one-time download is allowed.
 
+### Attack paper, second round (items 11-14; Section 10 decision 3; CPU only, branch `feature/cia-v6-attack`)
+11. **Federation-size sweep (CPU, about 4-6 CPU-h).** The frozen head at n = 6, 12, 24 and 48 clients (the 6-client design of
+    item 7 and P5's 48-client design are the two ends), one inflating participant at `lambda` = 2 and 10, metric privacy at
+    matched `mu`; noise ratio, attacked AUC and the "removed" rule against n. Reproduce item 7's 6-client numbers first.
+    One figure: attack strength against federation size (small cross-silo federations are the exposed case).
+12. **Formal statement (no compute).** A proposition in the attack paper: with `sigma_t = z C / (n d_t)` and one participant
+    free to choose its submission, the effective privacy loss is unbounded as `lambda` grows (give `mu_eff(lambda)`); with
+    repair (a) (`d_t <= 2C`) the loss is bounded and stated explicitly; state assumptions. Plot `mu_eff(lambda)` against the
+    canary-audit estimates (item 6) and the dose-response (item 5) where they overlap.
+13. **Best stealth attacker (CPU; optional CNN check, cap 3 GPU-h).** Against a server filter at 3x the honest median, the noise
+    can fall by at most about 3x (effective ratio about 0.33). Build an adaptive attacker that sets `lambda_t` each round to
+    sit just under the 3x limit, with oracle knowledge of the honest median (an explicit upper bound, labelled as such), and
+    report its noise ratio and attacked AUC on the head at 6 and 48 clients; run one EuroSAT 2x check only if the head result
+    makes it informative.
+14. **The filter as a defense, and repair (b)'s breakdown (CPU).** (a) Score a "reject the round if `d_t` exceeds k times the
+    honest median" rule (k in {2, 3, 4, 5}) as a detector of attacked rounds from committed distance diagnostics (A1 sets 2
+    and X1): detection and false-alarm rates per round, and the attack's AUC after filtering. (b) Private-median breakdown:
+    on the head, 1 to n/2 colluding participants inflating, at n = 6 and 12 and 48; attacked AUC and noise ratio against the
+    number of colluders.
+
+**Deferred by the owner (2026-12-09):** a second data-dependent mechanism (adaptive clipping) as an experiment, and a second
+harm (record-level membership inference with the noise removed). Both wait for a later decision.
+**Owner actions, not agent work:** responsible disclosure to the metric privacy authors before submission, and checking the
+authors' reference implementation if one exists. The agent drafts a disclosure paragraph for the attack paper but sends nothing.
+
 **Not authorized:** a larger-model or longer-training study (needs a design and a decision), any LSMA work beyond L1.
-**Cap:** v6's additions are 6 + 45 + 30 = 81 GPU-h on top of Section 1 decision 3, so v6 totals about 181 GPU-h.
+**Cap:** v6's additions are 6 + 45 + 30 = 81 GPU-h (items 11-14 add CPU work and at most 3 GPU-h from inside the first 6) on top of Section 1 decision 3, so v6 totals about 181 GPU-h.
 
 ## 10. Owner decisions after approval
 
@@ -162,3 +187,4 @@ GPU items follow set 3 in the order below.
 |---|---|
 | 1 | **2026-12-06: v6 approved** (owner, in a Claude Code session on the laptop, after being shown the plan, caps and defaults): all four directions (W2, L1, A1 cut-down set, C1) with the Section 1 defaults. Gated training runs are pre-authorized as in v5 decision 1, within the Section 2 caps (A1 80, C1 20 GPU-h). The full attack-paper set and any further LSMA work are separate owner decisions |
 | 2 | **2026-12-08: version 1.1 additions approved and pre-authorized** (owner, in a Claude Code session on the laptop, after being shown the estimates): Section 5 items 1-10 (audit-paper additions; the three cheap attack-paper items with a GPU cap of 6 GPU-h; the `R = 64` extension, cap 45 GPU-h; FEMNIST, cap 30 GPU-h), under Section 1 decision 2's stop rules. Expected finish: about Friday 11 December or the weekend. A larger-model study is not authorized |
+| 3 | **2026-12-09: attack-paper items 11-14 approved and pre-authorized** (owner, in a Claude Code session on the laptop): the federation-size sweep, the formal statement, the best stealth attacker and the filter and repair-(b) breakdown tests, CPU only, under Section 1 decision 2's stop rules. The second-mechanism experiment and the record-level second harm are deferred. Disclosure to the original authors is an owner action |
