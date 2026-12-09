@@ -26,11 +26,12 @@ import numpy as np
 from experiments.frozen_head import audit, formal_cia as fc, runner
 
 HERE = Path(__file__).resolve().parent
-RUNS = HERE / "fed_size"
+import os
+LEVEL = float(os.environ.get("FED_SIZE_LEVEL", "8"))  # amendment 1 (STATE.md): mu 2 as well, because mu 8 saturates the attacker at n >= 12
+RUNS = HERE / ("fed_size" if LEVEL == 8.0 else f"fed_size_mu{LEVEL:g}")
 CANDIDATES = 5
 REPLICATES = 512
 DESIGN_SEED = 20261208
-LEVEL = 8.0
 STEALTH_LIMIT = 3.0 * 0.95
 for _n in (6, 12, 24, 48):
     runner.SPLIT_FACTOR.setdefault(_n, 1)
@@ -201,7 +202,7 @@ def analyze(replicates: int = REPLICATES) -> dict:
                           "noise_ratio_vs_mp": d["mean_noise_std"] / mp["mean_noise_std"] if mp["mean_noise_std"] and d["mean_noise_std"] == d["mean_noise_std"] else None,
                           "rejected_share": d["rejected_share"]}
         out["by_n"][str(n)] = entry
-    (HERE / "fed_size_analysis.json").write_text(json.dumps(out, indent=1, allow_nan=True, default=float) + "\n")
+    (HERE / ("fed_size_analysis.json" if LEVEL == 8.0 else f"fed_size_analysis_mu{LEVEL:g}.json")).write_text(json.dumps(out, indent=1, allow_nan=True, default=float) + "\n")
     return out
 
 
