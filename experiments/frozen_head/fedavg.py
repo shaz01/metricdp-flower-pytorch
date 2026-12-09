@@ -116,6 +116,42 @@ def inflation(head: Head, update: np.ndarray, lam: float, rng: np.random.Generat
     return v
 
 
+def pairwise_layer_matrix(head: Head, models: np.ndarray) -> np.ndarray:
+    """``(clients, clients)`` matrix of the mean of the per-layer Euclidean distances (as ``max_pairwise_layer_distance``)."""
+    split = head.classes * head.dim
+    layers = []
+    for block in (models[:, :split], models[:, split:]):
+        squared = np.einsum("ij,ij->i", block, block)
+        layers.append(np.sqrt(np.maximum(squared[:, None] + squared[None, :] - 2.0 * (block @ block.T), 0.0)))
+    return (layers[0] + layers[1]) / 2.0
+
+
+def adaptive_inflation(head: Head, theta: np.ndarray, update: np.ndarray, honest_models: list, attack_models: list,
+                       limit: float, rng: np.random.Generator, clip: float, on_clipped: bool) -> np.ndarray:
+    """CIA v6 item 13: the inflation ``lambda v1`` with the largest ``lambda`` whose largest pairwise distance is at most
+    ``limit`` times the median honest pairwise distance (bisection; ``v1`` is one random direction per round)."""
+    v1 = inflation(head, update, 1.0, rng)
+    honest = np.stack(honest_models)
+    pair = pairwise_layer_matrix(head, honest)
+    typical = float(np.median(pair[np.triu_indices(len(honest), k=1)]))
+
+    def ratio(lam: float) -> float:
+        mine = update + lam * v1
+        model = theta + (clip_update(mine, clip) if on_clipped else mine)
+        everything = np.vstack([honest, *(np.stack(attack_models) if attack_models else np.empty((0, honest.shape[1]))), model[None]])
+        return max_pairwise_layer_distance(head, everything) / typical
+
+    if ratio(0.0) > limit:
+        return np.zeros_like(update)
+    low, high = 0.0, 1.0
+    while ratio(high) <= limit and high < 4096.0:
+        low, high = high, high * 2.0
+    for _ in range(30):
+        mid = (low + high) / 2.0
+        low, high = (mid, high) if ratio(mid) <= limit else (low, mid)
+    return low * v1
+
+
 def max_pairwise_layer_distance(head: Head, models: np.ndarray) -> float:
     """Maximum over pairs of the mean of the per-layer (``W``, ``b``) Euclidean distances, as
     ``metricdp_strategy.pairwise_model_distances``; ``models`` is ``(clients, size)``."""
@@ -134,7 +170,7 @@ def run(head: Head, init: np.ndarray, clients: Sequence[tuple[np.ndarray, np.nda
         evaluate: dict[str, tuple[np.ndarray, np.ndarray]] | None = None,
         keep_updates: bool = False, record_thetas: bool = False, calibration: str = "fixed",
         sampling_rate: float = 1.0, sampling_seed: int | None = None, adversary: dict | None = None,
-        distance_on_clipped: bool = False, median: dict | None = None) -> dict:
+        distance_on_clipped: bool = False, median: dict | None = None, round_filter: float | None = None) -> dict:
     """Run ``config.rounds`` rounds; ``clients[i] = (features, labels)`` of client ``i``'s train set.
 
     ``active`` lists the participating clients (default all); the denominator stays ``num_slots``.
@@ -152,6 +188,13 @@ def run(head: Head, init: np.ndarray, clients: Sequence[tuple[np.ndarray, np.nda
     the metric distance between ``theta + clip(u)``. ``calibration="private-median"`` with ``median = {"initial",
     "minimum", "maximum", "bit_noise_std", "target", "learning_rate"}``: repair (b), the private median of A-5
     (``metricdp_pytorch.private_metric_strategy``), noise ``z C / (num_slots q_t)``.
+
+    CIA v6 A1 items 13-14 options (default off): ``adversary["clients"]`` (a list) makes several participants inflate (collusion,
+    each its own random direction); ``adversary["mode"] == "adaptive"`` with ``"limit"``: the inflating participants are computed
+    after the honest ones and each sets ``lambda_t`` per round (bisection) so the ratio of the largest pairwise distance to
+    the median honest pairwise distance sits at ``limit`` (oracle knowledge of the honest median; an upper bound on a stealth
+    attacker). ``round_filter = k`` (metric calibration only): the server rejects a round (head unchanged) when ``d_t`` exceeds
+    ``k`` times the median of all pairwise distances; ``filtered_by_round`` records the decisions.
     """
     if config.num_slots < 1 or config.clip <= 0 or config.noise_multiplier < 0:
         raise ValueError("Require num_slots >= 1, clip > 0 and noise_multiplier >= 0.")
@@ -165,6 +208,11 @@ def run(head: Head, init: np.ndarray, clients: Sequence[tuple[np.ndarray, np.nda
     quantile = None if median is None else float(median["initial"])
     quantile_by_round = []
     adversary_rng = None if adversary is None else np.random.default_rng([int(adversary["seed"]), 7])
+    adv_clients = () if adversary is None else tuple(adversary["clients"] if "clients" in adversary else [adversary["client"]])
+    adaptive = adversary is not None and adversary.get("mode") == "adaptive"
+    if round_filter is not None and calibration != "metric":
+        raise ValueError("round_filter is defined for the metric calibration only.")
+    filtered_by_round = []
     if calibration == "metric" and sampling_rate < 1:
         raise ValueError("Metric calibration is defined for full participation only.")
     subsampled = sampling_rate < 1
@@ -187,13 +235,22 @@ def run(head: Head, init: np.ndarray, clients: Sequence[tuple[np.ndarray, np.nda
         if subsampled:
             participants = [c for c, s in zip(active, sampling_rng.random(len(active)) < sampling_rate) if s]
             sampled_by_round.append(participants)
-        for client in participants:
+        ordered = participants
+        if adaptive:  # the inflating participants see the honest models first (oracle upper bound)
+            ordered = [c for c in participants if c not in adv_clients] + [c for c in participants if c in adv_clients]
+        honest_models = []
+        for client in ordered:
             features, labels = clients[client]
             rng = np.random.default_rng([client_seed, client, round_index])
             update = local_update(head, theta, features, labels, config, rng)
-            if adversary is not None and client == adversary["client"] and (
-                    adversary.get("mode", "always") == "always" or round_index % 2 == 0):
+            attacking = client in adv_clients and (adversary.get("mode", "always") in ("always", "adaptive") or round_index % 2 == 0)
+            if attacking and adaptive:
+                update = update + adaptive_inflation(head, theta, update, honest_models, local_models, float(adversary["limit"]),
+                                                     adversary_rng, config.clip, distance_on_clipped)
+            elif attacking:
                 update = update + inflation(head, update, float(adversary["lambda"]), adversary_rng)
+            if client not in adv_clients:
+                honest_models.append(theta + (clip_update(update, config.clip) if distance_on_clipped else update))
             round_norms.append(float(np.linalg.norm(update)))
             if calibration in ("metric", "private-median"):
                 local_models.append(theta + (clip_update(update, config.clip) if distance_on_clipped else update))
@@ -220,6 +277,20 @@ def run(head: Head, init: np.ndarray, clients: Sequence[tuple[np.ndarray, np.nda
                 distance = 1.0  # the strategy's fallback when no valid distance was seen yet
             distance_by_round.append(raw)
             round_std = noise_std / distance
+            if round_filter is not None:
+                pair = pairwise_layer_matrix(head, np.stack(local_models))
+                typical = float(np.median(pair[np.triu_indices(len(local_models), k=1)])) if len(local_models) > 1 else float("nan")
+                reject = bool(np.isfinite(raw) and typical > 0 and raw > round_filter * typical)
+                filtered_by_round.append(reject)
+                if reject:  # the server discards the round: head unchanged, nothing released
+                    noise_by_round.append(float("nan"))
+                    if record_thetas:
+                        released.append(theta.copy())
+                    norms.append(float(np.median(round_norms)) if round_norms else float("nan"))
+                    clipped_fraction.append(float(np.mean(np.asarray(round_norms) > config.clip)) if round_norms else float("nan"))
+                    for name, (features, labels) in (evaluate or {}).items():
+                        history[name].append(head.accuracy(theta, features, labels))
+                    continue
         noise = noise_rng.normal(0.0, round_std, head.size) if round_std > 0 else np.zeros(head.size)
         noise_by_round.append(round_std)
         theta = theta + config.server_lr * (total / denominator + noise)
@@ -240,6 +311,8 @@ def run(head: Head, init: np.ndarray, clients: Sequence[tuple[np.ndarray, np.nda
         out["quantile_by_round"] = quantile_by_round
     if calibration == "metric":
         out["distance_by_round"] = distance_by_round
+    if round_filter is not None:
+        out["filtered_by_round"] = filtered_by_round
     if subsampled:
         out["sampled_by_round"] = sampled_by_round
     if record_thetas:
