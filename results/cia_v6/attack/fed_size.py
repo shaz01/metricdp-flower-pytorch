@@ -165,10 +165,11 @@ def load(n: int, arm: str, replicates: int = REPLICATES) -> dict:
     recs = [json.loads((RUNS / f"n{n}_{arm}_r{j:03d}.json").read_text()) for j in range(replicates)]
     member = np.array([r["membership"] for r in recs], dtype=bool).T
     losses = np.transpose(np.array([r["shadow_losses"] for r in recs], dtype=float), (1, 0, 2))[..., 1:]
-    std = [np.nanmean(r["noise_std_by_round"]) if r.get("noise_std_by_round") else r["noise_std"] for r in recs]
+    std = [float(np.nanmean(r["noise_std_by_round"])) if r.get("noise_std_by_round") and not all(x != x for x in r["noise_std_by_round"])
+           else (float("nan") if r.get("noise_std_by_round") else r["noise_std"]) for r in recs]  # nan: every round rejected by the filter
     flt = [np.mean(r["filtered_by_round"]) for r in recs if r.get("filtered_by_round") is not None]
     return {"scores": calibrated_scores(losses, member), "member": member, "accuracy": np.array([r["final_server_test"] for r in recs]),
-            "mean_noise_std": float(np.mean(std)), "rejected_share": float(np.mean(flt)) if flt else None}
+            "mean_noise_std": float(np.nanmean(std)) if not all(x != x for x in std) else float("nan"), "rejected_share": float(np.mean(flt)) if flt else None}
 
 
 def available(n: int, arm: str, replicates: int) -> bool:
@@ -188,13 +189,16 @@ def analyze(replicates: int = REPLICATES) -> dict:
         entry = {}
         for arm in arms:
             d = load(n, arm, replicates)
+            if d["rejected_share"] == 1.0:  # the server rejected every round: no model is released, the head stays at the public-only start
+                entry[arm] = {"all_rounds_rejected": True, "accuracy": float(d["accuracy"].mean()), "rejected_share": 1.0}
+                continue
             iv = pair_jackknife(d["scores"], d["member"], roc_auc, level=GATE_LEVEL)
             vd = pair_jackknife_difference(d["scores"], d["member"], van["scores"], van["member"], roc_auc, level=GATE_LEVEL)
             md = pair_jackknife_difference(d["scores"], d["member"], mp["scores"], mp["member"], roc_auc, level=GATE_LEVEL)
             entry[arm] = {"auc": [iv.estimate, iv.low, iv.high], "minus_vanilla": [vd.estimate, vd.low, vd.high],
                           "minus_mp": [md.estimate, md.low, md.high], "removed": bool(vd.low >= -0.02),
                           "accuracy": float(d["accuracy"].mean()), "mean_noise_std": d["mean_noise_std"],
-                          "noise_ratio_vs_mp": d["mean_noise_std"] / mp["mean_noise_std"] if mp["mean_noise_std"] else None,
+                          "noise_ratio_vs_mp": d["mean_noise_std"] / mp["mean_noise_std"] if mp["mean_noise_std"] and d["mean_noise_std"] == d["mean_noise_std"] else None,
                           "rejected_share": d["rejected_share"]}
         out["by_n"][str(n)] = entry
     (HERE / "fed_size_analysis.json").write_text(json.dumps(out, indent=1, allow_nan=True, default=float) + "\n")
