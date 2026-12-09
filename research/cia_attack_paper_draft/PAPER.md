@@ -93,6 +93,20 @@ sit at 0.995 and 0.943. We report it as a mechanical demonstration and not as ev
 (0.947 against vanilla 0.939), +0.011 [+0.002, +0.019] at `lambda` = 10 (`mu` 8), with the noise at 0.484 (`lambda` = 2) and 0.107 (`lambda` = 10) of the unattacked level; the pre-registered "removed" rule is met in all six arms. The attack also raises accuracy
 (0.788 against 0.684 at `mu` 4, `lambda` = 2), so these are not matched-accuracy comparisons. In a federation this small the stealth-sized attacker is enough.
 
+## 5a. Federation size
+
+We repeat the head experiment at n = 6, 12, 24 and 48 clients (five candidates, the other clients honest, one inflating participant, 512 replicates in complementary pairs; runs in `results/cia_v6/attack/fed_size*`). The noise cut does
+not shrink with federation size: `lambda` = 10 cuts the noise to 0.107, 0.200, 0.115 and 0.188 of the unattacked level at n = 6, 12, 24 and 48 at `mu` = 8, and `lambda` = 2 to 0.484, 0.745, 0.487 and 0.671. At `mu` = 8 the attacker is saturated from n = 12 on (vanilla AUC 1.000), so
+AUC gains there are small (+0.014 to +0.023 at `lambda` = 10) and the "removed" rule is met trivially. At `mu` = 2, where the attacker is not saturated, one inflating participant lifts the AUC over unattacked metric privacy by +0.159, +0.271 and +0.313 at n = 12, 24 and 48
+(unattacked AUC 0.794, 0.711, 0.674; vanilla 0.999, 1.000, 1.000), and the "removed" rule is met at n = 48 (-0.012 [-0.016, -0.009]). **Small federations are not the exposed case in this design; at a fixed noise multiplier the larger federation has more to lose.** The attack also raises accuracy, so these are not matched-accuracy comparisons.
+
+## 5b. A formal statement
+
+Let round `t` release the clipped sum over `n` plus Gaussian noise with `sigma_t = z C / (n d_t)`, `d_t` the largest pairwise model distance. One participant changes the sum by at most `C/n`, so round `t` is a Gaussian mechanism with `mu_t = d_t / z`,
+and `T` rounds compose to `mu = sqrt(T) d_rms / z`. **Proposition.** (i) A participant that submits `theta + u + v` with `||v|| = lambda sqrt(2) s` forces `d_t >= lambda sqrt(2) s - s - s_max`, so the effective privacy loss grows linearly in `lambda` without bound. (ii) If `d_t` is measured on clipped
+models (repair (a)), `d_t <= 2C` and `mu_eff <= 2 C sqrt(T) / z` for every `lambda`. The distance ratio predicts the measured noise ratio to within 5% (head, `lambda` = 10, `mu` = 2: implied 0.204, measured 0.215; EuroSAT canary audit: implied 0.140 and 0.149, measured 0.140 and 0.150). The canary audit's one-shot empirical `mu` rises by
+3.8x and 5.1x against the formal ratio of 7.1 and 6.7, so the formal worst case overstates the empirical estimate.
+
 ## 6. A stealth limit
 
 A distance outlier filter (reject a round when `d_t` exceeds 3x the honest median) is the obvious server-side defense. The pilot (replicate 0, EuroSAT, 2x) gives a largest `d_t` ratio of 2.88 at `lambda` = 2, 3.36 at
@@ -109,6 +123,10 @@ the attack is not stealthy in every run: the share of rounds within 3x is 0.991-
 Under the stealth limit the attack roughly halves the noise and mostly buys accuracy (up to +0.074); the leakage gain is small at 2x and not detectable at 4x. The "removed" rule is not met in any of the four.
 **The stealth-constrained attack is therefore mild on the CNN; the unconstrained attack (Section 4) is the strong one**, and a server that filters outlier distances forces the attacker to the weaker regime.
 
+**The best stealth attacker.** As an upper bound we give the attacker oracle knowledge of the honest models and let it set `lambda_t` each round so that `d_t` sits at 0.95 x 3 x the honest median. On the head at `mu` = 8 it cuts the noise to 0.551, 0.477, 0.569 and 0.644 of the unattacked level at n = 6, 12, 24 and 48, about what a fixed `lambda` = 2 achieves (0.484, 0.745, 0.487, 0.671), with an AUC gain of -0.014, +0.010, +0.016 and +0.016. The 3x filter caps the noise cut well above its nominal factor of 3.
+
+**The filter as a defense.** A server that flags a round when `d_t` exceeds k times the median of all pairwise distances detects the attack on EuroSAT: `lambda` = 10 is flagged in every round at k = 2 to 5, `lambda` = 2 in every round at k = 2 (and in 0.0-0.3% of rounds at k >= 3), with zero false alarms on the unattacked twins (maximum ratio 1.67). On the head the filter at n = 12, 24 and 48 rejects every round: the attack is stopped, and so is training (accuracy stays at the public-only head's 0.713), so one participant can deny service. In a 6-client federation the filter is blind when the attacker is in half or more of the pairs (it rejected no round with 2 to 4 active clients).
+
 ## 7. Repairs and the general lesson
 
 (a) Measure `d_t` on clipped models, so `d_t <= 2C`: on the CNN it holds the AUC under unattacked metric privacy 4x
@@ -116,6 +134,7 @@ Under the stealth limit the attack roughly halves the noise and mostly buys accu
 to its bound. (b) Replace the maximum by a differentially private median of the distances: on the head it removes the
 attack (AUC 0.560 attacked against 0.558 unattacked at `mu` = 2). Both give up part of metric privacy's accuracy
 advantage (head, `mu` = 2: 0.688 and 0.736 against 0.830). **[pending: repair (b) on the CNN.]**
+**Collusion breaks the private median gradually.** With the private median on the head, one colluder changes nothing at n >= 12 (noise ratio 1.306 against 1.368 with none at n = 12); the extra noise it adds over metric privacy disappears as colluders approach half the federation (n = 12: 1.368, 1.227, 1.151, 1.090 and 0.998 with 0, 2, 3, 4 and 6 colluders; n = 48: 1.854 with none, 1.616 with 8, 1.255 with 24), and the AUC gain over the unattacked median reaches +0.013 at n = 12 (saturated) and +0.055 at n = 48.
 
 **General lesson.** A DP mechanism whose noise scale is a function of client submissions is manipulable by a client.
 The calibration statistic must have bounded sensitivity to one client (a clipped or privatized statistic) or be computed
@@ -143,6 +162,10 @@ unbounded noise cut, global DP at the corner with no cut and the accuracy of its
 ## 9. Limitations and what is still missing
 
 The cut-down experiment set is the one in `research/cia_roadmap_v6/ROADMAP.md`. **Not run:** `R = 64` on EuroSAT (which
-would resolve the "removed" rule), a `lambda` sweep, CIFAR-10. The EuroSAT attack curve is flat near vanilla, so the
+would resolve the "removed" rule; pending), CIFAR-10; the second data-dependent mechanism (adaptive clipping) and a record-level harm are deferred. The EuroSAT attack curve is flat near vanilla, so the
 "removed" rule is hard to resolve at `R = 32`; one CNN and one head; the attacker's estimate of the honest distance is
 `sqrt(2) s`, not an oracle.
+
+## 10. Disclosure (draft paragraph; nothing has been sent)
+
+*Draft for the owner. Responsible disclosure to the authors of metric privacy, and a check of their reference implementation if one exists, are owner actions before submission.* "We reported the manipulation described in this paper to the authors of the metric-privacy mechanism before submitting, giving them the attack, the two repairs and the experimental code, and [days] days to respond. [Their response, if any.]" The paper reports no exploit beyond the experiments run here, on public datasets, against a research implementation.
