@@ -13,7 +13,8 @@ SOURCES = ["reports/cia_v5_x1_dispersion_inflation.md", "research/cia_roadmap_v5
 # v6 package branches (unmerged): read with `git show origin/<branch>:<path>`; run `git fetch origin` first.
 BRANCH_SOURCES = [("feature/cia-v6-attack", "reports/cia_v6_a1_attack.md"),
                   ("feature/cia-v6-attack-r64", "reports/cia_v6_a1_r64.md"),
-                  ("feature/cia-v6-femnist", "reports/cia_v6_a1_femnist.md")]
+                  ("feature/cia-v6-femnist", "reports/cia_v6_a1_femnist.md"),
+                  ("feature/cia-v6-a7-fixed-denominator", "reports/cia_v6_a7_fixed_denominator.md")]
 NUMBER = re.compile(r"(?<![\w.])[+-]?\d+\.\d+")
 
 
