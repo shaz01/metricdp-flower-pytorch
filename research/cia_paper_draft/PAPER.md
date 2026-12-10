@@ -391,8 +391,8 @@ global DP" into "worse".
 
 One participant reduces the noise to 15-18% of its configured level; the attack AUC reaches vanilla's level and global
 DP 1x's at the same accuracy (0.785 / 0.720). Our pre-registered rule for "protection removed" (the interval of
-attacked minus vanilla above -0.02) is not met at `R = 32`: the estimates sit at vanilla, but the intervals are too wide
-to conclude it. On this design global DP's own curve is flat near vanilla, which limits how far any attack can be told
+attacked minus vanilla above -0.02) is not met at `R = 32` or at `R = 64` (-0.009 [-0.022, +0.005] at 2x, -0.013 [-0.030, +0.004]
+at 4x): the estimates sit at vanilla, with no excess over it, but the intervals still reach below -0.02. On this design global DP's own curve is flat near vanilla, which limits how far any attack can be told
 apart from "removed".
 
 **Figure 4** (`research/cia_paper_draft/figures/x1_eurosat.png`). *Claim: one participant cuts metric privacy's noise
@@ -440,8 +440,8 @@ the released models belong to T-B.
 - *The attacker class is loss and gradient-alignment on released models.* A stronger attacker could separate the
   mechanisms; A0's additions did not.
 - *No formal guarantee anywhere useful.* Stated: the guarantee is vacuous on the CNN, and meaningful only on the frozen head.
-- *The active attack's "removed" rule is not met at `R = 32`.* Reported as such; the estimates sit at vanilla and the
-  intervals are too wide.
+- *The active attack's "removed" rule is not met at `R = 32` or `R = 64`.* Reported as such; the estimates sit at vanilla and the
+  intervals still reach just below -0.02.
 - *Cross-silo.* In the original paper's 3-client regime the loss attacker saturates for both mechanisms, so the A-3
   instrument cannot compare them there (Section 5).
 

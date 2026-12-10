@@ -42,3 +42,5 @@ numbers beyond committed artifacts; `check_numbers.py` passes (190 decimals, 0 m
 - Item 2 above: R=64 on EuroSAT (item 9) is running on `feature/cia-v6-attack-r64`; the "removed" rule is decided there, not in this paper. Until it finishes, keep the cautious X1 wording.
 - Item 4 above: the attack paper draft (`docs/cia-attack-paper-draft`) now carries the federation-size sweep, the formal statement (effective privacy loss unbounded in lambda unrepaired; repair (a) caps it at 2C*sqrt(T)/z), the best stealth attacker (oracle, noise ratio 0.48-0.64) and the filter-as-defense results. This favours moving Section 8 to a pointer.
 - Numbers are in `reports/cia_v6_a1_attack.md` on `feature/cia-v6-attack`. Nothing was sent to the metric-privacy authors; a disclosure paragraph is drafted in the attack paper's Section 10 for your decision.
+
+- **R = 64 resolved nothing (2026-12-10).** Attacked minus vanilla is -0.009 [-0.022, +0.005] at 2x and -0.013 [-0.030, +0.004] at 4x (`reports/cia_v6_a1_r64.md` on `feature/cia-v6-attack-r64`): the "removed" rule is still not met, so the cautious X1 wording stands and the attack paper keeps its title "Shrink".
