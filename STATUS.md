@@ -22,7 +22,7 @@ granularity — see `AGENTS.md`'s "Working across machines" section.
 Packages and branches: W2 audit paper `docs/cia-paper-finish` (done incl. v1.1 items 1-4: equivalence margin 0.03, analytic why, pitfall framing, new title; `OWNER_REVIEW.md` still to update);
 C1-0 `feature/cia-v6-cross-silo` (done: outcome (b)); L1 `feature/cia-v6-lsma-fixed` (done: gate passes at CIFAR-10 0.743, fails at 0.572 and on the rare-class panel);
 A1 attack paper `feature/cia-v6-attack` (sets 1-3, items 5-8 and item 6 done and reported; draft `docs/cia-attack-paper-draft`); `feature/cia-v6-attack-r64` (item 9, R=64, done 2026-12-10: "removed" rule still not met, `reports/cia_v6_a1_r64.md`);
-`feature/cia-v6-a7-fixed-denominator` (item 15, A-7 with a secret count, running since 2026-12-10 16:00, cap 12 GPU-h; owner decision 4, 2026-12-10); `feature/cia-v6-femnist` (item 10, queued behind item 15); R4 handoff `docs/cia-v6-handoff` last; `~/cia-laptop/v6/OWNER_SUMMARY.md` when all are done.
+`feature/cia-v6-a7-fixed-denominator` (item 15, A-7 with a secret count, done 2026-12-10: global DP 0.973 to 0.762 at z=0.024, no verdict by the pre-registered reading; cap 12 GPU-h; owner decision 4, 2026-12-10); `feature/cia-v6-femnist` (item 10, queued behind item 15); R4 handoff `docs/cia-v6-handoff` last; `~/cia-laptop/v6/OWNER_SUMMARY.md` when all are done.
 
 **CIA roadmap v5 is complete and merged (2026-12-06; `research/cia_roadmap_v5/ROADMAP.md` Section 10 decisions 1-5).** No programme
 is open. One agent (Agent L, CUDA laptop) ran every package in about two days. Results, every number checked:
