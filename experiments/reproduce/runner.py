@@ -134,6 +134,10 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--canary-seed", type=int, default=0, help="CIA v5 X2: canary directions seed")
     parser.add_argument("--canary-in-distance", action="store_true",
                         help="CIA v5 X2: metric privacy's d_t includes the observed canaries")
+    parser.add_argument("--noise-denominator", type=int, default=0,
+                        help="CIA v6 item 15 (opt-in, global-dp and metric-privacy): use this fixed participant count "
+                             "in the noise standard deviation z C / (N d) instead of the round's reply count (a secret "
+                             "participant count). 0 = off, the paper's law")
     parser.add_argument("--metric-distance-on-clipped", action="store_true",
                         help="CIA v5 X1 repair (a): metric privacy's distance on clipped client models")
     parser.add_argument("--personalization", choices=("none", "fedrep"), default="none",
@@ -498,6 +502,8 @@ def build_run_config(args: argparse.Namespace) -> dict[str, Any]:
         config["inflation-client"] = args.inflation_client
         config["inflation-lambda"] = args.inflation_lambda
         config["inflation-mode"] = args.inflation_mode
+    if args.noise_denominator > 0:  # CIA v6 item 15; absent otherwise
+        config["noise-denominator"] = args.noise_denominator
     if args.metric_distance_on_clipped:
         config["metric-distance-on-clipped"] = True
     if args.canary_count > 0:  # CIA v5 X2; absent otherwise

@@ -335,6 +335,10 @@ def make_run_strategy(config: Mapping[str, Any]):
             clipping_norm=float(config.get("clipping-norm", 5.0)),
             weighting=str(config.get("aggregation-weighting", "num-examples")),
         )
+    if int(config.get("noise-denominator", 0)) > 0:  # CIA v6 item 15: secret participant count; absent otherwise
+        if str(config["privacy"]) not in ("global-dp", "metric-privacy"):
+            raise ValueError("noise-denominator applies to global-dp and metric-privacy only")
+        strategy.set_noise_denominator(int(config["noise-denominator"]))
     if bool(config.get("metric-distance-on-clipped", False)):  # CIA v5 X1 repair (a); absent otherwise
         if str(config["privacy"]) != "metric-privacy":
             raise ValueError("metric-distance-on-clipped applies to metric-privacy only")
