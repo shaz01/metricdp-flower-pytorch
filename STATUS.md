@@ -1,7 +1,7 @@
 # Project Status
 
 **Branch:** `master`
-**Last updated:** 2026-12-06 (Agent L, CUDA laptop; v6 running; earlier: owner session): **CIA roadmap v5 complete and merged into `master`** (all 12 v5 branches; suite 1,066 passed, 2 skipped; paper-draft checker 170 decimals, handoff checker 323 of 323). Nothing running. Entry point `research/cia_roadmap_v5/RESULTS_HANDOFF.md`.
+**Last updated:** 2026-12-10 (Agent L, CUDA laptop; v6 finished except item 10, FEMNIST, escalated to the owner; v5 merged 2026-12-06): **CIA roadmap v5 complete and merged into `master`** (all 12 v5 branches; suite 1,066 passed, 2 skipped; paper-draft checker 170 decimals, handoff checker 323 of 323). Nothing running. Entry point `research/cia_roadmap_v5/RESULTS_HANDOFF.md`.
 (`research/cia_review_2026-10/SYNTHESIS.md`) merged into `master`; the owner is choosing new directions from the
 synthesis. 2026-10-15: WP0-WP2 merged, D1 stopped. 2026-10-10: CIA literature review and agent roadmap added
 (`HANDOFF.md`, `research/cia_review_2026-10/`)
@@ -18,8 +18,8 @@ granularity — see `AGENTS.md`'s "Working across machines" section.
 
 ## Active work
 
-**CIA roadmap v6 (approved 2026-12-06, version 1.1 with items 1-10 on 2026-12-08; `research/cia_roadmap_v6/ROADMAP.md`) is running** (Agent L, CUDA laptop, tmux `cia-v6`; nothing merged into `master`).
-Packages and branches: W2 audit paper `docs/cia-paper-finish` (done incl. v1.1 items 1-4: equivalence margin 0.03, analytic why, pitfall framing, new title; `OWNER_REVIEW.md` still to update);
+**CIA roadmap v6 (approved 2026-12-06; v1.1 items 1-10, items 11-14 and item 15 by owner decisions 2-4; `research/cia_roadmap_v6/ROADMAP.md`) is finished except item 10, which waits on the owner** (Agent L, CUDA laptop; nothing merged into `master`; the GPU is idle). Summary for the owner: `~/cia-laptop/v6/OWNER_SUMMARY.md`; cumulative results: `research/cia_roadmap_v6/RESULTS_HANDOFF.md` on `docs/cia-v6-handoff`.
+Packages and branches: W2 audit paper `docs/cia-paper-finish` (done incl. v1.1 items 1-4: equivalence margin 0.03, analytic why, pitfall framing, new title; `OWNER_REVIEW.md` updated 2026-12-10);
 C1-0 `feature/cia-v6-cross-silo` (done: outcome (b)); L1 `feature/cia-v6-lsma-fixed` (done: gate passes at CIFAR-10 0.743, fails at 0.572 and on the rare-class panel);
 A1 attack paper `feature/cia-v6-attack` (sets 1-3, items 5-8 and item 6 done and reported; draft `docs/cia-attack-paper-draft`); `feature/cia-v6-attack-r64` (item 9, R=64, done 2026-12-10: "removed" rule still not met, `reports/cia_v6_a1_r64.md`);
 `feature/cia-v6-a7-fixed-denominator` (item 15, A-7 with a secret count, done 2026-12-10: global DP 0.973 to 0.762 at z=0.024, no verdict by the pre-registered reading; cap 12 GPU-h; owner decision 4, 2026-12-10); `feature/cia-v6-femnist` (item 10, STOPPED and escalated 2026-12-10: projected 142 GPU-h against the 37.5 stop; ESCALATION.md on that branch); R4 handoff `docs/cia-v6-handoff` last; `~/cia-laptop/v6/OWNER_SUMMARY.md` when all are done.
