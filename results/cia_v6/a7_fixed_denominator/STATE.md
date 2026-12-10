@@ -1,5 +1,5 @@
 Package: item 15, A-7 with a secret participant count (CIA roadmap v6 Section 5 item 15; Section 10 decision 4, 2026-12-10)
-status: design written; reproduction of P1 done (below); runs not started
+status: runs and analysis done 2026-12-10 (82 runs, about 3.3 h); report `reports/cia_v6_a7_fixed_denominator.md`; reading at z=0.024: no verdict; at z=0.01: stands
 gate (report only, copied verbatim from ROADMAP Section 5 item 15): **Reading, fixed before the runs.** "A-7 stands without the count channel" if, for both mechanisms at the paper's accuracy, the calibrated AUC's 95% interval lies above 0.65; "A-7 is the count channel" if the interval includes 0.5; otherwise report the numbers without a verdict. Accuracy may move under the fixed denominator: report it, and do not claim a match that is not there.
 cap: 12 GPU-h (stop and escalate above 15 GPU-h); order: after item 9 (R=64), before item 10 (FEMNIST)
 machine: laptop (one GPU); branch `feature/cia-v6-a7-fixed-denominator` from master 29fc0e5aa (never merged by the agent)
@@ -46,3 +46,5 @@ on the committed P1 runs gives M2's vanilla AUC 0.7235 (checked to 3 decimals, 0
 the committed one (2026-12-10).
 
 ## Log
+
+- 2026-12-10 16:00-19:19: 2 determinism-check IN runs (not bitwise equal to P1's; differences in the report) and 80 OUT worlds; no failures. Analysis: `analyze_fd.py` -> `analysis.json`.
