@@ -293,7 +293,7 @@ found during the redo). After that, Phase 2 (mechanism redesign) is the next maj
 
 | Machine | Job | Branch | Log |
 |---|---|---|---|
-| CUDA laptop (GPU) | A1 item 15 (A-7 fixed denominator), then item 10 FEMNIST by writer | feature/cia-v6-attack-r64, feature/cia-v6-a7-fixed-denominator, feature/cia-v6-femnist | ~/cia-laptop/v6/logs/a1_queue4.log, a1_queue6.log, a1_queue5.log |
+| CUDA laptop (GPU) | A1 item 10 FEMNIST by writer (items 9 and 15 done) | feature/cia-v6-attack-r64, feature/cia-v6-a7-fixed-denominator, feature/cia-v6-femnist | ~/cia-laptop/v6/logs/a1_queue4.log, a1_queue6.log, a1_queue5.log |
 
 **v5 (Agent L):** background jobs under `~/cia-laptop/v5/` (local), logs `~/cia-laptop/v5/logs/`.
 
