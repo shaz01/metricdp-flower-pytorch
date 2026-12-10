@@ -173,6 +173,26 @@ GPU items follow set 3 in the order below.
     on the head, 1 to n/2 colluding participants inflating, at n = 6 and 12 and 48; attacked AUC and noise ratio against the
     number of colluders.
 
+### A-7 with a secret participant count (item 15; Section 10 decision 4; GPU, cap 12; branch `feature/cia-v6-a7-fixed-denominator`)
+15. **Why.** In P1's 3-client setting the noise standard deviation is `z C / (n_t d_t)` with `n_t` the number of
+    participants: 3 in IN worlds, 2 in OUT worlds. A noise-level-only attacker scores 1.000 for **both** mechanisms
+    (`research/cia_roadmap_v6/cross_silo/DESIGN.md` Section 3), so A-7's calibrated AUC of 0.973-1.000 may mostly be the
+    participant count read from the noise level, which affects global DP as much as metric privacy. The paper does not
+    say this.
+    **Design.** P1's setting (vanilla, global DP and metric privacy at `z = 0.01` and `z = 0.024`, 20 IN/OUT pairs, separate
+    seeds per world) with a **fixed denominator** (v1 decision 1: the count is secret, the noise does not depend on `n_t`;
+    the same in both worlds). Reproduce P1's committed AUCs first. Report the calibrated attacker on the noisy shadow and,
+    beside it, on the clean shadow (vanilla scores 1.000 there; its 0.637 on the noisy shadow reflects the shadow's
+    variance), the noise-level-only attacker, accuracy and the paper's statistic.
+    **Reading, fixed before the runs.** "A-7 stands without the count channel" if, for both mechanisms at the paper's
+    accuracy, the calibrated AUC's 95% interval lies above 0.65; "A-7 is the count channel" if the interval includes 0.5;
+    otherwise report the numbers without a verdict. Accuracy may move under the fixed denominator: report it, and do not
+    claim a match that is not there.
+    **Disclosure in the papers, whatever the result.** Section 5 of the audit paper (and the attack paper where it cites
+    the 3-client setting) states the count channel, that it applies to global DP too, and what the fixed-denominator rerun
+    found. A-7 is not used as the paper's opening hook; A-3 leads.
+    **Order.** After item 9 (R = 64) and before item 10 (FEMNIST).
+
 **Deferred by the owner (2026-12-09):** a second data-dependent mechanism (adaptive clipping) as an experiment, and a second
 harm (record-level membership inference with the noise removed). Both wait for a later decision.
 **Owner actions, not agent work:** responsible disclosure to the metric privacy authors before submission, and checking the
@@ -188,3 +208,4 @@ authors' reference implementation if one exists. The agent drafts a disclosure p
 | 1 | **2026-12-06: v6 approved** (owner, in a Claude Code session on the laptop, after being shown the plan, caps and defaults): all four directions (W2, L1, A1 cut-down set, C1) with the Section 1 defaults. Gated training runs are pre-authorized as in v5 decision 1, within the Section 2 caps (A1 80, C1 20 GPU-h). The full attack-paper set and any further LSMA work are separate owner decisions |
 | 2 | **2026-12-08: version 1.1 additions approved and pre-authorized** (owner, in a Claude Code session on the laptop, after being shown the estimates): Section 5 items 1-10 (audit-paper additions; the three cheap attack-paper items with a GPU cap of 6 GPU-h; the `R = 64` extension, cap 45 GPU-h; FEMNIST, cap 30 GPU-h), under Section 1 decision 2's stop rules. Expected finish: about Friday 11 December or the weekend. A larger-model study is not authorized |
 | 3 | **2026-12-09: attack-paper items 11-14 approved and pre-authorized** (owner, in a Claude Code session on the laptop): the federation-size sweep, the formal statement, the best stealth attacker and the filter and repair-(b) breakdown tests, CPU only, under Section 1 decision 2's stop rules. The second-mechanism experiment and the record-level second harm are deferred. Disclosure to the original authors is an owner action |
+| 4 | **2026-12-10: item 15 approved and pre-authorized** (owner, in a Claude Code session on the laptop): rerun A-7's 3-client setting with a secret participant count (fixed denominator), cap 12 GPU-h, run between items 9 and 10; both papers disclose the count channel whatever the result. This replaces item 4's "open with A-7 as the hook": the audit paper leads with A-3 |
