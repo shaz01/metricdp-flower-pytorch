@@ -1,6 +1,6 @@
 # One Participant Can Shrink Metric Privacy's Noise: A Manipulation Attack on Data-Dependent DP Calibration in Federated Learning
 
-*Title changed from "Switch Off" to "Shrink" (roadmap v6 version 1.1, item 8) until the R = 64 result resolves the pre-registered "removed" rule.*
+*Title changed from "Switch Off" to "Shrink" (roadmap v6 version 1.1, item 8) and kept after the R = 64 result: the pre-registered "removed" rule is still not met (Section 4), so the title does not claim the protection is switched off.*
 
 *Draft 1 (roadmap v6, package A1, 2026-12-08; draft 0 of 2026-12-06), Agent L. Not final. Sections 1-4 quote committed v5 results
 (`reports/cia_v5_x1_dispersion_inflation.md`, `research/cia_roadmap_v5/RESULTS_HANDOFF.md`); Sections 5-7 take the v6 A1
@@ -17,7 +17,7 @@ bounds that participant's own influence, so the attack costs it nothing in stand
 attack cuts the noise standard deviation about 4-5 times and raises the client-inference AUC from 0.631 to 0.810 at
 global-DP level `mu` = 2; on an EuroSAT CNN it cuts the noise to 15-18% of its configured level and lifts the AUC to
 0.719, vanilla federated averaging's level (0.723). Two repairs, measuring the distance on clipped models and
-replacing the maximum with a private median, neutralize the attack at a cost in accuracy. The original paper's 3-client setting cannot show added leakage (the unattacked mechanism is already at the ceiling); under a stealth limit (`lambda` = 2) the attack is mild. **[pending: R = 64, the repair on the CNN, canary audit under attack.]** The general lesson: a differential-privacy
+replacing the maximum with a private median, neutralize the attack at a cost in accuracy. The original paper's 3-client setting cannot show added leakage (the unattacked mechanism is already at the ceiling); under a stealth limit (`lambda` = 2) the attack is mild. **[pending: the repair on the CNN.]** At `R = 64` the pre-registered "removed" rule is still not met. The general lesson: a differential-privacy
 mechanism whose noise is set from client data is manipulable by a client unless the statistic is bounded or privatized.
 
 ## 1. Introduction
@@ -72,7 +72,9 @@ matched accuracy: metric privacy then leaks more than global DP at the same accu
 
 One participant raises accuracy by 0.12-0.18 and the AUC to vanilla's level. The pre-registered rule for "configured
 protection removed" (the interval of attacked minus vanilla above -0.02) is **not met** at `R = 32`: the estimates sit
-at vanilla, the lower bounds (-0.026, -0.031) fall just under -0.02. The design's curve is flat near vanilla (global DP
+at vanilla, the lower bounds (-0.026, -0.031) fall just under -0.02. Doubling to `R = 64` (192 new runs) narrows the intervals but does not resolve it:
+attacked minus vanilla is -0.009 [-0.022, +0.005] at 2x and -0.013 [-0.030, +0.004] at 4x, so the lower ends stay under -0.02 and the upper ends stay below +0.005 (no excess over vanilla).
+The attack leaves the noise at 0.152 and 0.176 of the unattacked level and the AUC within about 0.03 of vanilla (0.701 and 0.696 against 0.709). The design's curve is flat near vanilla (global DP
 at 1x to 4x spans AUC 0.670-0.720), which limits how far any attack can be told apart from "removed".
 
 ## 5. Dose-response and the original paper's 3-client setting
@@ -157,13 +159,12 @@ participant must inflate what the protocol measures) and the repairs become prot
 
 **The repair trade-off as a frontier.** The repairs are not free. Repair (a), distance on clipped models, bounds `d_t` by `2C` but leaves the attacker able to push `d_t` to the bound (noise 0.58 of its configured level on the CNN at 4x); repair (b), the private median,
 bounds the effect of one participant but costs accuracy (head, `mu` = 2: 0.688 and 0.736 against 0.830 for the unrepaired mechanism). Read as a frontier in (accuracy, worst-case noise cut), the unrepaired mechanism sits at best accuracy and
-unbounded noise cut, global DP at the corner with no cut and the accuracy of its fixed noise, and the repairs between them. **[pending: R = 64 and the CNN private-median result place the repairs on this frontier.]**
+unbounded noise cut, global DP at the corner with no cut and the accuracy of its fixed noise, and the repairs between them. **[pending: the CNN private-median result places repair (b) on this frontier.]**
 
 ## 9. Limitations and what is still missing
 
-The cut-down experiment set is the one in `research/cia_roadmap_v6/ROADMAP.md`. **Not run:** `R = 64` on EuroSAT (which
-would resolve the "removed" rule; pending), CIFAR-10; the second data-dependent mechanism (adaptive clipping) and a record-level harm are deferred. The EuroSAT attack curve is flat near vanilla, so the
-"removed" rule is hard to resolve at `R = 32`; one CNN and one head; the attacker's estimate of the honest distance is
+The cut-down experiment set is the one in `research/cia_roadmap_v6/ROADMAP.md`. **Not run:** CIFAR-10; the second data-dependent mechanism (adaptive clipping) and a record-level harm are deferred. The EuroSAT attack curve is flat near vanilla, so the
+"removed" rule is not resolved even at `R = 64`; one CNN and one head; the attacker's estimate of the honest distance is
 `sqrt(2) s`, not an oracle.
 
 ## 10. Disclosure (draft paragraph; nothing has been sent)
