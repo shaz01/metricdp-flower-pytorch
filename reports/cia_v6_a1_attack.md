@@ -1,7 +1,7 @@
-# CIA v6 A1: dispersion inflation, cut-down set (in progress)
+# CIA v6 A1: dispersion inflation, cut-down set
 
 Agent L, CUDA laptop, 2026-12-07. Branch `feature/cia-v6-attack`. Design and gate: `results/cia_v6/attack/STATE.md`. Numbers from
-`results/cia_v6/attack/analysis_set1.json`. **Sets 2 and 3 are still running; this report holds set 1 only.**
+`results/cia_v6/attack/analysis_set1.json`. The report holds sets 1-3 and items 5-7 and 11-14; item 9 (R = 64) is in `reports/cia_v6_a1_r64.md` on `feature/cia-v6-attack-r64`, item 10 (FEMNIST) was stopped and escalated (`results/cia_v6/femnist/ESCALATION.md` on `feature/cia-v6-femnist`), and item 15 is in `reports/cia_v6_a7_fixed_denominator.md` on `feature/cia-v6-a7-fixed-denominator`.
 
 ## Set 1: the original paper's 3-client Alzheimer setting (160 runs, lambda = 10)
 
