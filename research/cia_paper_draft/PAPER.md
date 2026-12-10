@@ -17,11 +17,14 @@ maximum distance between client models, and has been proposed as a way to protec
 global differential privacy (DP). We audit that claim against client inference, where an attacker decides from the
 released global models whether a given client took part. Three claims:
 
-1. **The original claim fails in its own setting.** In the original paper's 3-client setting the target client is
-   identifiable under both mechanisms (calibrated AUC 0.973-1.000).
-2. **At matched accuracy metric privacy is equivalent to global DP.** Randomized-inclusion audits with complementary
+1. **At matched accuracy metric privacy is equivalent to global DP.** Randomized-inclusion audits with complementary
    replicate pairs, a calibrated likelihood-ratio attacker and a matched-accuracy statistic find differences within
    +-0.03 AUC in the cells the design can resolve, on EuroSAT, CIFAR-10, a frozen-feature head and an 8-client federation.
+2. **The original paper's 3-client setting is not evidence of protection, but it also leaks the participant count.**
+   There a calibrated attacker identifies the target client under both mechanisms (calibrated AUC 0.973-1.000). The
+   noise level in that setting reveals the number of participants (3 with the target, 2 without) under global DP as well
+   as metric privacy, so part of that AUC may be the count and not the client's data. [Owner: the fixed-denominator
+   rerun (item 15) is running; its result is inserted here whatever it shows.]
 3. **An active participant can cut the noise.** One participant that inflates the spread of its model shrinks the noise
    several-fold; measuring the spread on clipped models or with a private median repairs it at a cost in accuracy.
 
@@ -77,9 +80,10 @@ model.
    - a separability ratio `d'`, and true-positive rates at low false-positive rates.
 2. **The audit result (A-3).** Metric privacy is equivalent to global DP at matched accuracy across three learning
    settings, an every-round attacker and a small federation (Section 4).
-3. **A re-examination of the original claim (A-7).** In the paper's own 3-client setting, a calibrated attacker
-   identifies the target client under both mechanisms. The published statistic is a single draw of a high-variance
-   quantity (Section 5).
+3. **A re-examination of the original claim (A-7), with its count channel.** In the paper's own 3-client setting, a
+   calibrated attacker identifies the target client under both mechanisms and the published statistic is a single draw of
+   a high-variance quantity; but the noise level there also reveals the participant count under global DP as well as
+   metric privacy, so the setting cannot by itself separate leakage of the client's data from the count (Section 5).
 4. **Metric privacy's specific side channel, its noise level (A-4)** (Section 6). It is readable with few clients but
    adds no leakage at matched accuracy.
 5. **What does and does not beat global DP** (Section 7). Client subsampling helps only under a secret schedule, and
@@ -254,8 +258,15 @@ statistic (median and 5th-95th percentile over the 20 pairs), for the five confi
 | global DP, `z = 0.024` | 0.973 | [0.930, 1.000] | 0.498 |
 | metric privacy, `z = 0.024` | 0.985 | [0.955, 1.000] | 0.813 |
 
+**The count channel (applies to global DP as well).** In this setting the noise standard deviation is `z C / (n_t d_t)`
+with `n_t` the number of participants: 3 in the IN worlds and 2 in the OUT worlds. A noise-level-only attacker therefore
+separates IN from OUT perfectly under both global DP and metric privacy, so the calibrated AUCs in Table 2 may include the
+participant count read from the noise level, not only the client's data. The original paper does not discuss this. Item 15
+reruns the setting with a fixed denominator (a secret participant count, the same noise law in both worlds).
+[Owner: the rerun's result is inserted here, whatever it shows.]
+
 **Reading.**
-- The target client is identifiable under both mechanisms.
+- The target client is identifiable under both mechanisms, with the count channel open (above).
 - The paper's own statistic can fall near or below 0.5 while the calibrated attacker succeeds (global DP at
   `z = 0.024`: 0.498 against 0.973).
 - An AUC below 0.5 from a high-variance, fixed-direction statistic is not evidence of protection.
