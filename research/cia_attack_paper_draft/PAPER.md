@@ -1,5 +1,7 @@
 # One Participant Can Shrink Metric Privacy's Noise: A Manipulation Attack on Data-Dependent DP Calibration in Federated Learning
 
+**[PROVISIONAL, 2026-12-11: every fixed-denominator number from item 15 (Table 2b, and 0.762, 0.945, 0.965 wherever quoted) mixes IN and OUT worlds trained on different machines and is being rerun. Do not quote.]**
+
 *Title changed from "Switch Off" to "Shrink" (roadmap v6 version 1.1, item 8) and kept after the R = 64 result: the pre-registered "removed" rule is still not met (Section 4), so the title does not claim the protection is switched off.*
 
 *Draft 1 (roadmap v6, package A1, 2026-12-08; draft 0 of 2026-12-06), Agent L. Not final. Sections 1-4 quote committed v5 results
