@@ -1,7 +1,7 @@
 """Item 15 analysis: P1's 3-client setting with a fixed noise denominator (STATE.md has the design and the reading).
 
-IN worlds are P1's committed runs (their noise law is unchanged: n_t = 3 = N); OUT worlds are the new runs. Reuses P1's
-statistics (``results.cia_v3.paper_setting.analyze``). Refuses to run unless P1's reproduction check passes.
+IN and OUT worlds are both the laptop's runs (STATE.md Amendment 1). The first reading, which took P1's IN worlds from the
+compute server, is kept as ``mixed_machine`` for comparison only. Reuses P1's statistics (``results.cia_v3.paper_setting.analyze``). Refuses to run unless P1's reproduction check passes.
 
     uv run --no-sync python -m results.cia_v6.a7_fixed_denominator.analyze_fd \
         --out results/cia_v6/a7_fixed_denominator/analysis.json
@@ -38,9 +38,10 @@ def _runs(root, config, world):
     return found
 
 
-def load_fd(config, p1_config, root):
-    """P1's IN worlds with the new OUT worlds, ordered pair 0 IN, pair 0 OUT, ...; also each world's mean noise std."""
-    ins, outs = _runs(P1_ROOT, p1_config, "in"), _runs(root, config, "out")
+def load_fd(config, p1_config, root, p1_in=False):
+    """IN and OUT worlds, ordered pair 0 IN, pair 0 OUT, ...; also each world's mean noise std. ``p1_in`` (comparison
+    only) takes the IN worlds from P1's compute-server runs."""
+    ins, outs = _runs(P1_ROOT, p1_config, "in") if p1_in else _runs(root, config, "in"), _runs(root, config, "out")
     pairs = sorted(outs)
     if pairs != sorted(ins):
         raise ValueError(f"{config!r}: OUT pairs {pairs} differ from P1's IN pairs {sorted(ins)}")
@@ -72,17 +73,29 @@ def reading(summaries, level):
     return "no verdict (numbers reported per mechanism)"
 
 
-def determinism_check(root):
-    """Compare the rerun IN worlds (pair 0, ``fdcheck-*``) with P1's committed ones: max |difference| of the shadow losses."""
+def machine_check(root):
+    """Pair 0's IN world at z = 0.01: twice on the laptop (``fdcheck-*`` and ``fd-*``), and laptop against P1's server run."""
     out = {}
-    for check, p1_config in (("fdcheck-gdp-z0.01", "gdp-z0.01"), ("fdcheck-mp-z0.01", "mp-z0.01")):
-        new, old = _runs(root, check, "in").get(0), _runs(P1_ROOT, p1_config, "in").get(0)
-        if new is None or old is None:
-            continue
-        a = json.loads((new[0] / "measurements.json").read_text())
-        b = json.loads((old[0] / "measurements.json").read_text())
-        out[check] = {k: float(max(abs(x[k] - y[k]) for x, y in zip(a, b, strict=True)))
-                      for k in ("noisy_shadow_loss", "shadow_loss", "test_loss")}
+    for mech in ("gdp", "mp"):
+        runs = {"laptop_a": _runs(root, f"fdcheck-{mech}-z0.01", "in").get(0), "laptop_b": _runs(root, f"fd-{mech}-z0.01", "in").get(0),
+                "server": _runs(P1_ROOT, f"{mech}-z0.01", "in").get(0)}
+        rows = {k: json.loads((v[0] / "measurements.json").read_text()) for k, v in runs.items()}
+        out[mech] = {f"{a} vs {b}": {str(r): {k: rows[a][r][k] - rows[b][r][k] for k in ("test_loss", "shadow_loss", "noisy_shadow_loss")}
+                                      for r in (1, 5, 20)} for a, b in (("laptop_a", "laptop_b"), ("laptop_a", "server"))}
+    return out
+
+
+def in_world_shift(root):
+    """Laptop minus server over the 20 IN worlds of one configuration (same seeds): mean paired difference and its standard error."""
+    out = {}
+    for config, (p1_config, _, _) in CONFIGS.items():
+        new, old = _runs(root, config, "in"), _runs(P1_ROOT, p1_config, "in")
+        pairs, out[config] = sorted(new), {}
+        for r in (1, 20):
+            for key in ("test_loss", "shadow_loss", "noisy_shadow_loss"):
+                d = np.array([json.loads((new[p][0] / "measurements.json").read_text())[r][key]
+                              - json.loads((old[p][0] / "measurements.json").read_text())[r][key] for p in pairs])
+                out[config][f"round{r}_{key}"] = {"mean": float(d.mean()), "se": float(d.std(ddof=1) / np.sqrt(len(d)))}
     return out
 
 
@@ -101,6 +114,8 @@ def main():
         summaries[config] = p1.summarize(losses, clean, membership, accuracy, lowest)
         noise_attackers[config] = noise_level_attacker(noise, membership)
         summaries[config]["noise_level_attacker"] = noise_attackers[config]
+        mixed = load_fd(config, p1_config, args.root, p1_in=True)
+        summaries[config]["mixed_machine"] = p1.summarize(mixed[0], mixed[1], mixed[2])["calibrated"]
         summaries[config]["mean_noise_std"] = {"in": float(noise[0][membership[0]].mean()),
                                               "out": float(noise[0][~membership[0]].mean())}
     # P1's own numbers beside the new ones (committed analysis.json)
@@ -109,7 +124,7 @@ def main():
            "p1_calibrated": {c: p1_summaries[v[0]]["calibrated"] for c, v in CONFIGS.items()},
            "p1_accuracy": {c: p1_summaries[v[0]]["accuracy"] for c, v in CONFIGS.items()},
            "reading_z0.024": reading(summaries, "0.024"), "reading_z0.01": reading(summaries, "0.01"),
-           "determinism_check": determinism_check(args.root)}
+           "machine_check": machine_check(args.root), "in_world_shift_laptop_minus_server": in_world_shift(args.root)}
     text = json.dumps(out, indent=1)
     if args.out:
         args.out.write_text(text + "\n")

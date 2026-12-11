@@ -1,5 +1,5 @@
 Package: item 15, A-7 with a secret participant count (CIA roadmap v6 Section 5 item 15; Section 10 decision 4, 2026-12-10)
-status: runs and analysis done 2026-12-10 (82 runs, about 3.3 h); report `reports/cia_v6_a7_fixed_denominator.md`; reading at z=0.024: no verdict; at z=0.01: stands
+status: done 2026-12-11 after Amendment 1 (162 runs, about 8.4 h); report `reports/cia_v6_a7_fixed_denominator.md`; reading at z=0.024: no verdict; at z=0.01: stands
 gate (report only, copied verbatim from ROADMAP Section 5 item 15): **Reading, fixed before the runs.** "A-7 stands without the count channel" if, for both mechanisms at the paper's accuracy, the calibrated AUC's 95% interval lies above 0.65; "A-7 is the count channel" if the interval includes 0.5; otherwise report the numbers without a verdict. Accuracy may move under the fixed denominator: report it, and do not claim a match that is not there.
 cap: 12 GPU-h (stop and escalate above 15 GPU-h); order: after item 9 (R=64), before item 10 (FEMNIST)
 machine: laptop (one GPU); branch `feature/cia-v6-a7-fixed-denominator` from master 29fc0e5aa (never merged by the agent)
@@ -48,3 +48,12 @@ the committed one (2026-12-10).
 ## Log
 
 - 2026-12-10 16:00-19:19: 2 determinism-check IN runs (not bitwise equal to P1's; differences in the report) and 80 OUT worlds; no failures. Analysis: `analyze_fd.py` -> `analysis.json`.
+
+## Amendment 1 (2026-12-11): the IN worlds are retrained on the laptop (correction of a confound)
+
+**What was wrong.** The design above reused P1's IN worlds, trained on the compute server (commit 63dbf021e, another GPU and Python build), against OUT worlds trained on the laptop, so machine and software differ systematically between IN
+and OUT and the attacker can read them. The determinism check was the warning and was explained away as "ordinary GPU variation" without a test: pair 0's IN world already differs at round 1 (test loss 1.230 laptop against 1.206 server
+for global DP, 1.246 against 1.219 for metric privacy, the same direction). The item 15 numbers reported on 2026-12-10 (0.762 and the others) are therefore **provisional**.
+**Fix.** All 80 IN worlds (20 per configuration) are retrained on the laptop with the same seeds and flags, same output folder, `--worlds in`; the analysis takes IN and OUT from these runs only. The old reading with P1's IN worlds is kept in the analysis as a
+labelled comparison, to measure the machine effect. Pair 0's IN world at `z = 0.01` run twice on the laptop (`fdcheck-*` and the new run) is the same-machine check. The reading rule is unchanged. Cost: about 4.7 h more (3.5 min per IN world), about 8 of the 12 GPU-h cap.
+- 2026-12-11 11:43-16:47: Amendment 1's 80 IN worlds trained (one stalled run retrained); the laptop is deterministic (two runs of one world identical), so the first version's mixed-machine numbers were confounded. Reading unchanged: z=0.024 no verdict, z=0.01 stands.
