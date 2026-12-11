@@ -1,7 +1,5 @@
 # One Participant Can Shrink Metric Privacy's Noise: A Manipulation Attack on Data-Dependent DP Calibration in Federated Learning
 
-**[PROVISIONAL, 2026-12-11: every fixed-denominator number from item 15 (Table 2b, and 0.762, 0.945, 0.965 wherever quoted) mixes IN and OUT worlds trained on different machines and is being rerun. Do not quote.]**
-
 *Title changed from "Switch Off" to "Shrink" (roadmap v6 version 1.1, item 8) and kept after the R = 64 result: the pre-registered "removed" rule is still not met (Section 4), so the title does not claim the protection is switched off.*
 
 *Draft 1 (roadmap v6, package A1, 2026-12-08; draft 0 of 2026-12-06), Agent L. Not final. Sections 1-4 quote committed v5 results
@@ -89,7 +87,7 @@ gives 0.753 at noise 0.397; `lambda` = 10 and above would be filtered.
 
 **The original paper's 3-client Alzheimer setting** (160 runs, `lambda` = 10). The inflation works mechanically: the noise falls to 0.118 and 0.134 of its unattacked level at `z` = 0.01 and 0.024.
 It cannot show added leakage, because unattacked metric privacy already leaks at the ceiling there (calibrated AUC 1.000 and 0.985, against vanilla 0.637), and even the repaired runs (noise 0.903 and 1.100)
-sit at 0.995 and 0.943. The setting also carries a participant-count channel: the noise std is `z C / (n_t d_t)` with 3 participants in the IN worlds and 2 in the OUT worlds, so the noise level reveals the count under global DP as well as metric privacy, and part of those AUCs may be the count. A fixed-denominator rerun (item 15, audit paper Section 5) shows the count channel is real: with the count hidden, global DP's calibrated AUC at the paper's accuracy falls from 0.973 to 0.762 [0.603, 0.922] and metric privacy's is 0.945 [0.880, 1.010], so these AUCs are partly the count and the attack's leakage cannot be read from this setting. We report it as a mechanical demonstration and not as evidence about leakage; the small-federation evidence is the 6-client head screen below.
+sit at 0.995 and 0.943. The setting also carries a participant-count channel: the noise std is `z C / (n_t d_t)` with 3 participants in the IN worlds and 2 in the OUT worlds, so the noise level reveals the count under global DP as well as metric privacy, and part of those AUCs may be the count. A fixed-denominator rerun (item 15, audit paper Section 5) shows the count channel is real: with the count hidden, global DP's calibrated AUC at the paper's accuracy is 0.780 [0.596, 0.964] instead of 0.973 and metric privacy's is 0.912 [0.831, 0.994] instead of 0.985, so the attack's leakage cannot be read from this setting. We report it as a mechanical demonstration and not as evidence about leakage; the small-federation evidence is the 6-client head screen below.
 
 **A small federation on the head** (6 clients: 5 candidates and one always-active client, fixed denominator 6, 256 complementary pairs, 8,704 runs). Where the original paper's setting saturates, this one does not: the vanilla attacker reaches
 0.939 [0.927, 0.951] and global DP's AUC at the matched accuracies is 0.844 and 0.907. Metric privacy minus global DP at matched accuracy is +0.007 [+0.002, +0.012] (accuracy 0.619) and -0.013 [-0.017, -0.009]
