@@ -50,3 +50,13 @@ Measurement: vanilla replicates 0 and 16 started together (`--max-parallel-clien
 - Projection **at most 70 GPU-h**: run the **full design** (cap 80 GPU-h, stop 87.5); Amendment 1's smaller design is not used.
 - Otherwise (the old estimate of about 142 GPU-h essentially holds): run **Amendment 1's smaller design** (cap 35, stop 43.75).
 The measured time and the choice are recorded in the Log below before any stage-A run.
+
+## Amendment 3 (2026-12-11, before the timing and before any stage-A run): what the five bullets leave open
+
+Applies to whichever design decision 6 selects. No attack score of any FEMNIST run exists at this point.
+- **The two targets** are read from global DP's mean final accuracy only: (a) its accuracy at 4x; (b) its accuracy at 2x if that fill-in level was run, else the midpoint of its 1x and 4x accuracies. A target outside metric privacy's curve is "not testable".
+- **Words for a testable difference** (metric privacy minus global DP, 97.5%): "equivalent within 0.03" if the interval lies within +-0.03; otherwise "metric privacy leaks more" / "leaks less" if it excludes 0; otherwise "inconclusive".
+- **Order and stops:** vanilla first, then the 0.65 gate; then global DP at 1x, then the 0.40 accuracy check; then the rest of stage A; then the fill-in rule. The queue stops at the stop rule's GPU-h.
+- **Completeness:** the runner exits 0 after killing a stalled run, so the queue counts `complete.json` files and repeats a configuration up to 6 times until it has 32.
+- The two unfinished run folders of the stopped 2026-12-10 attempt (no `complete.json`) were moved out of `results/`, so no partial run can enter the analysis.
+- `analyze.py` written; it reproduces EuroSAT (0.723, 0.706) before reading FEMNIST.
