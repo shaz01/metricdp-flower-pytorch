@@ -1,7 +1,5 @@
 # Research findings: client inference against metric privacy in federated learning (v2 to v6)
 
-**[PROVISIONAL, 2026-12-11: every fixed-denominator number from item 15 (Table 2b, and 0.762, 0.945, 0.965 wherever quoted) mixes IN and OUT worlds trained on different machines and is being rerun. Do not quote.]**
-
 Results handoff for CIA roadmap v6 (package R4), written 2026-12-10 by Agent L. Cumulative: Part A adds every v6
 result; Part B carries forward the v5 handoff (`research/cia_roadmap_v5/RESULTS_HANDOFF.md`, itself cumulative over v2
 to v4) verbatim. Every number in Part A is quoted from a committed report or analysis file on a package branch; the
@@ -21,8 +19,8 @@ which reads each package branch with `git show origin/<branch>:<path>`.
 1. **The audit paper is finished as a draft and leads with A-3** (metric privacy equals global DP at matched accuracy). Its
    Section 5 states the participant-count channel in the original paper's 3-client setting (item 15, A5 below).
 2. **Item 15 (fixed denominator, a secret participant count): the count channel is real and applies to global DP.** At the
-   paper's accuracy (`z = 0.024`) global DP's calibrated AUC falls from 0.973 to 0.762 [0.603, 0.922]; metric privacy's is
-   0.945 [0.880, 1.010]. The pre-registered reading gives no verdict there, and "A-7 stands" at the paper's noise (`z = 0.01`).
+   paper's accuracy (`z = 0.024`) global DP's calibrated AUC is 0.780 [0.596, 0.964] instead of 0.973; metric privacy's is
+   0.912 [0.831, 0.994] instead of 0.985. The pre-registered reading gives no verdict there, and "A-7 stands" at the paper's noise (`z = 0.01`).
 3. **The attack's pre-registered "configured protection removed" rule is still not met at `R = 64`** on EuroSAT: attacked minus
    vanilla is -0.009 [-0.022, +0.005] at 2x and -0.013 [-0.030, +0.004] at 4x. No excess over vanilla; noise 0.152 and 0.176
    of the unattacked level.
@@ -70,17 +68,17 @@ The 51-round attacker reads 0.733 and 0.727. The rule is not met.
 
 ## A5. Item 15: A-7 with a secret participant count (`reports/cia_v6_a7_fixed_denominator.md`)
 
-P1's setting with noise `z C / N` (global DP) or `z C / (N d_t)` (metric privacy), `N` = 3 in both worlds; P1's IN worlds reused, 80 new OUT worlds, about 3.3 h.
+P1's setting with noise `z C / N` (global DP) or `z C / (N d_t)` (metric privacy), `N` = 3 in both worlds; 160 worlds, all on the laptop, about 8.4 h. (The first version, of 2026-12-10, mixed P1's server-trained IN worlds with laptop OUT worlds; its numbers are replaced.)
 
 | Configuration | Fixed denominator | P1 (count readable) | Noise-level-only attacker |
 |---|---|---|---|
-| global DP, `z = 0.01` | 0.965 [0.919, 1.011] | 1.000 | 0.500 |
-| metric privacy, `z = 0.01` | 1.000 | 1.000 | 0.887 [0.762, 1.013] |
-| global DP, `z = 0.024` | 0.762 [0.603, 0.922] | 0.973 | 0.500 |
-| metric privacy, `z = 0.024` | 0.945 [0.880, 1.010] | 0.985 | 0.828 [0.662, 0.993] |
+| global DP, `z = 0.01` | 0.845 [0.705, 0.985] | 1.000 | 0.500 |
+| metric privacy, `z = 0.01` | 1.000 | 1.000 | 0.910 [0.804, 1.016] |
+| global DP, `z = 0.024` | 0.780 [0.596, 0.964] | 0.973 | 0.500 |
+| metric privacy, `z = 0.024` | 0.912 [0.831, 0.994] | 0.985 | 0.900 [0.811, 0.989] |
 
 Metric privacy keeps its own channel through the distance factor. Accuracy moved (global DP at `z = 0.024`, OUT: 0.723 against 0.617).
-A rerun of one IN world is not bitwise equal to P1's (GPU variation; shadow-loss differences up to 0.311 and 0.418).
+Training on the laptop is deterministic (one IN world run twice is identical), so the laptop-server difference is systematic; P1 itself used one machine throughout.
 
 ## A6. Item 10: FEMNIST (`results/cia_v6/femnist/ESCALATION.md`, branch `feature/cia-v6-femnist`)
 
@@ -89,7 +87,7 @@ no result. Options in the escalation: shrink the design (16 clients, 25 rounds),
 
 ## A7. Decisions, queue and cost
 
-Owner decisions are in `research/cia_roadmap_v6/ROADMAP.md` Section 10 (1: approval; 2: v1.1 items 1-10; 3: items 11-14; 4: item 15). GPU use in v6: set 3, item 6, item 9 (about 41 h), item 15 (about 3.3 h) and about 0.7 h of FEMNIST.
+Owner decisions are in `research/cia_roadmap_v6/ROADMAP.md` Section 10 (1: approval; 2: v1.1 items 1-10; 3: items 11-14; 4: item 15). GPU use in v6: set 3, item 6, item 9 (about 41 h), item 15 (about 8.4 h) and about 0.7 h of FEMNIST.
 Not authorized and not run: a second data-dependent mechanism (adaptive clipping), a record-level harm, a larger-model or longer-training study, LSMA beyond L1. The remaining cost of the full attack-paper set is in
 `~/cia-laptop/v5/attack_paper_needs.md` (about 165-210 GPU-h).
 
