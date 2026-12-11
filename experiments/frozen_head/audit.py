@@ -84,21 +84,22 @@ def panel(clients: int) -> dict:
     """Candidates, top-5 subset and shadow records (train-split indices) for the evaluation layout."""
     from experiments.frozen_head.features import load_split_features
     from metricdp_pytorch.utils.split_data import split_stratified
-    from results.cia_frontier.eurosat_frontier.data import dirichlet_partitions
-    from results.cia_v2.randomized_inclusion.runner import CANDIDATES, select_candidates
+    from experiments.frozen_head import dataset
+    from results.cia_v2.randomized_inclusion.runner import CANDIDATES, CIFAR10_CANDIDATES, select_candidates
 
     fed = runner.federation(clients, runner.EVALUATION_LAYOUT)
     layout = fed["layout"]
     sizes = {t: int(s) for t, s in enumerate(layout.client_sizes)}
     top, others = select_candidates(sizes, others=CANDIDATE_COUNT - 5)
     candidates = top + others
-    if clients == 48 and tuple(candidates) != tuple(CANDIDATES):
-        raise RuntimeError("The 48-client panel differs from M0's fixed CANDIDATES.")
+    fixed = {"eurosat": CANDIDATES, "cifar10": CIFAR10_CANDIDATES}.get(dataset.NAME)  # eurosat_rare has no fixed panel
+    if clients == 48 and fixed is not None and tuple(candidates) != tuple(fixed):
+        raise RuntimeError("The 48-client panel differs from the committed fixed CANDIDATES.")
     _, train_y = load_split_features("train")
     labels = tuple(train_y.tolist())
     seed = runner.EVALUATION_LAYOUT
     factor = runner.SPLIT_FACTOR[clients]
-    parts = dirichlet_partitions(labels, clients // factor, 0.3, seed)
+    parts = dataset.partitions(labels, clients // factor, 0.3, seed)
     if factor > 1:
         parts = [chunk.tolist() for t, part in enumerate(parts)
                  for chunk in np.array_split(np.random.default_rng([seed, t]).permutation(part), factor)]

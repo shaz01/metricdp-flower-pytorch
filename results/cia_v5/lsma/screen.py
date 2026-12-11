@@ -24,9 +24,19 @@ from scipy.stats import norm
 
 from metricdp_pytorch import lsma
 
+from experiments.frozen_head import dataset as _dataset
+
 HERE = Path(__file__).resolve().parent
-RUNS_DIR = HERE / "results" / "runs"
-TUNE_DIR = HERE / "results" / "tune"
+# CIA v6 L1: the same screen on other panels (FROZEN_HEAD_DATASET); EuroSAT (S1) paths and arms are unchanged.
+L1 = HERE.parents[1] / "cia_v6" / "lsma_fixed"
+PANEL = _dataset.NAME
+if PANEL == "eurosat":
+    RUNS_DIR, TUNE_DIR = HERE / "results" / "runs", HERE / "results" / "tune"
+    TUNING_JSON, ANALYSIS_JSON = HERE / "tuning.json", HERE / "analysis.json"
+else:
+    RUNS_DIR, TUNE_DIR = L1 / "results" / PANEL / "runs", L1 / "results" / PANEL / "tune"
+    TUNING_JSON, ANALYSIS_JSON = L1 / f"tuning_{PANEL}.json", L1 / f"analysis_{PANEL}.json"
+TARGETS_JSON = L1 / f"targets_{PANEL}.json"
 P5_RUNS = HERE.parents[1] / "cia_v3" / "formal_cia" / "results" / "runs"
 Q4_RUNS = HERE.parents[1] / "cia_v4" / "label_channel" / "results" / "runs"
 CLIENTS, CLASSES, ROUNDS = 48, 10, 10
@@ -35,10 +45,20 @@ BLOCK2_SEED = 2026120402
 FREE = "free"
 LEVELS = (0.5, 1.0, 2.0, 4.0)
 EXTENSION_LEVELS = {"above": 8.0, "below": 0.25}
-ARMS = ("gdp", "mp", "pn", "la", "ldpm", "lsma", "ctrl", "ig")
+ARMS = ("gdp", "mp", "pn", "la", "ldpm", "lsma", "ctrl", "ig") if PANEL == "eurosat" else \
+    ("gdp", "mp", "pn", "la", "lsma", "ctrl")  # L1: LDPM and the median filter were reported-only in S1
 NO_FREE = ("mp",)
-TARGETS = (0.843, 0.714, 0.900)
+TARGETS_EUROSAT = (0.843, 0.714, 0.900)
 IG_FACTOR = 1.5
+
+
+def targets() -> tuple[float, ...]:
+    """S1's targets on EuroSAT; on an L1 panel the mean final accuracy of global DP at ``mu`` 2 and 1 (``targets``
+    command, from accuracy fields only, written before any attack score)."""
+    if PANEL == "eurosat":
+        return TARGETS_EUROSAT
+    return tuple(json.loads(TARGETS_JSON.read_text())["targets"])
+
 PURPOSE = {"histogram": 1, "subset": 2, "dm": 3, "rr": 4, "ldpm": 5, "counts": 6}
 LOSS_TOLERANCE = 1e-4
 ACCURACY_TOLERANCE = 1 / 1350 + 1e-12
@@ -297,12 +317,12 @@ def select() -> dict:
                     for s in TUNING_SETTINGS} for arm in ("lsma", "ctrl")}
     out = {"variant": variant, "mean_best_accuracy": mean, "chosen": chosen,
            "all_best": {f"{a}|{v}|{s}": b for (a, v, s), b in best.items()}}
-    (HERE / "tuning.json").write_text(json.dumps(out, indent=1) + "\n")
+    TUNING_JSON.write_text(json.dumps(out, indent=1) + "\n")
     return out
 
 
 def tuned(arm: str, level) -> tuple[str, dict]:
-    data = json.loads((HERE / "tuning.json").read_text())
+    data = json.loads(TUNING_JSON.read_text())
     key = FREE if level == FREE else str(max(float(level), 1.0) if float(level) <= 4.0 else 4.0)
     return data["variant"], data["chosen"][arm][key]
 
@@ -485,7 +505,7 @@ def trigger() -> dict:
         acc = {c: np.array([r["final_server_test"] for r in load_records(c)]) for c in configs(arm)}
         ranges = [(min(a[s].mean() for a in acc.values()), max(a[s].mean() for a in acc.values())) for s in subsets]
         low, high = max(r[0] for r in ranges), min(r[1] for r in ranges)
-        need = {t: ("below" if t < low else "above" if t > high else None) for t in TARGETS}
+        need = {t: ("below" if t < low else "above" if t > high else None) for t in targets()}
         out[arm] = {"levels": {c: float(a.mean()) for c, a in acc.items()}, "inside_all_subsets": [low, high],
                     "extension": sorted({v for v in need.values() if v}), "per_target": need}
     return out
@@ -571,9 +591,12 @@ def analyze() -> dict:
     from experiments.frozen_head import formal_cia as fc
 
     data = {c: arrays(load_records(c)) for arm in ARMS for c in configs(arm)}
-    check = reproduction_check(data)
+    if PANEL == "eurosat":
+        check = reproduction_check(data)
+    else:  # L1: the refactored pipeline's reproduction of S1's published numbers (``reproduce`` command)
+        check = json.loads((L1 / "reproduction_eurosat.json").read_text())
     if not check["passed"]:
-        (HERE / "analysis.json").write_text(json.dumps({"reproduction": check}, indent=1, default=float) + "\n")
+        ANALYSIS_JSON.write_text(json.dumps({"reproduction": check}, indent=1, default=float) + "\n")
         raise SystemExit(f"reproduction check failed: {json.dumps(check, default=float)[:2000]}")
     scores = {c: attack_scores(a) for c, a in data.items()}
     attackers = list(next(iter(scores.values())))
@@ -644,20 +667,25 @@ def analyze() -> dict:
             return "not testable"
         return "fail"
 
-    gate = {f"{t:.3f}": gate_at(t) for t in TARGETS}
-    gate_block1 = {f"{t:.3f}": gate_at(t, np.arange(BLOCK)) for t in TARGETS}
+    gate = {f"{t:.3f}": gate_at(t) for t in targets()}
+    gate_block1 = {f"{t:.3f}": gate_at(t, np.arange(BLOCK)) for t in targets()}
     outcome, outcome_block1 = decide(gate), decide(gate_block1)
     testable_targets = [t for t, g in gate.items() if g["testable"]]
     kill_pn = bool(testable_targets) and all(not gate[t]["below_pn"] for t in testable_targets)
     reported = {}
-    for t in TARGETS:
+    rare = rare_class_targets()
+    for t in targets():
         key = f"{t:.3f}"
         reported[key] = {}
         for k in attackers:
             for a, b in (("lsma", "gdp"), ("lsma", "mp"), ("lsma", "pn"), ("lsma", "ctrl"), ("lsma", "la"),
                          ("ctrl", "gdp"), ("pn", "gdp"), ("la", "gdp"), ("ldpm", "gdp"), ("ig", "gdp"), ("mp", "gdp")):
-                reported[key][f"{a}-{b}|{k}"] = compare(a, b, t, k)
+                if a in ARMS and b in ARMS:
+                    reported[key][f"{a}-{b}|{k}"] = compare(a, b, t, k)
             reported[key][f"lsma-gdp top5|{k}"] = compare("lsma", "gdp", t, k, rows=np.flatnonzero(info_top))
+            if len(rare["rare_class_rows"]) >= 2:  # the rare-class row, never folded into the mean (ROADMAP Section 2)
+                for b in ("gdp", "mp", "pn", "ctrl"):
+                    reported[key][f"lsma-{b} rare|{k}"] = compare("lsma", b, t, k, rows=np.array(rare["rare_class_rows"]))
     mu = {}
     for c in configs("lsma"):
         lv = c.split("-")[1]
@@ -670,7 +698,7 @@ def analyze() -> dict:
            "kill_lsma_within_0.03_of_pn": kill_pn,
            "rare_class_targets": rare_class_targets(), "gate": gate, "gate_block1_R32": gate_block1,
            "levels": levels, "reported": reported, "formal_mu": mu}
-    (HERE / "analysis.json").write_text(json.dumps(out, indent=1, allow_nan=True, default=float) + "\n")
+    ANALYSIS_JSON.write_text(json.dumps(out, indent=1, allow_nan=True, default=float) + "\n")
     return out
 
 
@@ -678,11 +706,61 @@ def rare_class_targets() -> dict:
     from experiments.frozen_head import audit, formal_cia as fc, runner
 
     fed = runner.federation(CLIENTS, runner.EVALUATION_LAYOUT, fc.PUBLIC_SIZE, audit.PUBLIC_SUBSET)
-    counts = np.array([np.bincount(y, minlength=CLASSES) for _, y in fed["train"]])
+    counts = np.array([np.bincount(y, minlength=CLASSES) for _, y in fed["train"]])  # holders: at least s records
     holders = (counts >= lsma.HOLDER_THRESHOLD).sum(axis=0)
     info = audit.panel(CLIENTS)
     rare = [int(c) for c in info["candidates"] if ((counts[c] >= lsma.HOLDER_THRESHOLD) & (holders <= 3)).any()]
-    return {"holders_per_class": holders.tolist(), "rare_class_candidates": rare}
+    rows = [i for i, c in enumerate(info["candidates"]) if int(c) in rare]
+    return {"holders_per_class": holders.tolist(), "rare_class_candidates": rare, "rare_class_rows": rows}
+
+
+def write_targets() -> dict:
+    """L1: the panel's two targets, global DP's mean final accuracy at ``mu`` 2 and 1, from accuracy fields only."""
+    acc = {c: float(np.mean([r["final_server_test"] for r in load_records(c)])) for c in ("gdp-mu2", "gdp-mu1")}
+    out = {"panel": PANEL, "targets": [round(acc["gdp-mu2"], 3), round(acc["gdp-mu1"], 3)], "gdp_accuracy": acc,
+           "note": "computed from final_server_test only, before any attack score"}
+    TARGETS_JSON.write_text(json.dumps(out, indent=1) + "\n")
+    return out
+
+
+def baseline_tune_jobs() -> list:
+    """L1: the global DP / FedAvg hyperparameter grid of P5's Part A at 20 public images, 48 clients, 10 rounds."""
+    from experiments.frozen_head import runner
+
+    return [runner.Job("tune_public", CLIENTS, ROUNDS, mu, e, lr, slr, c, seed, 20, runner.TUNING_SUBSET)
+            for mu, e, lr, slr, c, seed in itertools.product(
+                (runner.NO_NOISE, 1.0, 2.0, 4.0), runner.LOCAL_EPOCHS, runner.LOCAL_LRS, runner.SERVER_LRS,
+                runner.CLIP_MULTIPLIERS, runner.TUNING_SEEDS)]
+
+
+def reproduce(workers: int) -> dict:
+    """L1's reproduction (PROTOCOL.md Section 6): S1's committed EuroSAT runs reproduce P5's 0.639 and Q4's PN row
+    through this (dataset-aware) code, and fresh runs of the refactored pipeline match S1's committed block-1 runs."""
+    global RUNS_DIR
+    import tempfile
+
+    if PANEL != "eurosat":
+        raise SystemExit("run `reproduce` with FROZEN_HEAD_DATASET=eurosat")
+    data = {c: arrays(load_records(c)) for arm in ARMS for c in configs(arm)}
+    check = reproduction_check(data)
+    committed, scratch = RUNS_DIR, Path(tempfile.mkdtemp(prefix="l1_regress_"))
+    RUNS_DIR = scratch
+    try:
+        probe = [Job(a, 2.0, j) for a in ("gdp", "mp", "pn", "la", "lsma", "ctrl") for j in range(4)]
+        _run(execute, probe, workers)
+        worst, gap = 0.0, 0.0
+        for job in probe:
+            mine = json.loads((scratch / job.path.name).read_text())
+            ref = json.loads((committed / job.path.name).read_text())
+            worst = max(worst, float(np.max(np.abs(np.array(mine["shadow_losses"]) - np.array(ref["shadow_losses"])))))
+            gap = max(gap, abs(mine["final_server_test"] - ref["final_server_test"]))
+    finally:
+        RUNS_DIR = committed
+    check["regression"] = {"runs": len(probe), "max_shadow_loss_diff": worst, "max_accuracy_gap": gap,
+                           "passed": worst <= LOSS_TOLERANCE and gap <= ACCURACY_TOLERANCE}
+    check["passed"] = bool(check["passed"] and check["regression"]["passed"])
+    (L1 / "reproduction_eurosat.json").write_text(json.dumps(check, indent=1, default=float) + "\n")
+    return check
 
 
 def main() -> None:
@@ -694,8 +772,13 @@ def main() -> None:
         p.add_argument("--workers", type=int, default=16)
     p = sub.add_parser("diagnostic-run")
     p.add_argument("--workers", type=int, default=16)
-    for name in ("select", "trigger", "analyze"):
+    for name in ("select", "trigger", "analyze", "targets"):
         sub.add_parser(name)
+    p = sub.add_parser("baseline-tune")
+    p.add_argument("--execute", action="store_true")
+    p.add_argument("--workers", type=int, default=16)
+    p = sub.add_parser("reproduce")
+    p.add_argument("--workers", type=int, default=8)
     args = parser.parse_args()
     if args.command == "tune":
         pending = [j for j in tune_jobs() if not j.path.exists()]
@@ -718,6 +801,21 @@ def main() -> None:
                    if not Job(a, lv, j).path.exists()]
         print(json.dumps({"diagnostic_pending": len(pending)}), flush=True)
         _run(execute, pending, args.workers)
+    elif args.command == "targets":
+        print(json.dumps(write_targets(), indent=1))
+    elif args.command == "baseline-tune":
+        from experiments.frozen_head import runner
+
+        jobs_ = baseline_tune_jobs()
+        pending = [j for j in jobs_ if not j.path.exists()]
+        print(json.dumps({"baseline_tune_jobs": len(jobs_), "pending": len(pending)}), flush=True)
+        if args.execute:
+            with ProcessPoolExecutor(max_workers=args.workers, initializer=runner._worker_init) as pool:
+                for n, message in enumerate(pool.map(runner.execute, pending, chunksize=4), start=1):
+                    if n % 25 == 0 or n == len(pending):
+                        print(f"[{n}/{len(pending)}] {message}", flush=True)
+    elif args.command == "reproduce":
+        print(json.dumps(reproduce(args.workers), indent=1, default=float))
     elif args.command == "trigger":
         print(json.dumps(trigger(), indent=1))
     else:
