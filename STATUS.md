@@ -1,7 +1,7 @@
 # Project Status
 
 **Branch:** `master`
-**Last updated:** 2026-12-10 (Agent L, CUDA laptop; v6 finished except item 10, FEMNIST, escalated to the owner; v5 merged 2026-12-06): **CIA roadmap v5 complete and merged into `master`** (all 12 v5 branches; suite 1,066 passed, 2 skipped; paper-draft checker 170 decimals, handoff checker 323 of 323). Nothing running. Entry point `research/cia_roadmap_v5/RESULTS_HANDOFF.md`.
+**Last updated:** 2026-12-11 (Agent L, CUDA laptop; v6 decisions 5 and 6 running: item 15 IN-world rerun (its 2026-12-10 numbers are provisional), item 16, then FEMNIST; v5 merged 2026-12-06): **CIA roadmap v5 complete and merged into `master`** (all 12 v5 branches; suite 1,066 passed, 2 skipped; paper-draft checker 170 decimals, handoff checker 323 of 323). Nothing running. Entry point `research/cia_roadmap_v5/RESULTS_HANDOFF.md`.
 (`research/cia_review_2026-10/SYNTHESIS.md`) merged into `master`; the owner is choosing new directions from the
 synthesis. 2026-10-15: WP0-WP2 merged, D1 stopped. 2026-10-10: CIA literature review and agent roadmap added
 (`HANDOFF.md`, `research/cia_review_2026-10/`)
@@ -293,7 +293,7 @@ found during the redo). After that, Phase 2 (mechanism redesign) is the next maj
 
 | Machine | Job | Branch | Log |
 |---|---|---|---|
-| CUDA laptop (GPU) | nothing (items 9 and 15 done; item 10 FEMNIST stopped and escalated) | feature/cia-v6-attack-r64, feature/cia-v6-a7-fixed-denominator, feature/cia-v6-femnist | ~/cia-laptop/v6/logs/a1_queue4.log, a1_queue6.log, a1_queue5.log |
+| CUDA laptop (GPU) | item 15 IN-world rerun (80 runs), then item 16 (A-7 at matched accuracy, 232 worlds), then the FEMNIST full-design timing (decision 6) | feature/cia-v6-a7-fixed-denominator, feature/cia-v6-a7-matched, feature/cia-v6-femnist | ~/cia-laptop/v6/logs/a1_queue8.log, a1_queue9.log |
 
 **v5 (Agent L):** background jobs under `~/cia-laptop/v5/` (local), logs `~/cia-laptop/v5/logs/`.
 
