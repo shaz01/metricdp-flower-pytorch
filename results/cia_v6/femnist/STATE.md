@@ -1,6 +1,6 @@
 # FEMNIST by writer (item 10 of roadmap v6 version 1.1): state
 
-Agent L, CUDA laptop. Branch `feature/cia-v6-femnist` from master. Cap 30 GPU-h (about 15-25 expected); stop rule: a run failing 6 times, or a projection above 1.25x the cap (37.5 GPU-h).
+Agent L, CUDA laptop. Branch `feature/cia-v6-femnist` from master. Cap 30 GPU-h (about 15-25 expected); stop rule: a run failing 6 times, or a projection above 1.25x the cap (37.5 GPU-h). **Revised 2026-12-11 (decision 5): cap 35 GPU-h, stop 43.75; smaller design, see Amendment 1.**
 
 ## Five bullets (written 2026-12-08 before any gated run; the data module and a 3-round smoke test came first)
 
@@ -23,3 +23,21 @@ Agent L, CUDA laptop. Branch `feature/cia-v6-femnist` from master. Cap 30 GPU-h 
 ## Log
 
 - 2026-12-08: dataset downloaded (814,277 images, 3,597 writers' worth). Smoke test (vanilla, 3 rounds, replicate 0) completes through the runner (train loss 3.75 -> 3.59; accuracy 0.004 -> 0.048 after round 1 and 3).
+
+- 2026-12-10: stopped and escalated (`ESCALATION.md`): about 38 GPU-min per run (50 rounds, 32 active clients), 224 runs project to about 142 GPU-h.
+- 2026-12-11: owner decision 5 approves ESCALATION option 1 (about 16 active clients, 25 rounds), cap 35 GPU-h, stop 43.75; first measure one run; speeding up data loading or per-client work is allowed if results are unchanged (verify).
+
+## Amendment 1 (2026-12-11, before any run of the revised design): the smaller FEMNIST design
+
+Gate rule and hypothesis: unchanged (the five bullets above), except for the design lines below. This is a **smaller setting than EuroSAT's** and the paper must say so.
+
+- **Active clients:** 16 (the included candidates only): `--always-in-count 0` removes the 16 always-in non-candidate slots, so each replicate trains the 16 included candidates of the 32 candidates (complementary pairs kept: half the candidates IN).
+  The slots (48), writers, layout and candidates are unchanged. Noise std stays `r C` independent of the active count, so the noise-ratio units are unchanged.
+- **Rounds:** 25 (`--rounds 25`), checkpoints every 5 (`--checkpoint-every 5`): rounds 0, 5, ..., 25, **6 checkpoints** for the attacker instead of EuroSAT's 11. The attacker is the calibrated shadow-loss attacker on those checkpoints; the difference is stated.
+- **Everything else as written:** `design_seed = 2`, `R = 32` replicates in complementary pairs (16 pairs), EuroSAT's hyperparameters (5 local epochs, clip 5), shadow fraction 0.10, the CNN, configurations vanilla (with `--surrogates`) and global DP and metric privacy at noise ratios 1x, 4x, 16x,
+  the accuracy-only fill-in rule (2x, 8x) on global DP's accuracy, the pair jackknife at 97.5%, matched-accuracy differences at two targets, equivalence at +-0.03, `d'` ratio, the S4 surrogate test, and the gate (vanilla attacker at least 0.65 else "attacker blind" and stop; accuracy at the lowest noise below 0.40 means the design does not transfer: escalate).
+- **Speed-up (results unchanged, verified):** `results/cia_v6/femnist/data.py` caches the loaded dataset, its character labels and the layout once per process; the loaders returned for client 30 and client 5 and the server's loaders are identical batch by batch before and after
+  (checked 2026-12-11 against the committed version), and a client's loader call falls from about 7 s to 0.05 s after the first. The first attempt measured 1.5 min per round with the GPU at 0-3%; most of that was this reloading.
+- **Cost measurement first:** one vanilla replicate (replicate 0) of the revised design, alone on the GPU, timed per round. Projection = measured time per run x the number of runs (224 for stage A, up to 128 more for fill-in; the 192-run subset of stage A without
+  vanilla if the vanilla gate fails). If the projection is above 43.75 GPU-h, write `ESCALATION.md` and stop; if between 35 and 43.75, run and report the overrun.
+- **Order:** after item 16 (A-7 matched), as the owner decided.
