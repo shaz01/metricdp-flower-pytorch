@@ -41,3 +41,12 @@ Gate rule and hypothesis: unchanged (the five bullets above), except for the des
 - **Cost measurement first:** one vanilla replicate (replicate 0) of the revised design, alone on the GPU, timed per round. Projection = measured time per run x the number of runs (224 for stage A, up to 128 more for fill-in; the 192-run subset of stage A without
   vanilla if the vanilla gate fails). If the projection is above 43.75 GPU-h, write `ESCALATION.md` and stop; if between 35 and 43.75, run and report the overrun.
 - **Order:** after item 16 (A-7 matched), as the owner decided.
+
+## Amendment 2 (2026-12-11, owner decision 6, before the timing): full design if the faster loader makes it affordable
+
+Decision 6 replaces the choice in Amendment 1: after item 16, time one **full-design** run (32 clients: 16 always-in plus 16 included candidates; 50 rounds; checkpoints every 5) with the cached loader, as planned in two shards, alone on the GPU.
+Measurement: vanilla replicates 0 and 16 started together (`--max-parallel-clients 4` each), `results/cia_v6/femnist/results_timing/` (timing runs only, not analysed). Per-run cost = wall-clock of the pair / 2.
+**Projection** = per-run cost x runs: stage A is 224 runs (vanilla plus global DP and metric privacy at 1x, 4x, 16x, 32 replicates each) and fill-in is up to 128 more (2x and 8x for both mechanisms); the decision uses stage A plus the full fill-in (352 runs, the conservative count).
+- Projection **at most 70 GPU-h**: run the **full design** (cap 80 GPU-h, stop 87.5); Amendment 1's smaller design is not used.
+- Otherwise (the old estimate of about 142 GPU-h essentially holds): run **Amendment 1's smaller design** (cap 35, stop 43.75).
+The measured time and the choice are recorded in the Log below before any stage-A run.
