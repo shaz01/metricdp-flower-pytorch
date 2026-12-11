@@ -193,6 +193,23 @@ GPU items follow set 3 in the order below.
     found. A-7 is not used as the paper's opening hook; A-3 leads.
     **Order.** After item 9 (R = 64) and before item 10 (FEMNIST).
 
+### A-7 at matched accuracy, and the smaller FEMNIST design (Section 10 decision 5)
+16. **A-7 with a secret count at matched accuracy (GPU, cap 12; branch `feature/cia-v6-a7-matched`).** Item 15 hides the
+    count but does not match accuracy: at `z = 0.024` metric privacy is at 0.945 and global DP at 0.762, and metric
+    privacy's noise level still separates IN from OUT (0.828-0.887). Compare the two mechanisms at matched accuracy in
+    that setting (fixed denominator, the v5 matched-accuracy statistic, as many pairs as the cap allows, chosen by a power
+    estimate written in STATE.md before any run). **Reading, fixed before the runs**, on metric privacy minus global DP in
+    calibrated AUC with its 97.5% interval: "metric privacy leaks more" if the interval lies above 0 and the estimate is
+    at least 0.05; "equivalent" if the interval lies within +-0.05; otherwise "inconclusive". Whatever the result, the
+    audit paper's title, abstract and Findings 1 and 3 must agree with it.
+    **Order.** First.
+10 (revised). **FEMNIST, smaller design (GPU, cap 35, stop at 43.75; branch `feature/cia-v6-femnist`).** Option 1 of that
+    branch's `ESCALATION.md`: about 16 active clients and 25 rounds, otherwise item 10 as written, and stated in the paper
+    as a smaller setting than EuroSAT's. First measure one run. The GPU sat at 0-3% in the first attempt, so changes that
+    only speed up data loading or per-client work are allowed if they leave the results unchanged (verify). Update the
+    protocol and STATE.md before the runs; if the projection still exceeds the stop, escalate.
+    **Order.** After item 16.
+
 **Deferred by the owner (2026-12-09):** a second data-dependent mechanism (adaptive clipping) as an experiment, and a second
 harm (record-level membership inference with the noise removed). Both wait for a later decision.
 **Owner actions, not agent work:** responsible disclosure to the metric privacy authors before submission, and checking the
@@ -209,3 +226,4 @@ authors' reference implementation if one exists. The agent drafts a disclosure p
 | 2 | **2026-12-08: version 1.1 additions approved and pre-authorized** (owner, in a Claude Code session on the laptop, after being shown the estimates): Section 5 items 1-10 (audit-paper additions; the three cheap attack-paper items with a GPU cap of 6 GPU-h; the `R = 64` extension, cap 45 GPU-h; FEMNIST, cap 30 GPU-h), under Section 1 decision 2's stop rules. Expected finish: about Friday 11 December or the weekend. A larger-model study is not authorized |
 | 3 | **2026-12-09: attack-paper items 11-14 approved and pre-authorized** (owner, in a Claude Code session on the laptop): the federation-size sweep, the formal statement, the best stealth attacker and the filter and repair-(b) breakdown tests, CPU only, under Section 1 decision 2's stop rules. The second-mechanism experiment and the record-level second harm are deferred. Disclosure to the original authors is an owner action |
 | 4 | **2026-12-10: item 15 approved and pre-authorized** (owner, in a Claude Code session on the laptop): rerun A-7's 3-client setting with a secret participant count (fixed denominator), cap 12 GPU-h, run between items 9 and 10; both papers disclose the count channel whatever the result. This replaces item 4's "open with A-7 as the hook": the audit paper leads with A-3 |
+| 5 | **2026-12-11: item 16 and the smaller FEMNIST design approved and pre-authorized** (owner, in a Claude Code session on the laptop): A-7 at matched accuracy with a secret count, cap 12 GPU-h; FEMNIST with the shrunk design of its ESCALATION option 1, cap 35 GPU-h (stop 43.75); item 16 runs first |
