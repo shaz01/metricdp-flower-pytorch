@@ -42,6 +42,16 @@ def writer_layout(writers: tuple, clients: int, seed: int, min_records: int = MI
     return parts, held
 
 
+_PROCESS_CACHE: dict = {}  # per process: the dataset and its character labels are loaded once, not on every client call
+
+
+def _cached(key, build):
+    """Process-level cache (CIA v6 item 10 speed-up; the loaded values are identical, only reloading is avoided)."""
+    if key not in _PROCESS_CACHE:
+        _PROCESS_CACHE[key] = build()
+    return _PROCESS_CACHE[key]
+
+
 class FemnistByWriter:
     """Writer-partitioned FEMNIST; the canonical module of ``partition_profile`` ``dataset = "femnist"``."""
 
@@ -54,15 +64,21 @@ class FemnistByWriter:
     @property
     def dataset(self):
         if self._dataset is None:
-            self._dataset = load_hf_dataset_cached(DATASET_ID, self.cache_dir, loader=load_dataset)
+            self._dataset = _cached(("dataset", str(self.cache_dir)),
+                                    lambda: load_hf_dataset_cached(DATASET_ID, self.cache_dir, loader=load_dataset))
         return self._dataset
+
+    def _labels(self, split):
+        return _cached(("labels", str(self.cache_dir)), lambda: labels_from_records(split, "character"))
 
     def _layout(self, clients):
         """The committed layout file when present (reading the 814k-row writer column in every client process is slow)."""
         path = LAYOUT_DIR / f"layout_seed{self.partition_seed}_clients{clients}.json"
         if path.exists():
-            data = json.loads(path.read_text())
-            return tuple(tuple(p) for p in data["parts"]), tuple(data["held"])
+            def read():
+                data = json.loads(path.read_text())
+                return tuple(tuple(p) for p in data["parts"]), tuple(data["held"])
+            return _cached(("layout", str(path)), read)
         return writer_layout(tuple(self.dataset["train"]["writer_id"]), clients, self.partition_seed)
 
     def client_loaders(self, partition_id, *, num_partitions, partition_mode, batch_size, seed, partition_profile="auto",
@@ -71,7 +87,7 @@ class FemnistByWriter:
         if partition_mode != "non-iid" or client_weights is not None:
             raise ValueError("This experiment requires the writer partition (non-iid) without weights")
         split = self.dataset["train"]
-        labels = labels_from_records(split, "character")
+        labels = self._labels(split)
         selected = cap_indices(self._layout(num_partitions)[0][partition_id], max_samples)
         train, test = split_stratified(labels, selected, self.train_fraction, seed=self.partition_seed + partition_id)
         data = RecordImageDataset(split, transform=_TRANSFORM, label_column="character")
@@ -81,7 +97,7 @@ class FemnistByWriter:
     def server_loaders(self, *, batch_size, seed, max_samples=0):
         split = self.dataset["train"]
         held = list(self._layout(48)[1])
-        labels = labels_from_records(split, "character")
+        labels = self._labels(split)
         data = RecordImageDataset(split, transform=_TRANSFORM, label_column="character")
         validation, test = split_stratified(labels, held, 0.5, seed=self.partition_seed)
         if max_samples:
