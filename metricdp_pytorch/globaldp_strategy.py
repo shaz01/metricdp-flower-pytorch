@@ -43,6 +43,11 @@ class LoggedGlobalDPServerSideFixedClipping(
         self.current_round_diagnostics: dict[str, float | int] = {}
         self.noise_round_diagnostics: dict[str, float | list[float]] = {}
 
+    def set_noise_denominator(self, denominator: int) -> None:
+        """Opt-in (CIA v6 item 15): noise std ``z C / N`` with a fixed ``N``, whatever the number of replies."""
+        self.noise_denominator = int(denominator)
+        self.current_noise_stdv = compute_stdv(self.noise_multiplier, self.clipping_norm, self.noise_denominator)
+
     def aggregate_train(
         self, server_round: int, replies: Iterable[Message]
     ) -> tuple[ArrayRecord | None, MetricRecord | None]:

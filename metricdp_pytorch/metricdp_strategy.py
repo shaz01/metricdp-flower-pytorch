@@ -111,6 +111,11 @@ class MetricPrivacyServerSideFixedClipping(
         # participant cannot inflate it beyond about 2C. Default off: the paper's distance on the submitted models.
         self.distance_on_clipped = False
         self.canaries_in_distance = False  # CIA v5 X2
+        self.noise_denominator: int | None = None  # CIA v6 item 15, opt-in: fixed N in z C / (N d)
+
+    def set_noise_denominator(self, denominator: int) -> None:
+        """Opt-in (CIA v6 item 15): a fixed participant count in the noise standard deviation."""
+        self.noise_denominator = int(denominator)
 
     def __repr__(self) -> str:
         """Return a concise strategy description."""
@@ -288,7 +293,7 @@ class MetricPrivacyServerSideFixedClipping(
         stdv = compute_stdv(
             calibrated_multiplier,
             self.clipping_norm,
-            self.num_sampled_clients,
+            self.noise_denominator or self.num_sampled_clients,
         )
         self.current_round_diagnostics = signal_to_noise_diagnostics(
             aggregated_arrays,

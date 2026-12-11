@@ -65,6 +65,7 @@ class PaperRun(Combo):
     design_seed: int
     client_seed: int
     noise_seed: int
+    noise_denominator: int = 0  # CIA v6 item 15: fixed participant count in the noise (0 = the paper's law)
 
     @property
     def active(self):
@@ -75,11 +76,13 @@ class PaperRun(Combo):
                 "--layout-seed", str(LAYOUT_SEED), "--init-seed", str(LAYOUT_SEED),
                 "--client-seed", str(self.client_seed), "--noise-seed", str(self.noise_seed),
                 "--require-all-clients")
+        if self.noise_denominator:
+            args = (*args, "--noise-denominator", str(self.noise_denominator))
         return (*args, "--log-noise-diagnostics") if self.privacy != "vanilla" else args
 
 
 def build_runs(*, config, privacy, noise_multiplier, pairs, design_seed, pair_subset=None, rounds=ROUNDS,
-               aggregation_weighting="num-examples"):
+               aggregation_weighting="num-examples", noise_denominator=0, worlds=WORLDS):
     """Both worlds of every selected pair, IN first. ``noise_multiplier`` is the paper's ``z`` (std ``z C / n_t``)."""
     if privacy not in PRIVACY_MODES:
         raise ValueError(f"privacy must be one of {PRIVACY_MODES}")
@@ -92,7 +95,7 @@ def build_runs(*, config, privacy, noise_multiplier, pairs, design_seed, pair_su
     for pair in selected:
         if not 0 <= pair < pairs:
             raise ValueError(f"pair {pair} outside the design")
-        for world in WORLDS:
+        for world in worlds:
             client_seed, noise_seed = world_seeds(design_seed, pair, world)
             runs.append(PaperRun(
                 name_prefix=f"paper-{config}-d{design_seed}-pair{pair:02d}-{world}",
@@ -101,6 +104,7 @@ def build_runs(*, config, privacy, noise_multiplier, pairs, design_seed, pair_su
                 hyperparams=replace(HYPERPARAMS, rounds=rounds), data_module=DATA_MODULES[world],
                 model_module=MODEL_MODULE, aggregation_weighting=aggregation_weighting, config=config, pair=pair,
                 pairs=pairs, world=world, design_seed=design_seed, client_seed=client_seed, noise_seed=noise_seed,
+                noise_denominator=noise_denominator,
             ))
     return runs
 
@@ -113,7 +117,8 @@ def manifest(run):
             "client_seed": run.client_seed, "noise_seed": run.noise_seed,
             "checkpoint_rounds": checkpoint_rounds(run.hyperparams.rounds), "shadow_fraction": SHADOW_FRACTION,
             "shadow_noise_std_fraction": SHADOW_NOISE_STD_FRACTION, "hyperparams": asdict(run.hyperparams),
-            "score_direction": "lower loss indicates IN"}
+            "score_direction": "lower loss indicates IN",
+            **({"noise_denominator": run.noise_denominator} if run.noise_denominator else {})}
 
 
 def evaluation_sets(batch_size):
@@ -201,6 +206,10 @@ def main():
     parser.add_argument("--rounds", type=int, default=ROUNDS)
     parser.add_argument("--aggregation-weighting", default="num-examples",
                         help="FedAvg client weights (the paper's Flower FedAvg weights by examples)")
+    parser.add_argument("--noise-denominator", type=int, default=0,
+                        help="CIA v6 item 15: fixed participant count in the noise std (secret count); 0 = paper's law")
+    parser.add_argument("--worlds", nargs="+", choices=WORLDS, default=list(WORLDS),
+                        help="train only these worlds (item 15 reuses P1's IN worlds, whose noise is unchanged)")
     parser.add_argument("--smoke-rounds", type=int, help="1-5 rounds into an --output outside results/")
     parser.add_argument("--execute", action="store_true")
     parser.add_argument("--max-parallel-clients", type=int, default=3)
@@ -216,7 +225,8 @@ def main():
         rounds = args.smoke_rounds
     runs = build_runs(config=args.config, privacy=args.privacy, noise_multiplier=args.noise_multiplier,
                       pairs=args.pairs, design_seed=args.design_seed, pair_subset=args.pair_subset, rounds=rounds,
-                      aggregation_weighting=args.aggregation_weighting)
+                      aggregation_weighting=args.aggregation_weighting, noise_denominator=args.noise_denominator,
+                      worlds=tuple(args.worlds))
     print(json.dumps({"runs": len(runs), "execute": args.execute, "rounds": rounds,
                       "complete": sum((args.output / r.run_name() / "complete.json").exists() for r in runs),
                       "plan": [{"run_name": r.run_name(), "world": r.world, "client_seed": r.client_seed,
