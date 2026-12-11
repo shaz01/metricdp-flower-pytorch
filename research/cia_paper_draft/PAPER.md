@@ -1,7 +1,5 @@
 # Equal Accuracy, Equal Leakage: Auditing Metric Privacy Against Client Inference in Federated Learning
 
-**[PROVISIONAL, 2026-12-11: every fixed-denominator number from item 15 (Table 2b, and 0.762, 0.945, 0.965 wherever quoted) mixes IN and OUT worlds trained on different machines and is being rerun. Do not quote.]**
-
 *Working title; the owner picks the final title. Earlier working title: "Metric Privacy Does Not Protect Clients Better Than Global DP".*
 
 *Draft 2 (roadmap v6, package W2, 2026-12-06): draft 1 of 2026-12-04 (roadmap v5, package W1; Section 8 added
@@ -25,10 +23,10 @@ released global models whether a given client took part. Three claims:
 2. **The original paper's 3-client setting is not evidence of protection, but it also leaks the participant count.**
    There a calibrated attacker identifies the target client under both mechanisms (calibrated AUC 0.973-1.000). The
    noise level in that setting reveals the number of participants (3 with the target, 2 without) under global DP as well
-   as metric privacy, so part of that AUC may be the count and not the client's data. A rerun with a fixed denominator
-   (a secret count) closes the channel for global DP: at the paper's accuracy its AUC falls from 0.973 to 0.762
-   [0.603, 0.922], metric privacy's stays at 0.945 [0.880, 1.010], and at the paper's noise (`z = 0.01`) both stay
-   at 0.965 or above.
+   as metric privacy, so part of that AUC may be the count and not the client's data. With the count hidden (a fixed noise denominator) the
+   target stays identifiable under both, less surely under global DP: 0.845 [0.705, 0.985] against metric privacy's
+   1.000 at the paper's noise, and 0.780 [0.596, 0.964] against 0.912 [0.831, 0.994] at the paper's accuracy, where our
+   pre-registered reading gives no verdict.
 3. **An active participant can cut the noise.** One participant that inflates the spread of its model shrinks the noise
    several-fold; measuring the spread on clipped models or with a private median repairs it at a cost in accuracy.
 
@@ -266,26 +264,26 @@ statistic (median and 5th-95th percentile over the 20 pairs), for the five confi
 with `n_t` the number of participants: 3 in the IN worlds and 2 in the OUT worlds. A noise-level-only attacker therefore
 separates IN from OUT perfectly under both global DP and metric privacy, so the calibrated AUCs in Table 2 may include the
 participant count read from the noise level, not only the client's data. The original paper does not discuss this. Item 15
-reruns the setting with a fixed denominator (a secret participant count, the same noise law in both worlds; 80 new OUT
-worlds, P1's IN worlds reused).
+reruns the setting with a fixed denominator (a secret participant count, the same noise law in both worlds; 20 pairs per
+configuration, all worlds trained on one machine).
 
 **Table 2b.** The same setting with the count hidden (calibrated AUC, 95% intervals; the noise-level-only attacker is at
 0.500 for global DP, because its noise no longer depends on the count).
 
 | Configuration | Fixed denominator | Count readable (Table 2) | Noise-level-only attacker |
 |---|---|---|---|
-| global DP, `z = 0.01` | 0.965 [0.919, 1.011] | 1.000 | 0.500 |
-| metric privacy, `z = 0.01` | 1.000 [1.000, 1.000] | 1.000 | 0.887 [0.762, 1.013] |
-| global DP, `z = 0.024` | 0.762 [0.603, 0.922] | 0.973 | 0.500 |
-| metric privacy, `z = 0.024` | 0.945 [0.880, 1.010] | 0.985 | 0.828 [0.662, 0.993] |
+| global DP, `z = 0.01` | 0.845 [0.705, 0.985] | 1.000 | 0.500 |
+| metric privacy, `z = 0.01` | 1.000 [1.000, 1.000] | 1.000 | 0.910 [0.804, 1.016] |
+| global DP, `z = 0.024` | 0.780 [0.596, 0.964] | 0.973 | 0.500 |
+| metric privacy, `z = 0.024` | 0.912 [0.831, 0.994] | 0.985 | 0.900 [0.811, 0.989] |
 
 Our pre-registered reading gives **no verdict at the paper's accuracy** (`z = 0.024`: metric privacy's lower bound is
-above 0.65, global DP's, 0.603, is not) and "the original claim stands without the count channel" at the paper's noise
-(`z = 0.01`). So the count accounts for most of global DP's calibrated AUC at `z = 0.024` and for little elsewhere; the
-clean-shadow attacker still identifies the target (0.978-1.000), so the target's records are memorized. Metric privacy
-keeps a second, own channel: its noise level still separates IN from OUT (0.828-0.887) through the distance factor.
-Accuracy moves with the fixed denominator (global DP at `z = 0.024`, OUT: 0.723 against 0.617), and the accuracies are not
-matched between mechanisms, so we make no mechanism comparison here.
+above 0.65, global DP's, 0.596, is not) and "A-7 stands without the count channel" at the paper's noise (`z = 0.01`). Every
+interval lies above 0.5, and the clean-shadow attacker still identifies the target (0.988-1.000). Global DP's AUC is lower
+with the count hidden, so part of its figure in Table 2 depended on the count; 20 pairs do not measure that part precisely.
+Metric privacy keeps a channel of its own: its noise level still separates IN from OUT (0.900-0.910) through the distance
+factor. Hiding the count also lowers the OUT worlds' noise, so accuracy moves (global DP at `z = 0.024`, OUT: 0.723 against
+0.617), and the accuracies differ between mechanisms, so this table makes no mechanism comparison.
 
 **Reading.**
 - The target client is identifiable under both mechanisms, with the count channel open (above).
