@@ -1,5 +1,7 @@
 # CIA roadmap v6, item 15: A-7 with a secret participant count (fixed noise denominator)
 
+**PROVISIONAL (2026-12-11): the IN worlds below were trained on another machine than the OUT worlds, which the attacker could read. They are being retrained; do not quote these numbers until this line is removed (STATE.md Amendment 1).**
+
 Roadmap v6 Section 5 item 15 (Section 10 decision 4, 2026-12-10). Agent L, branch `feature/cia-v6-a7-fixed-denominator`. Design and the reading rule, fixed before any run:
 `results/cia_v6/a7_fixed_denominator/STATE.md`. Numbers: `analysis.json`, `tables/a7_fixed_denominator.csv`, from `analyze_fd.py`.
 

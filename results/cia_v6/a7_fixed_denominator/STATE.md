@@ -48,3 +48,11 @@ the committed one (2026-12-10).
 ## Log
 
 - 2026-12-10 16:00-19:19: 2 determinism-check IN runs (not bitwise equal to P1's; differences in the report) and 80 OUT worlds; no failures. Analysis: `analyze_fd.py` -> `analysis.json`.
+
+## Amendment 1 (2026-12-11): the IN worlds are retrained on the laptop (correction of a confound)
+
+**What was wrong.** The design above reused P1's IN worlds, trained on the compute server (commit 63dbf021e, another GPU and Python build), against OUT worlds trained on the laptop, so machine and software differ systematically between IN
+and OUT and the attacker can read them. The determinism check was the warning and was explained away as "ordinary GPU variation" without a test: pair 0's IN world already differs at round 1 (test loss 1.230 laptop against 1.206 server
+for global DP, 1.246 against 1.219 for metric privacy, the same direction). The item 15 numbers reported on 2026-12-10 (0.762 and the others) are therefore **provisional**.
+**Fix.** All 80 IN worlds (20 per configuration) are retrained on the laptop with the same seeds and flags, same output folder, `--worlds in`; the analysis takes IN and OUT from these runs only. The old reading with P1's IN worlds is kept in the analysis as a
+labelled comparison, to measure the machine effect. Pair 0's IN world at `z = 0.01` run twice on the laptop (`fdcheck-*` and the new run) is the same-machine check. The reading rule is unchanged. Cost: about 4.7 h more (3.5 min per IN world), about 8 of the 12 GPU-h cap.
