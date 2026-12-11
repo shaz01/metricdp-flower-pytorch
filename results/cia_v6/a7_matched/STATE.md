@@ -32,3 +32,20 @@ Item 15 hid the participant count but did not match accuracy: at `z = 0.024` met
 - **Stop rule:** a run failing 6 times, or a projection above 15 GPU-h, stops and escalates.
 
 ## Log
+
+- 2026-12-11 11:14-11:35: accuracy pilot (6 runs, 21 min): metric privacy IN accuracy 0.839, 0.739 and 0.442 at `z` = 0.035, 0.045 and 0.06 (`pilot_accuracy.json`); 0.672 falls at `z` = 0.048. No matched run had started when Amendment 1 was written.
+
+## Amendment 1 (2026-12-11, after the accuracy pilot, before any matched run and any leakage reading)
+
+Two faults in the design above, both corrected:
+1. **Statistic.** ROADMAP asks for "the v5 matched-accuracy statistic"; the design above used one matched level with a 0.03 tolerance instead. v5's statistic (`results/cia_v4/paper/build_tables.py: matched_metric`) interpolates each mechanism's AUC linearly in accuracy at a common target and jackknifes the whole
+   difference, accuracy included, over pairs at 97.5%. It is used here as is. It needs two levels per mechanism that bracket the target.
+2. **Machine confound.** P1's IN worlds (compute server) are not reused: every IN and OUT world is trained on the laptop (item 15 STATE.md Amendment 1).
+
+- **Curves:** global DP at `z` = 0.01 and 0.024; metric privacy at `z` = 0.01, 0.024 and **0.050** (chosen from the pilot to land slightly below 0.672, so the target is bracketed). Item 15's laptop runs give pairs 0-19 of the four levels they share.
+- **Accuracy:** the IN world's client-test accuracy over rounds 16-20 (the paper's Table 13); a pair's IN accuracy is assigned to both its worlds. The same statistic with the mean over IN and OUT worlds is reported as a sensitivity check, not as the reading.
+- **Primary target:** max(global DP at 0.024, metric privacy at 0.050 IN accuracy) + 0.03, computed from accuracies only, so that it sits next to the two heavy-weight levels and leave-one-out means stay bracketed. **Secondary target:** 0.93. If a curve or any leave-one-out value does not bracket a target, that target is "not testable".
+- **Reading:** the gate rule above, unchanged, on the primary target; the secondary is reported under the same rule.
+- **Pairs:** every level used in the primary comparison has the same **44 pairs** (0-43). New: metric privacy 0.050 pairs 0-43, and pairs 20-43 of global DP 0.01, global DP 0.024 and metric privacy 0.024: 116 pairs at 351 s (IN 207 s, OUT 144 s, measured) = 11.3 h, 11.7 with the pilot (cap 12). Metric privacy 0.01 stays at 20 pairs and is used
+  only where the secondary target needs it (a 20-pair comparison, said so). Run in blocks (pairs 0-19, 20-31, 32-43) so an early stop leaves equal pairs.
+- **Power:** the half-width of the difference is about 0.17 x 1.14 x sqrt(20/44) = 0.13, so "equivalent" is not reachable unless the AUCs saturate; "leaks more" needs about +0.13 or more. "Inconclusive" is the likely outcome otherwise.
