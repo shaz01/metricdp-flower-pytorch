@@ -1,5 +1,7 @@
 # Research findings: client inference against metric privacy in federated learning (v2 to v6)
 
+**[PROVISIONAL, 2026-12-11: every fixed-denominator number from item 15 (Table 2b, and 0.762, 0.945, 0.965 wherever quoted) mixes IN and OUT worlds trained on different machines and is being rerun. Do not quote.]**
+
 Results handoff for CIA roadmap v6 (package R4), written 2026-12-10 by Agent L. Cumulative: Part A adds every v6
 result; Part B carries forward the v5 handoff (`research/cia_roadmap_v5/RESULTS_HANDOFF.md`, itself cumulative over v2
 to v4) verbatim. Every number in Part A is quoted from a committed report or analysis file on a package branch; the
