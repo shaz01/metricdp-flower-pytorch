@@ -1,5 +1,7 @@
 # Equal Accuracy, Equal Leakage: Auditing Metric Privacy Against Client Inference in Federated Learning
 
+**[PROVISIONAL, 2026-12-11: every fixed-denominator number from item 15 (Table 2b, and 0.762, 0.945, 0.965 wherever quoted) mixes IN and OUT worlds trained on different machines and is being rerun. Do not quote.]**
+
 *Working title; the owner picks the final title. Earlier working title: "Metric Privacy Does Not Protect Clients Better Than Global DP".*
 
 *Draft 2 (roadmap v6, package W2, 2026-12-06): draft 1 of 2026-12-04 (roadmap v5, package W1; Section 8 added
