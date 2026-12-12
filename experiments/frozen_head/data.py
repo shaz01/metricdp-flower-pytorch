@@ -22,7 +22,7 @@ from functools import lru_cache
 import numpy as np
 
 from metricdp_pytorch.utils.split_data import split_stratified
-from results.cia_frontier.eurosat_frontier.data import dirichlet_partitions
+from experiments.frozen_head import dataset as _dataset
 
 DEFAULT_ALPHA = 0.3
 CLIENT_TRAIN_FRACTION = 0.8
@@ -57,7 +57,7 @@ def build_layout(train_labels: tuple[int, ...], test_labels: tuple[int, ...], *,
                  layout_seed: int, alpha: float = DEFAULT_ALPHA, split_factor: int = 1) -> Layout:
     if split_factor < 1 or num_clients % split_factor:
         raise ValueError("num_clients must be a positive multiple of split_factor.")
-    parts = dirichlet_partitions(train_labels, num_clients // split_factor, alpha, layout_seed)
+    parts = _dataset.partitions(train_labels, num_clients // split_factor, alpha, layout_seed)
     if split_factor > 1:
         parts = [chunk.tolist() for t, part in enumerate(parts)
                  for chunk in np.array_split(np.random.default_rng([layout_seed, t]).permutation(part), split_factor)]
