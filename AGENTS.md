@@ -48,6 +48,15 @@ See `README.md` and each experiment's own `README.md` (where present) for full f
 - Prefer a real `git merge` over rebase/squash for finished experiment branches — it preserves each experiment's actual commit history.
 - **Never add a `Co-Authored-By` trailer to commits.** This is a strict, explicit rule from the project owner.
 
+## Gemini as a subagent (`agy`)
+
+The owner's CUDA laptop has the `agy` CLI with Gemini models (owner's permission, 2026-12-13). Agents may hand a task to Gemini 4 Neon when their own usage limits are close, or when Gemini is the better fit (for example a second, independent review of a draft or an analysis, or reading a very large amount of text).
+
+- Call it non-interactively from the repo or worktree: `agy -p "<self-contained task>" --model gemini-4-neon-high` (`gemini-4-neon-xhigh` for harder work, `-medium`/`-low` for simple tasks; `agy models` lists them). Each call starts cold, so give it the files, paths and rules it needs.
+- Its output is a draft: check every number against the committed result artifacts and review every change before committing. The calling agent stays responsible, and it does the committing and pushing.
+- The rules of this file bind work done through it: no `Co-Authored-By` trailer, never merge into `master`, no hostnames, IPs or usernames in committed docs, and reports only from real numbers.
+- Don't let it run unattended with `--dangerously-skip-permissions`, and don't give it credentials or private data.
+
 ## Working across machines
 
 - This project runs across multiple machines (this repo has no built-in cross-machine session sync — each machine's Claude Code install is independent, keyed by its own local project path). Compensate with a habit, not a tool.
