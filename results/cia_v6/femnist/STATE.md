@@ -1,6 +1,6 @@
 # FEMNIST by writer (item 10 of roadmap v6 version 1.1): state
 
-Agent L, CUDA laptop. Branch `feature/cia-v6-femnist` from master. Cap 30 GPU-h (about 15-25 expected); stop rule: a run failing 6 times, or a projection above 1.25x the cap (37.5 GPU-h). **Revised 2026-12-11 (decision 5): cap 35 GPU-h, stop 43.75; smaller design, see Amendment 1.**
+Agent L, CUDA laptop. Branch `feature/cia-v6-femnist` from master. Cap 30 GPU-h (about 15-25 expected); stop rule: a run failing 6 times, or a projection above 1.25x the cap (37.5 GPU-h). **Revised 2026-12-11 (decision 5): cap 35 GPU-h, stop 43.75; smaller design, see Amendment 1. Replaced 2026-12-12 (decision 6, measured 24.7 GPU-h projected): full design, cap 80, stop 87.5.**
 
 ## Five bullets (written 2026-12-08 before any gated run; the data module and a 3-round smoke test came first)
 
@@ -26,6 +26,9 @@ Agent L, CUDA laptop. Branch `feature/cia-v6-femnist` from master. Cap 30 GPU-h 
 
 - 2026-12-10: stopped and escalated (`ESCALATION.md`): about 38 GPU-min per run (50 rounds, 32 active clients), 224 runs project to about 142 GPU-h.
 - 2026-12-11: owner decision 5 approves ESCALATION option 1 (about 16 active clients, 25 rounds), cap 35 GPU-h, stop 43.75; first measure one run; speeding up data loading or per-client work is allowed if results are unchanged (verify).
+- 2026-12-12 04:36-04:44 (decision 6 timing, Amendment 2): full-design vanilla replicates 0 and 16 together, alone on the GPU, cached loader: **505 s wall for the pair, 252.5 s per run** (replicate 0: 261.7 s; both complete, 50 rounds; replicate 0's final accuracy 0.549). The first attempt's 38 GPU-min per run fell about 9-fold.
+  Projection: 352 runs x 252.5 s = **24.7 GPU-h** (stage A, 224 runs: 15.7 GPU-h), at most 70 -> **choice: the full design** (cap 80 GPU-h, stop 87.5); Amendment 1's smaller design is not used. Noisy runs may be slower than vanilla; even at twice the time the projection (49 GPU-h) stays under 70. The two timing runs (`results_timing/`) are not analysed.
+  Launched as `~/cia-laptop/v6/gpu_queue11.sh full` (Amendment 3's order and stops; the queue stops at 85.5 h of wall-clock, 87.5 less 2 h for the first attempt and the timing).
 
 ## Amendment 1 (2026-12-11, before any run of the revised design): the smaller FEMNIST design
 
