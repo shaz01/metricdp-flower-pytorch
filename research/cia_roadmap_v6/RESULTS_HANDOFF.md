@@ -8,7 +8,7 @@ which reads each package branch with `git show origin/<branch>:<path>`.
 
 **Where the v6 work lives.** Agent L never merges into `master`. Package branches: `feature/cia-v6-lsma-fixed` (L1),
 `feature/cia-v6-cross-silo` (C1-0), `feature/cia-v6-attack` (A1: sets 1-3, items 5-8, 11-14), `feature/cia-v6-attack-r64`
-(item 9), `feature/cia-v6-femnist` (item 10, running), `feature/cia-v6-a7-fixed-denominator` (item 15), `feature/cia-v6-a7-matched` (item 16),
+(item 9), `feature/cia-v6-femnist` (item 10), `feature/cia-v6-a7-fixed-denominator` (item 15), `feature/cia-v6-a7-matched` (item 16),
 `docs/cia-paper-finish` (W2, the audit paper), `docs/cia-attack-paper-draft` (the attack paper draft),
 `docs/cia-v6-handoff` (this file and STATUS.md).
 
@@ -31,7 +31,8 @@ which reads each package branch with `git show origin/<branch>:<path>`.
    measurement instead: metric privacy minus global DP is +0.007 [+0.002, +0.012] and -0.013 [-0.017, -0.009] at accuracies 0.619 and 0.807.
 6. **The attack on the head is monotone in `lambda`, grows with federation size where the attacker is not saturated, and is
    defeated only by repairs that cost accuracy** (A1 items 5, 11, set 3). A formal statement and a server-side filter are in A3.
-7. **FEMNIST by writer (item 10) is running in its full design** (decision 6): with the cached loader one run takes 252.5 s instead of about 38 min, so 352 runs project to 24.7 GPU-h. No result yet.
+7. **FEMNIST by writer (item 10), full design, done:** attacker valid (0.838 [0.804, 0.873]); feature skew carries signal beyond the label mix (surrogate minus real -0.191 [-0.272, -0.110]);
+   A-3 equivalence **not shown**: the useful-accuracy target (0.318) is outside metric privacy's curve, and at the one testable target (0.063, near-chance models) metric privacy is lower, -0.033 [-0.064, -0.002] (A6).
 
 ## A1. Audit paper (W2) and attack-paper draft
 
@@ -98,11 +99,20 @@ Metric privacy at `z = 0.050` had collapsed rounds in 16 of 88 worlds (noise std
 
 Measured 1.5 min per round and about 76 min per run with two runs at once (about 38 min of GPU wall-clock per run), so 224 runs project to about 142 GPU-h (cap 30, stop 37.5). Stopped after about 0.7 GPU-h;
 no result. Options in the escalation: shrink the design (16 clients, 25 rounds), raise the cap, or drop the item.
-Owner decisions 5 and 6 (2026-12-11): the smaller design, unless the faster loader makes the full design affordable. Timing (2026-12-12, `STATE.md`): 505 s for two full-design runs in parallel, 252.5 s per run, 24.7 GPU-h for 352 runs: **full design chosen** (cap 80, stop 87.5); stage A started 2026-12-12 04:45.
+Owner decisions 5 and 6 (2026-12-11): the smaller design, unless the faster loader makes the full design affordable. Timing (2026-12-12, `STATE.md`): 505 s for two full-design runs in parallel, 252.5 s per run, 24.7 GPU-h for 352 runs: **full design chosen** (cap 80, stop 87.5).
+
+**Result** (`reports/cia_v6_a1_femnist.md`; 288 runs, fill-in 2x by M2's rule, about 17.6 GPU-h in all):
+
+| Mechanism | 1x | 2x | 4x | 16x |
+|---|---|---|---|---|
+| Global DP, accuracy / AUC | 0.477 / 0.707 | 0.318 / 0.637 | 0.063 / 0.615 | 0.043 / 0.529 |
+| Metric privacy, accuracy / AUC | 0.311 / 0.631 | 0.074 / 0.615 | 0.049 / 0.539 | 0.040 / 0.539 |
+
+Matched: at 0.063, -0.033 [-0.064, -0.002] ("metric privacy leaks less" by the words; two-way bootstrap [-0.061, +0.006]; `d'` ratio 0.71); at 0.318, not testable.
 
 ## A7. Decisions, queue and cost
 
-Owner decisions are in `research/cia_roadmap_v6/ROADMAP.md` Section 10 (1: approval; 2: v1.1 items 1-10; 3: items 11-14; 4: item 15; 5: item 16 and a smaller FEMNIST; 6: full FEMNIST if affordable). GPU use in v6: set 3, item 6, item 9 (about 41 h), item 15 (about 8.4 h), item 16 (about 12.1 h) and FEMNIST (about 0.7 h before the stop, 0.14 h timing, stage A running).
+Owner decisions are in `research/cia_roadmap_v6/ROADMAP.md` Section 10 (1: approval; 2: v1.1 items 1-10; 3: items 11-14; 4: item 15; 5: item 16 and a smaller FEMNIST; 6: full FEMNIST if affordable). GPU use in v6: set 3, item 6, item 9 (about 41 h), item 15 (about 8.4 h), item 16 (about 12.1 h) and FEMNIST (about 17.6 h in all).
 Not authorized and not run: a second data-dependent mechanism (adaptive clipping), a record-level harm, a larger-model or longer-training study, LSMA beyond L1. The remaining cost of the full attack-paper set is in
 `~/cia-laptop/v5/attack_paper_needs.md` (about 165-210 GPU-h).
 

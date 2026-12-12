@@ -26,6 +26,7 @@ SOURCES = [
     ("feature/cia-v6-femnist", "results/cia_v6/femnist/ESCALATION.md"),
     ("feature/cia-v6-femnist", "results/cia_v6/femnist/STATE.md"),
     ("feature/cia-v6-a7-matched", "reports/cia_v6_a7_matched.md"),
+    ("feature/cia-v6-femnist", "reports/cia_v6_a1_femnist.md"),
 ]
 NUMBER = re.compile(r"(?<![\w.])[+-]?\d+\.\d+")
 
