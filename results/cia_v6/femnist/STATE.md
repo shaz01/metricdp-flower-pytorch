@@ -29,6 +29,8 @@ Agent L, CUDA laptop. Branch `feature/cia-v6-femnist` from master. Cap 30 GPU-h 
 - 2026-12-12 04:36-04:44 (decision 6 timing, Amendment 2): full-design vanilla replicates 0 and 16 together, alone on the GPU, cached loader: **505 s wall for the pair, 252.5 s per run** (replicate 0: 261.7 s; both complete, 50 rounds; replicate 0's final accuracy 0.549). The first attempt's 38 GPU-min per run fell about 9-fold.
   Projection: 352 runs x 252.5 s = **24.7 GPU-h** (stage A, 224 runs: 15.7 GPU-h), at most 70 -> **choice: the full design** (cap 80 GPU-h, stop 87.5); Amendment 1's smaller design is not used. Noisy runs may be slower than vanilla; even at twice the time the projection (49 GPU-h) stays under 70. The two timing runs (`results_timing/`) are not analysed.
   Launched as `~/cia-laptop/v6/gpu_queue11.sh full` (Amendment 3's order and stops; the queue stops at 85.5 h of wall-clock, 87.5 less 2 h for the first attempt and the timing).
+- 2026-12-12 06:59: vanilla done (32 of 32, about 4.2 min per run). **Gate passed:** calibrated shadow-loss attacker 0.838 [0.804, 0.873] (at least 0.65), accuracy 0.563; D-1 label-matched surrogate 0.647 [0.590, 0.704], surrogate minus real -0.191 [-0.272, -0.110] (`analysis_gate.json`).
+- 2026-12-12 08:49: global DP 1x done (32 of 32); mean final accuracy 0.477, at least 0.40: the design transfers. Stage A continues.
 
 ## Amendment 1 (2026-12-11, before any run of the revised design): the smaller FEMNIST design
 
