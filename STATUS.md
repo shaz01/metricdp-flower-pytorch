@@ -293,7 +293,7 @@ found during the redo). After that, Phase 2 (mechanism redesign) is the next maj
 
 | Machine | Job | Branch | Log |
 |---|---|---|---|
-| CUDA laptop (GPU) | item 10, FEMNIST full design, stage A (224 runs, about 16 h from 2026-12-12 04:45) then fill-in by M2's rule | feature/cia-v6-femnist | ~/cia-laptop/v6/logs/a1_queue11.log |
+| CUDA laptop (GPU) | item 10, FEMNIST full design: stage A done 2026-12-12 17:53 (224 runs; gate 0.838 passed; global DP accuracy 1x 0.477, 4x 0.063, 16x 0.043); fill-in 2x (64 runs) until about 21:40. Next: `python -m results.cia_v6.femnist.analyze --root results/cia_v6/femnist/results --stage full`, report `reports/cia_v6_a1_femnist.md`, papers, handoff, integration suite, new `~/cia-laptop/v6/OWNER_SUMMARY.md` (not yet written) | feature/cia-v6-femnist | ~/cia-laptop/v6/logs/a1_queue11.log |
 
 **Merge check (2026-12-12, Agent L, no merge into `master`):** the six unmerged v6 branches (`feature/cia-v6-attack`, `feature/cia-v6-a7-matched`, `feature/cia-v6-femnist`, `docs/cia-paper-finish`, `docs/cia-attack-paper-draft`, `docs/cia-v6-handoff`) merge into `master` without conflict and the full suite passes on the result (1089 passed, 2 skipped). `feature/cia-v6-attack` first conflicted with `master` in `results/cia_v3/infra/paper_runner.py` (its inflation options against item 15's noise denominator); `master` was merged into that branch and the conflict resolved there (both kept, default off).
 
