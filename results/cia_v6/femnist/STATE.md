@@ -68,3 +68,14 @@ Applies to whichever design decision 6 selects. No attack score of any FEMNIST r
 - **Completeness:** the runner exits 0 after killing a stalled run, so the queue counts `complete.json` files and repeats a configuration up to 6 times until it has 32.
 - The two unfinished run folders of the stopped 2026-12-10 attempt (no `complete.json`) were moved out of `results/`, so no partial run can enter the analysis.
 - `analyze.py` written; it reproduces EuroSAT (0.723, 0.706) before reading FEMNIST.
+
+## Amendment 4 (2026-12-13, owner decision 7, before the run): metric privacy at 0.5x
+
+Decision 7 (ROADMAP Section 10, row 7) adds one level so that target (b) can be bracketed. Written before the run; no run of this level exists.
+- **Design:** metric privacy at noise ratio **0.5x** (0.000773 = 0.001546 / 2), config `femnist-mp-0.5x`, 32 replicates, item 10's full design and seeds law unchanged (`design_seed = 2`, 48 slots, 32 active, 50 rounds, checkpoints every 5, `--max-parallel-clients 4`, two shards of 16).
+  Global DP gets no new level (decision 7 runs metric privacy only; global DP already covers target (b) with 1x and 2x).
+- **Cap 4 GPU-h, stop 5:** 32 runs at about 4.2 min of GPU wall-clock each (stage A) is about 2.3 h. The queue stops at 5 h of wall-clock; a run that fails 6 times stops it.
+- **Reading, fixed before the run:** Amendment 3's targets and words are unchanged. The targets come from global DP's accuracy only, so they do not move: (a) 0.063, (b) 0.318. The 0.5x level joins metric privacy's curve; the matched statistic sorts each curve by accuracy and interpolates linearly, so (a) uses the same two neighbours as before.
+  If 0.318 is still outside metric privacy's curve (or any leave-one-out value is), (b) stays "not testable" and no further level is run without the owner.
+- **Analysis change:** `analyze.py` accepts levels that only metric privacy has (here 0.5x); every global DP level must still have a metric privacy counterpart.
+- **Papers:** the audit paper's title, abstract and Finding 1 must agree with the result, whatever it is (decision 7).
