@@ -33,6 +33,7 @@ Agent L, CUDA laptop. Branch `feature/cia-v6-femnist` from master. Cap 30 GPU-h 
 - 2026-12-12 08:49: global DP 1x done (32 of 32); mean final accuracy 0.477, at least 0.40: the design transfers. Stage A continues.
 - 2026-12-12 17:53: stage A done (224 of 224 runs, no stall, about 13.1 h since 04:45). Fill-in rule on global DP's accuracy only (`analysis_fill.json`): 1x 0.477, 4x 0.063, 16x 0.043; 1x - 4x > 0.05 adds **2x**, 4x - 16x does not add 8x. Fill-in: global DP and metric privacy at 2x (64 runs, about 3.7 h).
   Note before any attack score: Amendment 3's first target (global DP's 4x accuracy, 0.063) lies where both mechanisms' models are near chance; it is kept as fixed and reported with that caveat.
+- 2026-12-12 21:30: fill-in done (288 runs, no stall). Analysis (`analysis_full.json`): target (a) 0.063: -0.033 [-0.064, -0.002], "metric privacy leaks less" by the words (two-way bootstrap [-0.061, +0.006]); target (b) 0.318: not testable (metric privacy's best accuracy 0.311). Report `reports/cia_v6_a1_femnist.md`. About 17.6 GPU-h in all.
 
 ## Amendment 1 (2026-12-11, before any run of the revised design): the smaller FEMNIST design
 
