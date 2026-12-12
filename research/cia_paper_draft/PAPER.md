@@ -1,6 +1,6 @@
-# Equal Accuracy, Equal Leakage: Auditing Metric Privacy Against Client Inference in Federated Learning
+# Metric Privacy Does Not Protect Clients Better Than Global DP: Auditing Client Inference in Federated Learning
 
-*Working title; the owner picks the final title. Earlier working title: "Metric Privacy Does Not Protect Clients Better Than Global DP".*
+*Working title; the owner picks the final title. Changed on 2026-12-12 to agree with item 16 (Section 5): in the original 3-client setting the matched comparison is inconclusive, so "Equal Accuracy, Equal Leakage", the previous working title, claims more than that setting shows.*
 
 *Draft 2 (roadmap v6, package W2, 2026-12-06): draft 1 of 2026-12-04 (roadmap v5, package W1; Section 8 added
 2026-12-05) with the claim map of Section 1, Figures 3-5 and the v5 defense results (Section 7, defenses). It is not
@@ -20,6 +20,9 @@ released global models whether a given client took part. Three claims:
 1. **At matched accuracy metric privacy is equivalent to global DP.** Randomized-inclusion audits with complementary
    replicate pairs, a calibrated likelihood-ratio attacker and a matched-accuracy statistic find differences within
    +-0.03 AUC in the cells the design can resolve, on EuroSAT, CIFAR-10, a frozen-feature head and an 8-client federation.
+   In the original paper's 3-client setting, with the participant count hidden, the comparison is inconclusive
+   (+0.031 [-0.057, +0.120] at the paper's accuracy): neither equal nor greater leakage is shown there. No setting shows
+   metric privacy leaking less.
 2. **The original paper's 3-client setting is not evidence of protection, but it also leaks the participant count.**
    There a calibrated attacker identifies the target client under both mechanisms (calibrated AUC 0.973-1.000). The
    noise level in that setting reveals the number of participants (3 with the target, 2 without) under global DP as well
@@ -39,13 +42,17 @@ The details follow as findings.
 - on a frozen-feature head with a meaningful guarantee;
 - in an 8-client federation.
 
+It is not resolved in the original paper's 3-client setting with the count hidden: +0.031 [-0.057, +0.120] at accuracy
+0.690, "inconclusive" by our pre-registered rule (Section 5). In no setting does metric privacy leak less.
+
 Across all testable comparisons the ratio of separabilities (`d'`) is 0.93-1.09.
 
 **Finding 2.** The original paper's protection claim fails in its own 3-client setting. The target client is
 identifiable under both mechanisms (calibrated AUC 0.973-1.000).
 
-**Finding 3.** Metric privacy's data-dependent noise level is readable in small federations. It still adds nothing to
-the attack at matched accuracy.
+**Finding 3.** Metric privacy's data-dependent noise level is readable in small federations. At 8 clients it adds nothing
+to the attack at matched accuracy. At 3 clients with the count hidden it stays readable (noise-level attacker
+0.841-0.910), and whether it adds leakage at matched accuracy is undecided (Finding 1).
 
 **Finding 4.** We then ask what does beat global DP. Client subsampling protects only while the sampling schedule is
 secret: about 0.11 AUC less leakage on EuroSAT against schedule-blind attackers, but +0.097 [+0.042, +0.151] more when
@@ -86,8 +93,8 @@ model.
    calibrated attacker identifies the target client under both mechanisms and the published statistic is a single draw of
    a high-variance quantity; but the noise level there also reveals the participant count under global DP as well as
    metric privacy, so the setting cannot by itself separate leakage of the client's data from the count (Section 5).
-4. **Metric privacy's specific side channel, its noise level (A-4)** (Section 6). It is readable with few clients but
-   adds no leakage at matched accuracy.
+4. **Metric privacy's specific side channel, its noise level (A-4)** (Section 6). It is readable with few clients; at 8
+   clients it adds no leakage at matched accuracy, and at 3 clients the matched comparison is inconclusive (Section 5).
 5. **What does and does not beat global DP** (Section 7). Client subsampling helps only under a secret schedule, and
    the gap between schedule-blind and schedule-knowing attackers is measured at matched accuracy. Noise-side,
    label-channel and local-training defenses fail or fall short.
@@ -100,7 +107,8 @@ model.
 |---|---|---|---|---|
 | A-3 | At matched accuracy metric privacy leaks like global DP | EuroSAT, every round: +0.008 [-0.010, +0.027] at 0.740; CIFAR-10, frozen head, 8 clients agree; `d'` ratios 0.93-1.09 | 4 | passive |
 | A-7 | The original paper's 3-client protection claim fails in its own setting | calibrated AUC 0.973-1.000 under both mechanisms; the paper's statistic is a single draw | 5 | passive |
-| A-4, Q7 | Metric privacy's noise level is readable in small federations but adds nothing at matched accuracy | 8 clients, combined attacker +0.012 [-0.029, +0.053] at 0.614 | 6 | passive |
+| A-7m | With the count hidden, the 3-client setting cannot decide between equal and more leakage at matched accuracy | +0.031 [-0.057, +0.120] at 0.690, inconclusive | 5 | passive |
+| A-4, Q7 | Metric privacy's noise level is readable in small federations; at 8 clients it adds nothing at matched accuracy | 8 clients, combined attacker +0.012 [-0.029, +0.053] at 0.614 | 6 | passive |
 | D-3, D-4 | Subsampling protects only while the schedule is secret | composite -0.122 [-0.158, -0.086] (T-A) against +0.097 [+0.042, +0.151] (T-B) | 7 (subsampling) | T-A and T-B |
 | D-bound | The defense space for this attacker class is bounded; LSMA works on fixed features only | LSMA on the frozen head -0.101 [-0.136, -0.065] against global DP at 0.843, not at 0.714; at chance accuracy on a CNN | 7 (defenses) | passive |
 | X1, X2 | An active participant removes most of metric privacy's noise; a canary audit gives both mechanisms an empirical level | noise cut to 15-18%, AUC 0.719 against vanilla 0.723; empirical `mu` 33.6 against 37.5 at 0.660 | 8 | **T-C, apart** |
@@ -285,6 +293,27 @@ Metric privacy keeps a channel of its own: its noise level still separates IN fr
 factor. Hiding the count also lowers the OUT worlds' noise, so accuracy moves (global DP at `z = 0.024`, OUT: 0.723 against
 0.617), and the accuracies differ between mechanisms, so this table makes no mechanism comparison.
 
+**At matched accuracy (item 16).** We then compare the mechanisms with the count hidden at equal accuracy, with the
+statistic of Section 4: each mechanism's calibrated AUC interpolated in accuracy (the paper's statistic, rounds 16-20)
+at a common target, the difference jackknifed over 44 pairs at 97.5%. The levels are global DP at `z` = 0.01 and 0.024
+and metric privacy at `z` = 0.024 and 0.050; every world is trained on one machine. The pre-registered reading is "leaks
+more" if the interval lies above 0 and the estimate is at least 0.05, "equivalent" if it lies within +-0.05, otherwise
+"inconclusive".
+
+**Table 2c.** Metric privacy minus global DP at matched accuracy, count hidden (97.5% intervals).
+
+| Target accuracy | Pairs | Metric privacy | Global DP | Difference | Reading |
+|---|---|---|---|---|---|
+| 0.690 (paper's accuracy) | 44 | 0.907 | 0.875 | +0.031 [-0.057, +0.120] | inconclusive |
+| 0.724 (IN and OUT accuracy pooled) | 44 | 0.912 | 0.878 | +0.035 [-0.051, +0.120] | inconclusive |
+| 0.93 | 20 | 0.940 | 0.842 | +0.098 [-0.038, +0.235] | inconclusive |
+
+At equal accuracy both mechanisms still identify the target (0.875-0.912). Metric privacy is higher in every comparison,
+but no interval excludes 0, and every interval is wider than +-0.05, so this setting cannot show equivalence either. Its
+noise level stays readable (0.841-0.910) without a measurable gain for the loss attacker. At metric privacy's highest
+noise some models diverged (collapsed rounds in 16 of 88 worlds, all in the last five rounds); the report gives the
+details (`reports/cia_v6_a7_matched.md`).
+
 **Reading.**
 - The target client is identifiable under both mechanisms, with the count channel open (above).
 - The paper's own statistic can fall near or below 0.5 while the calibrated attacker succeeds (global DP at
@@ -293,7 +322,7 @@ factor. Hiding the count also lowers the OUT worlds' noise, so accuracy moves (g
 - Clipping the bootstrap to [0, 1] removes the published upper bounds above 1 (1.018, 1.014) and changes no
   conclusion.
 
-## 6. Result A-4: the noise level is a side channel that adds nothing
+## 6. Result A-4: the noise level is a side channel that adds nothing at 8 clients
 
 Metric privacy's noise depends on the clients' models, so its realized level could reveal who took part.
 
@@ -478,7 +507,10 @@ Metric privacy's data-dependent noise does not buy client-level protection beyon
 holds:
 - in three learning settings;
 - against an attacker that watches every round;
-- in small federations, where its noise level is itself readable.
+- in an 8-client federation, where its noise level is itself readable.
+
+In the original 3-client setting, with the participant count hidden, we cannot decide between equal and somewhat greater
+leakage at matched accuracy (Section 5).
 
 Its original protection claim does not hold in its own setting. Among the defenses we tested, only client subsampling
 reduces leakage at matched accuracy, and only while its schedule stays secret.

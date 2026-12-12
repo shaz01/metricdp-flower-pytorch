@@ -39,7 +39,8 @@ def main() -> int:
         known |= numbers(text)
     for branch, path in (("feature/cia-v6-attack", "reports/cia_v6_a1_attack.md"),
                          ("feature/cia-v6-attack-r64", "reports/cia_v6_a1_r64.md"),
-                         ("feature/cia-v6-a7-fixed-denominator", "reports/cia_v6_a7_fixed_denominator.md")):
+                         ("feature/cia-v6-a7-fixed-denominator", "reports/cia_v6_a7_fixed_denominator.md"),
+                         ("feature/cia-v6-a7-matched", "reports/cia_v6_a7_matched.md")):
         r = subprocess.run(["git", "show", f"origin/{branch}:{path}"], cwd=ROOT, capture_output=True, text=True)
         if r.returncode == 0:
             known |= numbers(r.stdout)
