@@ -49,8 +49,8 @@ TPR at 5% FPR at the primary target: 0.69 for metric privacy, 0.43 for global DP
 ## 5. Anomalies
 
 - **Collapsed rounds at `z = 0.050`.** Metric privacy at its highest noise had rounds in which every update had zero norm (total divergence); the strategy skips aggregation and keeps the previous model. This happened in 14 of 44 OUT worlds and 2 of 44 IN worlds, within rounds 16-20, and at no other level.
-  Following the owner's v2 A2 amendment, a collapsed round's noise std counts as 0 for the noise-level attacker (Amendment 2, written before any leakage number was read). It also explains why the clean-shadow attacker falls to 0.890 at that level: some models stopped training. The primary target (0.690) is interpolated between metric privacy's 0.024 and 0.050 levels, so this level enters the primary comparison with a weight of about 0.48.
-- **More pairs moved global DP at `z = 0.01`** from 0.845 (item 15, pairs 0-19) to 0.972 (pairs 0-43): pairs 20-43 separate almost perfectly. This is sampling variation at 20 pairs, not a change of setup.
+  Following the owner's v2 A2 amendment, a collapsed round's noise std counts as 0 for the noise-level attacker (Amendment 2, written before any leakage number was read). The clean-shadow attacker is also lower at that level (0.890), probably because some models stopped training (not tested). The primary target (0.690) is interpolated between metric privacy's 0.024 and 0.050 levels, so this level enters the primary comparison with a weight of about 0.56 (0.942 x 0.44 + 0.879 x 0.56 = 0.907).
+- **More pairs moved global DP at `z = 0.01`** from 0.845 (item 15, pairs 0-19) to 0.972 (pairs 0-43): the added pairs 20-43 must separate better than pairs 0-19 did. Same code, seeds law and machine, so it is most likely sampling variation at 20 pairs (not tested further).
 - **Two runs stalled** (killed after 30 minutes by the runner's guard): item 15's pair 4 IN world and pair 30's IN world of metric privacy at `z = 0.024`; both were retrained, and completeness was checked by counting finished runs (232 of 232).
 
 ## 6. Cost
