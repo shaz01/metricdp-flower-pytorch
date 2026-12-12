@@ -1,7 +1,7 @@
 # Project Status
 
 **Branch:** `master`
-**Last updated:** 2026-12-11 (Agent L, CUDA laptop; v6 decisions 5 and 6 running: item 15 corrected; item 16, then FEMNIST; v5 merged 2026-12-06): **CIA roadmap v5 complete and merged into `master`** (all 12 v5 branches; suite 1,066 passed, 2 skipped; paper-draft checker 170 decimals, handoff checker 323 of 323). Nothing running. Entry point `research/cia_roadmap_v5/RESULTS_HANDOFF.md`.
+**Last updated:** 2026-12-12 (Agent L, CUDA laptop; v6 decisions 5 and 6: item 15 corrected, item 16 done (inconclusive), FEMNIST full design running; v5 merged 2026-12-06): **CIA roadmap v5 complete and merged into `master`** (all 12 v5 branches; suite 1,066 passed, 2 skipped; paper-draft checker 170 decimals, handoff checker 323 of 323). Nothing running. Entry point `research/cia_roadmap_v5/RESULTS_HANDOFF.md`.
 (`research/cia_review_2026-10/SYNTHESIS.md`) merged into `master`; the owner is choosing new directions from the
 synthesis. 2026-10-15: WP0-WP2 merged, D1 stopped. 2026-10-10: CIA literature review and agent roadmap added
 (`HANDOFF.md`, `research/cia_review_2026-10/`)
@@ -18,11 +18,11 @@ granularity — see `AGENTS.md`'s "Working across machines" section.
 
 ## Active work
 
-**CIA roadmap v6 (approved 2026-12-06; v1.1 items 1-10, items 11-14 and item 15 by owner decisions 2-4; `research/cia_roadmap_v6/ROADMAP.md`) is finished except item 10, which waits on the owner** (Agent L, CUDA laptop; nothing merged into `master`; the GPU is idle). Summary for the owner: `~/cia-laptop/v6/OWNER_SUMMARY.md`; cumulative results: `research/cia_roadmap_v6/RESULTS_HANDOFF.md` on `docs/cia-v6-handoff`.
+**CIA roadmap v6 (approved 2026-12-06; v1.1 items 1-10, items 11-14, 15 and 16 and FEMNIST's design by owner decisions 2-6; `research/cia_roadmap_v6/ROADMAP.md`) is finished except item 10 (FEMNIST, full design, running on the laptop since 2026-12-12)** (Agent L, CUDA laptop; nothing merged into `master`; items 15 and 16 by decisions 4-5 are done). Summary for the owner: `~/cia-laptop/v6/OWNER_SUMMARY.md`; cumulative results: `research/cia_roadmap_v6/RESULTS_HANDOFF.md` on `docs/cia-v6-handoff`.
 Packages and branches: W2 audit paper `docs/cia-paper-finish` (done incl. v1.1 items 1-4: equivalence margin 0.03, analytic why, pitfall framing, new title; `OWNER_REVIEW.md` updated 2026-12-10);
 C1-0 `feature/cia-v6-cross-silo` (done: outcome (b)); L1 `feature/cia-v6-lsma-fixed` (done: gate passes at CIFAR-10 0.743, fails at 0.572 and on the rare-class panel);
 A1 attack paper `feature/cia-v6-attack` (sets 1-3, items 5-8 and item 6 done and reported; draft `docs/cia-attack-paper-draft`); `feature/cia-v6-attack-r64` (item 9, R=64, done 2026-12-10: "removed" rule still not met, `reports/cia_v6_a1_r64.md`);
-`feature/cia-v6-a7-fixed-denominator` (item 15, A-7 with a secret count, done, corrected 2026-12-11 (the first version mixed two machines): global DP 0.780 instead of 0.973 at z=0.024, no verdict by the pre-registered reading; cap 12 GPU-h; owner decision 4, 2026-12-10); `feature/cia-v6-femnist` (item 10, STOPPED and escalated 2026-12-10: projected 142 GPU-h against the 37.5 stop; ESCALATION.md on that branch); R4 handoff `docs/cia-v6-handoff` last; `~/cia-laptop/v6/OWNER_SUMMARY.md` when all are done.
+`feature/cia-v6-a7-fixed-denominator` (item 15, A-7 with a secret count, done, corrected 2026-12-11 (the first version mixed two machines): global DP 0.780 instead of 0.973 at z=0.024, no verdict by the pre-registered reading; cap 12 GPU-h; owner decision 4, 2026-12-10); `feature/cia-v6-a7-matched` (item 16, done 2026-12-12: metric privacy minus global DP at matched accuracy +0.031 [-0.057, +0.120], inconclusive; about 12.1 GPU-h, cap 12, stop 15; the audit paper's title, abstract and Findings 1 and 3 changed to agree); `feature/cia-v6-femnist` (item 10, running in its full design since 2026-12-12 per decision 6: 252.5 s per run, 24.7 GPU-h projected; first STOPPED and escalated 2026-12-10: projected 142 GPU-h against the 37.5 stop; ESCALATION.md on that branch); R4 handoff `docs/cia-v6-handoff` last; `~/cia-laptop/v6/OWNER_SUMMARY.md` when all are done.
 
 **CIA roadmap v5 is complete and merged (2026-12-06; `research/cia_roadmap_v5/ROADMAP.md` Section 10 decisions 1-5).** No programme
 is open. One agent (Agent L, CUDA laptop) ran every package in about two days. Results, every number checked:
@@ -293,7 +293,7 @@ found during the redo). After that, Phase 2 (mechanism redesign) is the next maj
 
 | Machine | Job | Branch | Log |
 |---|---|---|---|
-| CUDA laptop (GPU) | item 16 (A-7 at matched accuracy, 232 worlds), then the FEMNIST full-design timing (decision 6) | feature/cia-v6-a7-fixed-denominator, feature/cia-v6-a7-matched, feature/cia-v6-femnist | ~/cia-laptop/v6/logs/a1_queue8.log, a1_queue9.log |
+| CUDA laptop (GPU) | item 10, FEMNIST full design, stage A (224 runs, about 16 h from 2026-12-12 04:45) then fill-in by M2's rule | feature/cia-v6-femnist | ~/cia-laptop/v6/logs/a1_queue11.log |
 
 **v5 (Agent L):** background jobs under `~/cia-laptop/v5/` (local), logs `~/cia-laptop/v5/logs/`.
 

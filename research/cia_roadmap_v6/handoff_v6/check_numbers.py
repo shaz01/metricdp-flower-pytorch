@@ -24,6 +24,8 @@ SOURCES = [
     ("feature/cia-v6-attack-r64", "reports/cia_v6_a1_r64.md"),
     ("feature/cia-v6-a7-fixed-denominator", "reports/cia_v6_a7_fixed_denominator.md"),
     ("feature/cia-v6-femnist", "results/cia_v6/femnist/ESCALATION.md"),
+    ("feature/cia-v6-femnist", "results/cia_v6/femnist/STATE.md"),
+    ("feature/cia-v6-a7-matched", "reports/cia_v6_a7_matched.md"),
 ]
 NUMBER = re.compile(r"(?<![\w.])[+-]?\d+\.\d+")
 

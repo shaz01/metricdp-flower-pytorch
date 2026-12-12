@@ -8,7 +8,7 @@ which reads each package branch with `git show origin/<branch>:<path>`.
 
 **Where the v6 work lives.** Agent L never merges into `master`. Package branches: `feature/cia-v6-lsma-fixed` (L1),
 `feature/cia-v6-cross-silo` (C1-0), `feature/cia-v6-attack` (A1: sets 1-3, items 5-8, 11-14), `feature/cia-v6-attack-r64`
-(item 9), `feature/cia-v6-femnist` (item 10, stopped), `feature/cia-v6-a7-fixed-denominator` (item 15),
+(item 9), `feature/cia-v6-femnist` (item 10, running), `feature/cia-v6-a7-fixed-denominator` (item 15), `feature/cia-v6-a7-matched` (item 16),
 `docs/cia-paper-finish` (W2, the audit paper), `docs/cia-attack-paper-draft` (the attack paper draft),
 `docs/cia-v6-handoff` (this file and STATUS.md).
 
@@ -21,6 +21,8 @@ which reads each package branch with `git show origin/<branch>:<path>`.
 2. **Item 15 (fixed denominator, a secret participant count): the count channel is real and applies to global DP.** At the
    paper's accuracy (`z = 0.024`) global DP's calibrated AUC is 0.780 [0.596, 0.964] instead of 0.973; metric privacy's is
    0.912 [0.831, 0.994] instead of 0.985. The pre-registered reading gives no verdict there, and "A-7 stands" at the paper's noise (`z = 0.01`).
+2b. **Item 16 (secret count, matched accuracy): inconclusive.** Metric privacy minus global DP at the paper's accuracy (0.690)
+   is +0.031 [-0.057, +0.120] (44 pairs, 97.5%); the audit paper's title, abstract and Findings 1 and 3 now say the 3-client setting is unresolved (A5b).
 3. **The attack's pre-registered "configured protection removed" rule is still not met at `R = 64`** on EuroSAT: attacked minus
    vanilla is -0.009 [-0.022, +0.005] at 2x and -0.013 [-0.030, +0.004] at 4x. No excess over vanilla; noise 0.152 and 0.176
    of the unattacked level.
@@ -29,7 +31,7 @@ which reads each package branch with `git show origin/<branch>:<path>`.
    measurement instead: metric privacy minus global DP is +0.007 [+0.002, +0.012] and -0.013 [-0.017, -0.009] at accuracies 0.619 and 0.807.
 6. **The attack on the head is monotone in `lambda`, grows with federation size where the attacker is not saturated, and is
    defeated only by repairs that cost accuracy** (A1 items 5, 11, set 3). A formal statement and a server-side filter are in A3.
-7. **FEMNIST by writer (item 10) was stopped and escalated**: the measured cost projects to about 142 GPU-h against a 37.5 GPU-h stop.
+7. **FEMNIST by writer (item 10) is running in its full design** (decision 6): with the cached loader one run takes 252.5 s instead of about 38 min, so 352 runs project to 24.7 GPU-h. No result yet.
 
 ## A1. Audit paper (W2) and attack-paper draft
 
@@ -80,14 +82,27 @@ P1's setting with noise `z C / N` (global DP) or `z C / (N d_t)` (metric privacy
 Metric privacy keeps its own channel through the distance factor. Accuracy moved (global DP at `z = 0.024`, OUT: 0.723 against 0.617).
 Training on the laptop is deterministic (one IN world run twice is identical), so the laptop-server difference is systematic; P1 itself used one machine throughout.
 
+## A5b. Item 16: A-7 with a secret count at matched accuracy (`reports/cia_v6_a7_matched.md`)
+
+Item 15's setting; levels global DP at `z` = 0.01 and 0.024, metric privacy at `z` = 0.024 and 0.050 (44 pairs each; metric privacy at `z = 0.01` with 20); v5's matched-accuracy statistic at 97.5%; all worlds on the laptop; about 12.1 GPU-h (cap 12, stop 15).
+
+| Target accuracy | Pairs | Metric privacy | Global DP | Difference | Reading |
+|---|---|---|---|---|---|
+| 0.690 (primary) | 44 | 0.907 | 0.875 | +0.031 [-0.057, +0.120] | inconclusive |
+| 0.724 (IN and OUT pooled) | 44 | 0.912 | 0.878 | +0.035 [-0.051, +0.120] | inconclusive |
+| 0.93 | 20 | 0.940 | 0.842 | +0.098 [-0.038, +0.235] | inconclusive |
+
+Metric privacy at `z = 0.050` had collapsed rounds in 16 of 88 worlds (noise std counted as 0 for the noise-level attacker, as in v2 A2). Two runs stalled and were retrained.
+
 ## A6. Item 10: FEMNIST (`results/cia_v6/femnist/ESCALATION.md`, branch `feature/cia-v6-femnist`)
 
 Measured 1.5 min per round and about 76 min per run with two runs at once (about 38 min of GPU wall-clock per run), so 224 runs project to about 142 GPU-h (cap 30, stop 37.5). Stopped after about 0.7 GPU-h;
 no result. Options in the escalation: shrink the design (16 clients, 25 rounds), raise the cap, or drop the item.
+Owner decisions 5 and 6 (2026-12-11): the smaller design, unless the faster loader makes the full design affordable. Timing (2026-12-12, `STATE.md`): 505 s for two full-design runs in parallel, 252.5 s per run, 24.7 GPU-h for 352 runs: **full design chosen** (cap 80, stop 87.5); stage A started 2026-12-12 04:45.
 
 ## A7. Decisions, queue and cost
 
-Owner decisions are in `research/cia_roadmap_v6/ROADMAP.md` Section 10 (1: approval; 2: v1.1 items 1-10; 3: items 11-14; 4: item 15). GPU use in v6: set 3, item 6, item 9 (about 41 h), item 15 (about 8.4 h) and about 0.7 h of FEMNIST.
+Owner decisions are in `research/cia_roadmap_v6/ROADMAP.md` Section 10 (1: approval; 2: v1.1 items 1-10; 3: items 11-14; 4: item 15; 5: item 16 and a smaller FEMNIST; 6: full FEMNIST if affordable). GPU use in v6: set 3, item 6, item 9 (about 41 h), item 15 (about 8.4 h), item 16 (about 12.1 h) and FEMNIST (about 0.7 h before the stop, 0.14 h timing, stage A running).
 Not authorized and not run: a second data-dependent mechanism (adaptive clipping), a record-level harm, a larger-model or longer-training study, LSMA beyond L1. The remaining cost of the full attack-paper set is in
 `~/cia-laptop/v5/attack_paper_needs.md` (about 165-210 GPU-h).
 
