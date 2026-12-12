@@ -31,6 +31,8 @@ Agent L, CUDA laptop. Branch `feature/cia-v6-femnist` from master. Cap 30 GPU-h 
   Launched as `~/cia-laptop/v6/gpu_queue11.sh full` (Amendment 3's order and stops; the queue stops at 85.5 h of wall-clock, 87.5 less 2 h for the first attempt and the timing).
 - 2026-12-12 06:59: vanilla done (32 of 32, about 4.2 min per run). **Gate passed:** calibrated shadow-loss attacker 0.838 [0.804, 0.873] (at least 0.65), accuracy 0.563; D-1 label-matched surrogate 0.647 [0.590, 0.704], surrogate minus real -0.191 [-0.272, -0.110] (`analysis_gate.json`).
 - 2026-12-12 08:49: global DP 1x done (32 of 32); mean final accuracy 0.477, at least 0.40: the design transfers. Stage A continues.
+- 2026-12-12 17:53: stage A done (224 of 224 runs, no stall, about 13.1 h since 04:45). Fill-in rule on global DP's accuracy only (`analysis_fill.json`): 1x 0.477, 4x 0.063, 16x 0.043; 1x - 4x > 0.05 adds **2x**, 4x - 16x does not add 8x. Fill-in: global DP and metric privacy at 2x (64 runs, about 3.7 h).
+  Note before any attack score: Amendment 3's first target (global DP's 4x accuracy, 0.063) lies where both mechanisms' models are near chance; it is kept as fixed and reported with that caveat.
 
 ## Amendment 1 (2026-12-11, before any run of the revised design): the smaller FEMNIST design
 
