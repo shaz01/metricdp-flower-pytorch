@@ -18,8 +18,9 @@ from results.cia_v4.paper.build_tables import dprime, matched_metric
 from results.cia_v5.premise.analyze import summary as surrogate_summary
 
 HERE = Path(__file__).resolve().parent
-LEVELS = ("1x", "2x", "4x", "8x", "16x")
+LEVELS = ("0.5x", "1x", "2x", "4x", "8x", "16x")
 VALID, TRANSFERS, STEP, EQUIVALENCE = 0.65, 0.40, 0.05, 0.03
+METRIC_PRIVACY_ONLY = {"0.5x"}  # Amendment 4 (decision 7)
 
 
 def reproduce():
@@ -83,8 +84,10 @@ def full(root):
                 audit = load_audit(root, config=f"femnist-{mech}-{lv}")
                 out[key][lv] = level(audit)
                 points[mech].append(p3.scored(audit))
-    if set(out["global_dp"]) != set(out["metric_privacy"]):
-        raise SystemExit("the two mechanisms have different noise levels")
+    if not set(out["global_dp"]) <= set(out["metric_privacy"]):
+        raise SystemExit("a global DP level has no metric privacy counterpart")
+    if set(out["metric_privacy"]) - set(out["global_dp"]) - METRIC_PRIVACY_ONLY:
+        raise SystemExit("unexpected metric-privacy-only level")
     for t in targets({lv: v["accuracy"] for lv, v in out["global_dp"].items()}):
         d = matched_metric(points["mp"], points["gdp"], t, roc_auc, two_way=True)
         row = {"target": t, "metric_privacy_auc": d["mechanism"], "global_dp_auc": d["reference"],
