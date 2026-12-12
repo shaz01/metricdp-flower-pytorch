@@ -38,3 +38,9 @@ def test_in_accuracy_is_assigned_to_both_worlds():
     level["accuracy"][1::2] = 0.1
     assert abs(am.scored(level, 44).accuracy.mean() - 0.8) < 0.01
     assert am.scored(level, 44, pooled=True).accuracy.mean() < 0.5
+
+
+def test_collapsed_round_noise_is_zero():
+    from results.cia_v6.a7_matched.analyze_matched import round_noise
+    assert round_noise({"metric-dp-aggregation-collapsed": 1.0}, "metric-privacy") == 0.0
+    assert round_noise({"metric-dp-aggregation-collapsed": 0.0, "metric-dp-noise-stdv": 0.2}, "metric-privacy") == 0.2

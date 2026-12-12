@@ -38,6 +38,13 @@ PRIMARY = {"gdp": ("gdp-0.01", "gdp-0.024"), "mp": ("mp-0.024", "mp-0.05")}
 SECONDARY = {"gdp": ("gdp-0.01", "gdp-0.024"), "mp": ("mp-0.01", "mp-0.024")}
 
 
+def round_noise(metrics, privacy):
+    """The round's noise std; 0 in a collapsed round (v2 A2 owner amendment: nothing is released, the model is unchanged)."""
+    if metrics.get("metric-dp-aggregation-collapsed") == 1.0:
+        return 0.0
+    return metrics[fd.NOISE_KEY[privacy]]
+
+
 def load_level(name):
     """Arrays of every complete pair of one level: losses, clean losses, membership, IN and OUT accuracy, noise std."""
     ins, outs = {}, {}
@@ -59,7 +66,7 @@ def load_level(name):
             noisy.append([rows[r]["noisy_shadow_loss"] for r in p1.ROUNDS])
             clean.append([rows[r]["shadow_loss"] for r in p1.ROUNDS])
             metrics = json.loads((folder / f"{manifest['run_name']}.json").read_text())["train_metrics"]
-            noise.append(np.mean([metrics[str(r)][fd.NOISE_KEY[manifest["privacy"]]] for r in p1.ROUNDS]))
+            noise.append(np.mean([round_noise(metrics[str(r)], manifest["privacy"]) for r in p1.ROUNDS]))
             worlds.append((folder, manifest))
     accuracy, _ = p1.table13_accuracy(worlds)
     return {"noisy": np.array(noisy)[None], "clean": np.array(clean)[None], "noise": np.array(noise)[None],

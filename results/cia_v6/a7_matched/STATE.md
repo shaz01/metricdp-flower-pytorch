@@ -1,5 +1,5 @@
 Package: item 16, A-7 with a secret count at matched accuracy (CIA roadmap v6 Section 5 item 16; Section 10 decision 5, 2026-12-11)
-status: design written 2026-12-11 before any run; no run started
+status: done 2026-12-12 (232 worlds plus 6 pilot runs, about 12.1 GPU-h); reading: inconclusive
 gate (report only, copied verbatim from ROADMAP Section 5 item 16): **Reading, fixed before the runs**, on metric privacy minus global DP in calibrated AUC with its 97.5% interval: "metric privacy leaks more" if the interval lies above 0 and the estimate is at least 0.05; "equivalent" if the interval lies within +-0.05; otherwise "inconclusive". Whatever the result, the audit paper's title, abstract and Findings 1 and 3 must agree with it.
 cap: 12 GPU-h (stop and escalate above 15 GPU-h); order: first (before the revised FEMNIST)
 machine: laptop (one GPU); branch `feature/cia-v6-a7-matched` from `feature/cia-v6-a7-fixed-denominator` (item 15's code and runs); never merged by the agent
@@ -49,3 +49,9 @@ Two faults in the design above, both corrected:
 - **Pairs:** every level used in the primary comparison has the same **44 pairs** (0-43). New: metric privacy 0.050 pairs 0-43, and pairs 20-43 of global DP 0.01, global DP 0.024 and metric privacy 0.024: 116 pairs at 351 s (IN 207 s, OUT 144 s, measured) = 11.3 h, 11.7 with the pilot (cap 12). Metric privacy 0.01 stays at 20 pairs and is used
   only where the secondary target needs it (a 20-pair comparison, said so). Run in blocks (pairs 0-19, 20-31, 32-43) so an early stop leaves equal pairs.
 - **Power:** the half-width of the difference is about 0.17 x 1.14 x sqrt(20/44) = 0.13, so "equivalent" is not reachable unless the AUCs saturate; "leaks more" needs about +0.13 or more. "Inconclusive" is the likely outcome otherwise.
+
+## Amendment 2 (2026-12-12, after the runs, before any leakage number was read)
+
+The analysis stopped on rounds with no noise std: at `z = 0.05` metric privacy had **collapsed rounds** (every update of zero norm; the strategy skips aggregation and keeps the previous model) in 14 of 44 OUT worlds and 2 of 44 IN worlds,
+in rounds 16-20; no other level (and no item 15 run) has any. Following the owner's amendment in v2 A2 (`reports/cia_v2_a2_side_channel.md` Section 5), a collapsed round's noise std counts as 0 for the noise-level-only attacker. The loss attacker and the accuracy statistic are unaffected (losses and accuracy are recorded every round). Reported in the report.
+- 2026-12-12 04:35: all 232 worlds complete (one stalled world retrained by the gap pass). Analysis: primary +0.031 [-0.057, +0.120] at accuracy 0.690, "inconclusive"; report `reports/cia_v6_a7_matched.md`.
