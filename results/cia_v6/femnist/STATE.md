@@ -79,3 +79,4 @@ Decision 7 (ROADMAP Section 10, row 7) adds one level so that target (b) can be 
   If 0.318 is still outside metric privacy's curve (or any leave-one-out value is), (b) stays "not testable" and no further level is run without the owner.
 - **Analysis change:** `analyze.py` accepts levels that only metric privacy has (here 0.5x); every global DP level must still have a metric privacy counterpart.
 - **Papers:** the audit paper's title, abstract and Finding 1 must agree with the result, whatever it is (decision 7).
+- 2026-12-13 02:07-03:56 (Amendment 4): metric privacy 0.5x, 32 of 32, about 1.8 h; accuracy 0.467, AUC 0.700. Target (b) 0.318 is now bracketed: -0.003 [-0.016, +0.011], "equivalent within 0.03" (two-way [-0.024, +0.017]); target (a) unchanged. Report updated.
