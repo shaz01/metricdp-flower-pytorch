@@ -12,7 +12,10 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 SOURCES = ["reports/cia_v4_paper_tables.md", "results/cia_v4/sampling/WRITEUP.md",
            "research/cia_roadmap_v4/SUMMARY.md", "research/cia_roadmap_v4/RESULTS_HANDOFF.md",
-           "research/cia_roadmap_v4/ANALYSIS.md"]
+           "research/cia_roadmap_v4/ANALYSIS.md", "research/cia_roadmap_v2/REVIEW.md", "research/cia_roadmap_v5/RESULTS_HANDOFF.md",
+           "reports/cia_v5_s1_lsma_head.md", "reports/cia_v5_v1_release_policy.md",
+           "reports/cia_v5_v2_secret_submodels.md", "reports/cia_v5_a0_attackers.md",
+           "reports/cia_v3_p1_paper_setting.md"]
 V5_SOURCES = [("feature/cia-v5-dispersion-inflation", "reports/cia_v5_x1_dispersion_inflation.md"),
               ("feature/cia-v5-canary-audit", "reports/cia_v5_x2_canary_audit.md"),
               ("feature/cia-v5-lsma-cnn", "reports/cia_v5_s2_lsma_cnn.md"),
@@ -34,6 +37,14 @@ def main() -> int:
         text = local.read_text() if local.exists() else subprocess.check_output(
             ["git", "-C", str(ROOT), "show", f"origin/{branch}:{path}"], text=True)
         known |= numbers(text)
+    for branch, path in (("feature/cia-v6-attack", "reports/cia_v6_a1_attack.md"),
+                         ("feature/cia-v6-attack-r64", "reports/cia_v6_a1_r64.md"),
+                         ("feature/cia-v6-a7-fixed-denominator", "reports/cia_v6_a7_fixed_denominator.md"),
+                         ("feature/cia-v6-a7-matched", "reports/cia_v6_a7_matched.md"),
+                         ("feature/cia-v6-femnist", "reports/cia_v6_a1_femnist.md")):
+        r = subprocess.run(["git", "show", f"origin/{branch}:{path}"], cwd=ROOT, capture_output=True, text=True)
+        if r.returncode == 0:
+            known |= numbers(r.stdout)
     missing = sorted(numbers(paper) - known, key=float)
     print(f"{len(numbers(paper))} distinct decimals in PAPER.md; {len(missing)} not found in the sources")
     for m in missing:
