@@ -1,6 +1,6 @@
 # Metric Privacy Does Not Protect Clients Better Than Global DP: Auditing Client Inference in Federated Learning
 
-*Working title; the owner picks the final title. Changed on 2026-12-12 to agree with item 16 (Section 5): in the original 3-client setting the matched comparison is inconclusive, so "Equal Accuracy, Equal Leakage", the previous working title, claims more than that setting shows.*
+*Working title; the owner picks the final title. Changed on 2026-12-12 to agree with item 16 (Section 5): in the original 3-client setting the matched comparison is inconclusive, so "Equal Accuracy, Equal Leakage", the previous working title, claims more than that setting shows. Checked again on 2026-12-13 against FEMNIST with metric privacy at 0.5x (decision 7): it agrees.*
 
 *Draft 2 (roadmap v6, package W2, 2026-12-06): draft 1 of 2026-12-04 (roadmap v5, package W1; Section 8 added
 2026-12-05) with the claim map of Section 1, Figures 3-5 and the v5 defense results (Section 7, defenses). It is not
@@ -19,11 +19,12 @@ released global models whether a given client took part. Three claims:
 
 1. **At matched accuracy metric privacy is equivalent to global DP.** Randomized-inclusion audits with complementary
    replicate pairs, a calibrated likelihood-ratio attacker and a matched-accuracy statistic find differences within
-   +-0.03 AUC in the cells the design can resolve, on EuroSAT, CIFAR-10, a frozen-feature head and an 8-client federation.
+   +-0.03 AUC in the cells the design can resolve, on EuroSAT, CIFAR-10, a frozen-feature head, an 8-client federation
+   and FEMNIST with writers as clients (-0.003 [-0.016, +0.011] at accuracy 0.318).
    In the original paper's 3-client setting, with the participant count hidden, the comparison is inconclusive
    (+0.031 [-0.057, +0.120] at the paper's accuracy): neither equal nor greater leakage is shown there. No setting shows
-   metric privacy leaking less at a useful accuracy; on FEMNIST (writers as clients) the one testable target lies where
-   both mechanisms' models are near chance (accuracy 0.063), and there metric privacy is lower by -0.033 [-0.064, -0.002].
+   metric privacy leaking less at a useful accuracy; only at FEMNIST's near-chance target (accuracy 0.063) is metric
+   privacy lower, by -0.033 [-0.064, -0.002].
 2. **The original paper's 3-client setting is not evidence of protection, but it also leaks the participant count.**
    There a calibrated attacker identifies the target client under both mechanisms (calibrated AUC 0.973-1.000). The
    noise level in that setting reveals the number of participants (3 with the target, 2 without) under global DP as well
@@ -41,11 +42,11 @@ The details follow as findings.
   0.740);
 - on CIFAR-10;
 - on a frozen-feature head with a meaningful guarantee;
-- in an 8-client federation.
+- in an 8-client federation;
+- on FEMNIST by writer, with natural feature skew (-0.003 [-0.016, +0.011] at accuracy 0.318).
 
-On FEMNIST by writer (natural feature skew) equivalence is not shown: the useful-accuracy target is outside metric
-privacy's curve, and at the one testable target (accuracy 0.063, near chance) metric privacy is lower by
--0.033 [-0.064, -0.002] (two-way bootstrap [-0.061, +0.006]).
+At FEMNIST's second target, accuracy 0.063, both mechanisms' models are near chance; there metric privacy is lower by
+-0.033 [-0.064, -0.002] (two-way bootstrap [-0.061, +0.006]), which we do not read as protection.
 
 It is not resolved in the original paper's 3-client setting with the count hidden: +0.031 [-0.057, +0.120] at accuracy
 0.690, "inconclusive" by our pre-registered rule (Section 5). In no setting does metric privacy leak less at a useful accuracy.
@@ -92,7 +93,7 @@ model.
    - a matched statistic: the difference in attack AUC read off each mechanism's accuracy-leakage curve, with a pair
      jackknife interval;
    - a separability ratio `d'`, and true-positive rates at low false-positive rates.
-2. **The audit result (A-3).** Metric privacy is equivalent to global DP at matched accuracy across three learning
+2. **The audit result (A-3).** Metric privacy is equivalent to global DP at matched accuracy across four learning
    settings, an every-round attacker and a small federation (Section 4).
 3. **A re-examination of the original claim (A-7), with its count channel.** In the paper's own 3-client setting, a
    calibrated attacker identifies the target client under both mechanisms and the published statistic is a single draw of
@@ -110,7 +111,7 @@ model.
 
 | # | Claim | Evidence (setting, key number) | Section | Threat model |
 |---|---|---|---|---|
-| A-3 | At matched accuracy metric privacy leaks like global DP | EuroSAT, every round: +0.008 [-0.010, +0.027] at 0.740; CIFAR-10, frozen head, 8 clients agree; `d'` ratios 0.93-1.09 | 4 | passive |
+| A-3 | At matched accuracy metric privacy leaks like global DP | EuroSAT, every round: +0.008 [-0.010, +0.027] at 0.740; CIFAR-10, frozen head, 8 clients and FEMNIST (-0.003 [-0.016, +0.011] at 0.318) agree; `d'` ratios 0.93-1.09 | 4 | passive |
 | A-7 | The original paper's 3-client protection claim fails in its own setting | calibrated AUC 0.973-1.000 under both mechanisms; the paper's statistic is a single draw | 5 | passive |
 | A-7m | With the count hidden, the 3-client setting cannot decide between equal and more leakage at matched accuracy | +0.031 [-0.057, +0.120] at 0.690, inconclusive | 5 | passive |
 | A-4, Q7 | Metric privacy's noise level is readable in small federations; at 8 clients it adds nothing at matched accuracy | 8 clients, combined attacker +0.012 [-0.029, +0.053] at 0.614 | 6 | passive |
@@ -210,20 +211,21 @@ right.
 | Frozen head, 48 clients | standard | 0.714 | -0.005 [-0.015, +0.004] | 0.93 | yes |
 | Frozen head, 6 clients | standard | 0.619 | +0.007 [+0.002, +0.012] | 1.03 | yes |
 | Frozen head, 6 clients | standard | 0.807 | -0.013 [-0.017, -0.009] | 0.942 | yes |
+| FEMNIST by writer | standard, 11 checkpoints | 0.318 | -0.003 [-0.016, +0.011] | 0.98 | yes |
 | FEMNIST by writer | standard, 11 checkpoints | 0.063 | -0.033 [-0.064, -0.002] | 0.71 | no: metric privacy lower, near-chance models |
-| FEMNIST by writer | standard, 11 checkpoints | 0.318 | not testable (metric privacy's best accuracy 0.311) | | |
 
 *The FEMNIST rows (`reports/cia_v6_a1_femnist.md`; 48 writers, 32 candidates, `R = 32`, 50 rounds, the P3 design)
 have a valid attacker (vanilla 0.838 [0.804, 0.873]) but a narrow testable range: global DP's accuracy falls from 0.477
-at 1x to 0.063 at 4x, and metric privacy's from 0.311 to 0.049. The 0.063 cell compares barely trained models, and its
-two-way bootstrap interval [-0.061, +0.006] includes 0.*
+at 1x to 0.063 at 4x, and metric privacy's from 0.467 at 0.5x to 0.049 at 4x (metric privacy's 0.5x level was added so
+that the 0.318 target is bracketed). At 0.318 the two-way bootstrap interval [-0.024, +0.017] also lies inside +-0.03.
+The 0.063 cell compares barely trained models, and its two-way bootstrap interval [-0.061, +0.006] includes 0.*
 
 *The 6-client rows come from the v6 small-federation screen (256 complementary pairs, fixed denominator 6;
 `reports/cia_v6_a1_attack.md`, item 7): the pair-jackknife interval lies inside +-0.03, while the two-way bootstrap
 interval ([-0.019, +0.039] and [-0.042, +0.038]) does not, so the equivalence statement rests on the jackknife.*
 
 **Equivalence reading.** The 0.03 AUC margin is the margin the v2-v4 gates fixed in advance (roadmap v6, Section 5); we state it here as the margin of an equivalence test: two mechanisms are *equivalent* in a
-cell if the 97.5% interval of their difference lies inside +-0.03. Seven of the eleven cells are equivalent, and one is not testable. The
+cell if the 97.5% interval of their difference lies inside +-0.03. Eight of the eleven cells are equivalent. The
 0.660 cell under the standard attacker is inconclusive (its interval reaches +0.045), and the 0.660 every-round cell sits
 exactly at the edge (+0.015 [+0.000, +0.030]); both point towards metric privacy leaking slightly *more*, never less.
 No cell at a useful accuracy shows metric privacy better by more than the margin; the one cell that does is FEMNIST at
@@ -231,14 +233,15 @@ accuracy 0.063, with near-chance models. The 8-client cells (+0.012 [-0.029, +0.
 +0.000 [-0.039, +0.039]) are inconclusive, not equivalent.
 
 **Reading.**
-- In every testable cell metric privacy is within a few hundredths of global DP. Its `d'` ratio is 0.93-1.09.
+- In every testable cell at a useful accuracy metric privacy is within a few hundredths of global DP. Its `d'` ratio is
+  0.93-1.09 there (0.71 in the near-chance FEMNIST cell).
 - **Every round.** With every round observed, metric privacy matches global DP at 0.740. At 0.660 it is at most about
   0.03 AUC leakier, a difference at the edge of the design's resolution. Under the 11-checkpoint attacker there is no
   detectable difference at either target.
 - **Small federation.** In an 8-client federation the matched difference is +0.012 [-0.029, +0.053] and
   +0.000 [-0.039, +0.039] (Section 6).
 - **Uninformative cells.**
-  - CIFAR-10 at 0.319 is not testable, and neither is FEMNIST at 0.318.
+  - CIFAR-10 at 0.319 is not testable.
   - FEMNIST at 0.063: metric privacy lower by -0.033 [-0.064, -0.002], at an accuracy where neither mechanism's model is
     useful; we do not read it as protection.
   - On the frozen head with 480 clients, global DP is at chance (AUC 0.505 and 0.515). The one large point estimate
@@ -521,7 +524,7 @@ only if the sampling schedule is kept from every party the threat model includes
 
 Metric privacy's data-dependent noise does not buy client-level protection beyond global DP at equal accuracy. This
 holds:
-- in three learning settings;
+- in four learning settings, including natural feature skew (FEMNIST by writer);
 - against an attacker that watches every round;
 - in an 8-client federation, where its noise level is itself readable.
 
