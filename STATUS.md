@@ -1,7 +1,7 @@
 # Project Status
 
 **Branch:** `master`
-**Last updated:** 2026-12-13 (Agent L, CUDA laptop; v6 decisions 5-7: item 15 corrected, item 16 done (inconclusive), FEMNIST done; summary `~/cia-laptop/v6/OWNER_SUMMARY.md`; v5 merged 2026-12-06): **CIA roadmap v5 complete and merged into `master`** (all 12 v5 branches; suite 1,066 passed, 2 skipped; paper-draft checker 170 decimals, handoff checker 323 of 323). Nothing running. Entry point `research/cia_roadmap_v5/RESULTS_HANDOFF.md`.
+**Last updated:** 2026-12-13 (owner session, CUDA laptop): **CIA roadmap v6 complete and merged into `master`** (all v6 branches; full suite 1089 passed, 2 skipped); results in `research/cia_roadmap_v6/RESULTS_HANDOFF.md`. Earlier: 2026-12-13 (Agent L, CUDA laptop; v6 decisions 5-7: item 15 corrected, item 16 done (inconclusive), FEMNIST done; summary `~/cia-laptop/v6/OWNER_SUMMARY.md`; v5 merged 2026-12-06): **CIA roadmap v5 complete and merged into `master`** (all 12 v5 branches; suite 1,066 passed, 2 skipped; paper-draft checker 170 decimals, handoff checker 323 of 323). Nothing running. Entry point `research/cia_roadmap_v5/RESULTS_HANDOFF.md`.
 (`research/cia_review_2026-10/SYNTHESIS.md`) merged into `master`; the owner is choosing new directions from the
 synthesis. 2026-10-15: WP0-WP2 merged, D1 stopped. 2026-10-10: CIA literature review and agent roadmap added
 (`HANDOFF.md`, `research/cia_review_2026-10/`)
@@ -294,6 +294,8 @@ found during the redo). After that, Phase 2 (mechanism redesign) is the next maj
 | Machine | Job | Branch | Log |
 |---|---|---|---|
 | CUDA laptop (GPU) | idle: all authorized v6 work is done (decision 7's FEMNIST 0.5x level finished 2026-12-13 03:56) | none | none |
+
+**Merged (2026-12-13, owner session):** all v6 branches are in `master` (full suite 1089 passed, 2 skipped); the note below is the pre-merge check.
 
 **Merge check (2026-12-12, Agent L, no merge into `master`):** the six unmerged v6 branches (`feature/cia-v6-attack`, `feature/cia-v6-a7-matched`, `feature/cia-v6-femnist`, `docs/cia-paper-finish`, `docs/cia-attack-paper-draft`, `docs/cia-v6-handoff`) merge into `master` without conflict and the full suite passes on the result (1089 passed, 2 skipped). `feature/cia-v6-attack` first conflicted with `master` in `results/cia_v3/infra/paper_runner.py` (its inflation options against item 15's noise denominator); `master` was merged into that branch and the conflict resolved there (both kept, default off).
 
