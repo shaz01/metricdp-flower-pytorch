@@ -367,40 +367,14 @@ inference only where it removes the model.
 
 The original paper evaluates client inference on Alzheimer MRI with 3 clients (target client 3), 20 rounds, and a
 statistic computed from one IN/OUT pair. We replay that setting with independent randomness in every world, 20 pairs per
-configuration and the calibrated attacker (Figure~\ref{fig:a7} and Table~\ref{tab:a7}).
+configuration and the calibrated attacker.
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=0.72\linewidth]{figures/a7_three_client.pdf}
-\caption{The original 3-client setting with the participant count readable (Table~\ref{tab:a7}): calibrated AUC with its
-95\% interval beside the paper's statistic (median and 5th--95th percentile over 20 pairs).}\label{fig:a7}
-\end{figure}
-
-\begin{table}[t]
-\centering\small
-\caption{The original 3-client setting with a calibrated attacker (95\% intervals, pair bootstrap clipped to $[0,1]$).}\label{tab:a7}
-\begin{tabular}{@{}lrlr@{}}
-\toprule
-Configuration & AUC & Interval & Paper's statistic (median) \\
-\midrule
-no DP & 0.638 & \ci{0.488}{0.795} & 0.749 \\
-global DP, $z=0.01$ & 1.000 & \ci{1.000}{1.000} & 0.853 \\
-metric privacy, $z=0.01$ & 1.000 & \ci{1.000}{1.000} & 0.888 \\
-global DP, $z=0.024$ & 0.973 & \ci{0.930}{1.000} & 0.498 \\
-metric privacy, $z=0.024$ & 0.985 & \ci{0.955}{1.000} & 0.813 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\paragraph{Why DP raises the AUC here.} The shadow sample is the original paper's: 10\% of the target's records with
-20\% pixel noise. Without DP the calibrated attacker reaches only 0.638 on it, while the same attacker with clean shadow
-records reaches 1.000. With DP the IN world's loss on the noisy shadow sample moves away from the OUT world's in a
-consistent direction (at $z=0.024$ it is higher in 19 of 20 pairs), which the calibrated attacker learns from its
-reference trajectories; so DP does not create the leak, it changes how visible it is through this shadow sample.
-
-\paragraph{The paper's statistic.} It can fall near or below 0.5 while the calibrated attacker succeeds (global DP at
-$z=0.024$: 0.498 against 0.973). An AUC below 0.5 from a high-variance statistic computed from one pair is not evidence of
-protection.
+Without DP the calibrated attacker reaches 0.638 on the paper's shadow sample; with DP it identifies the target under
+both mechanisms (AUC 0.973--1.000; Figure~\ref{fig:a7} and Table~\ref{tab:a7} in Appendix~\ref{app:threeclient}). DP does
+not create this leak: with clean shadow records the attacker reaches 1.000 without DP, and DP changes how visible the
+leak is through the paper's noisy shadow sample. The paper's own statistic, computed from one pair, can fall near or below
+0.5 while the calibrated attacker succeeds (global DP at $z=0.024$: 0.498 against 0.973), so a value below 0.5 is not
+evidence of protection.
 
 \paragraph{The participant-count channel.} In this setting the noise standard deviation is $zC/(n_t d_t)$ with $n_t$ the
 number of participants: 3 in the IN worlds and 2 in the OUT worlds. A noise-level-only attacker therefore separates IN
@@ -931,6 +905,41 @@ each view, metric privacy minus global DP lies between $-0.014$ and $+0.015$, wi
 0.001; at 0.660 the restricted views are inconclusive. Hiding intermediate models needs a mechanism such as trusted
 execution. On the frozen head (the CNN runs did not log per-class losses), a class-resolved loss attacker equals the
 standard one on both mechanisms.
+
+\section{The original 3-client setting in detail}\label{app:threeclient}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.72\linewidth]{figures/a7_three_client.pdf}
+\caption{The original 3-client setting with the participant count readable (Table~\ref{tab:a7}): calibrated AUC with its
+95\% interval beside the paper's statistic (median and 5th--95th percentile over 20 pairs).}\label{fig:a7}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\caption{The original 3-client setting with a calibrated attacker (95\% intervals, pair bootstrap clipped to $[0,1]$).}\label{tab:a7}
+\begin{tabular}{@{}lrlr@{}}
+\toprule
+Configuration & AUC & Interval & Paper's statistic (median) \\
+\midrule
+no DP & 0.638 & \ci{0.488}{0.795} & 0.749 \\
+global DP, $z=0.01$ & 1.000 & \ci{1.000}{1.000} & 0.853 \\
+metric privacy, $z=0.01$ & 1.000 & \ci{1.000}{1.000} & 0.888 \\
+global DP, $z=0.024$ & 0.973 & \ci{0.930}{1.000} & 0.498 \\
+metric privacy, $z=0.024$ & 0.985 & \ci{0.955}{1.000} & 0.813 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Why DP raises the AUC here.} The shadow sample is the original paper's: 10\% of the target's records with
+20\% pixel noise. Without DP the calibrated attacker reaches only 0.638 on it, while the same attacker with clean shadow
+records reaches 1.000. With DP the IN world's loss on the noisy shadow sample moves away from the OUT world's in a
+consistent direction (at $z=0.024$ it is higher in 19 of 20 pairs), which the calibrated attacker learns from its
+reference trajectories; so DP does not create the leak, it changes how visible it is through this shadow sample.
+
+\paragraph{The paper's statistic.} It can fall near or below 0.5 while the calibrated attacker succeeds (global DP at
+$z=0.024$: 0.498 against 0.973). An AUC below 0.5 from a high-variance statistic computed from one pair is not evidence of
+protection.
 
 \section{Dose-response, federation size and the original setting}\label{app:dose}
 
