@@ -307,19 +307,49 @@ jackknife interval \ci{-0.137}{+0.615} that spans everything, while its two-way 
 the pair jackknife is our decision interval, so the cell gives no verdict, and we report it as a point where metric
 privacy may leak more.
 
-\paragraph{Why: a Gaussian reading.} Model one round's release as the clean aggregate plus Gaussian noise of standard
-deviation $\sigma_t$, and a client as shifting the clean aggregate by at most its clipped contribution $\Delta$, the same
-for both mechanisms. The optimal test between the two worlds then has separability $d'_t=\Delta/\sigma_t$ per round, and
-rounds add: $d'^2=\sum_t \Delta^2/\sigma_t^2$. Accuracy, to first order, falls with the total noise energy
-$\sum_t\sigma_t^2$. For a fixed noise energy, $\sum_t 1/\sigma_t^2$ is smallest when every $\sigma_t$ is equal
-(Cauchy--Schwarz: $\sum_t 1/\sigma_t^2 \ge T^2/\sum_t\sigma_t^2$). So a noise level that varies with the data, as metric
-privacy's does, can only match or exceed the leakage of constant noise at equal noise energy; if the noise level is the
-\emph{only} difference, the matched difference is non-negative, and zero when the level barely varies. The data are
-close to this: metric privacy's $d'$ ratio against global DP is 0.93--1.09 at every useful accuracy, and the one useful cell
-with an interval below 0 (6 clients at 0.807, $-0.013$) lies well inside the margin. The argument assumes that accuracy
-depends on the noise only through its energy, that $\Delta$ is the same in both mechanisms, and that the attacker uses the
-optimal test. It says nothing about mechanisms that change $\Delta$ or the noise's direction, which is why the defenses of
-Section~\ref{sec:defenses} are tested empirically.
+\paragraph{Why: a Gaussian model.} The following idealization explains why equal accuracy should give equal leakage
+and why any gap should favour global DP.
+
+\begin{proposition}\label{prop:equal}
+Consider $T$ rounds. Round $t$ releases $Y_t=a_t+b\,\delta_t+\sigma_t\xi_t$, where $b\in\{0,1\}$ says whether the
+target client takes part, $\xi_1,\dots,\xi_T$ are independent standard Gaussian vectors, and $a_t$, $\delta_t$ and
+$\sigma_t>0$ are known to the attacker. Assume (A1) $\sigma_t$ does not depend on $b$; (A2) the client's contribution has
+$\|\delta_t\|_2=\Delta$ in every round, the same under both mechanisms; (A3) accuracy depends on the noise only through
+its energy $E=\sum_t\sigma_t^2$ and decreases in it. Then:
+(i) the most powerful test of $b=1$ against $b=0$ has, at every false-positive rate $\alpha$, true-positive rate
+$\Phi(d'-\Phi^{-1}(1-\alpha))$ and AUC $\Phi(d'/\sqrt2)$, with $d'^2=\Delta^2\sum_t\sigma_t^{-2}$;
+(ii) at equal energy, and so by (A3) at equal accuracy, a schedule $(\sigma_t)$ gives a $d'$ at least that of the constant
+schedule $\sigma_t^2=E/T$, with equality only if $\sigma_t$ is constant, and
+\[
+\frac{d'^2(\sigma)}{d'^2(\text{const})}=\Big(\frac1T\sum_t\sigma_t^2\Big)\Big(\frac1T\sum_t\sigma_t^{-2}\Big)
+=1+\frac{\operatorname{Var}_t(\sigma_t^2)}{\big(\frac1T\sum_t\sigma_t^2\big)^2}+O(\kappa^3),
+\]
+where $\kappa$ is the largest relative deviation of $\sigma_t^2$ from its mean.
+\end{proposition}
+
+\begin{proof}
+(i) The rounds are independent, so the log-likelihood ratio is
+$L=\sum_t\delta_t^\top(Y_t-a_t-\delta_t/2)/\sigma_t^2$, which is Gaussian with variance $d'^2$ and mean $+d'^2/2$ if $b=1$
+and $-d'^2/2$ if $b=0$. By the Neyman--Pearson lemma the test that thresholds $L$ is most powerful at every level; a
+threshold with false-positive rate $\alpha$ gives true-positive rate $\Phi(d'-\Phi^{-1}(1-\alpha))$, and the AUC of two
+Gaussians with equal variance whose means differ by $d'$ standard deviations is $\Phi(d'/\sqrt2)$.
+(ii) By Cauchy--Schwarz, $T^2=(\sum_t\sigma_t\cdot\sigma_t^{-1})^2\le\sum_t\sigma_t^2\sum_t\sigma_t^{-2}$, with
+equality only if $\sigma_t$ is constant; so $\sum_t\sigma_t^{-2}\ge T^2/E=\sum_t(E/T)^{-1}$. For the expansion write
+$\sigma_t^2=\bar s(1+\varepsilon_t)$ with $\bar s=E/T$, so $\sum_t\varepsilon_t=0$ and $|\varepsilon_t|\le\kappa$; then
+$\frac1T\sum_t(1+\varepsilon_t)^{-1}=1+\frac1T\sum_t\varepsilon_t^2+O(\kappa^3)$, and
+$\frac1T\sum_t\varepsilon_t^2=\operatorname{Var}_t(\sigma_t^2)/\bar s^2$.
+\end{proof}
+
+So a noise level that varies over rounds, as metric privacy's does, can only match or exceed the leakage of constant
+noise at equal accuracy, and the excess is second order in the spread of the noise variance: in this model metric
+privacy cannot leak less than global DP at equal accuracy, and leaks about the same when $d_t$ varies little. The data
+are close to this: metric privacy's $d'$ ratio against global DP is 0.93--1.09 at every useful accuracy, and the one useful
+cell with an interval below 0 (6 clients at 0.807, $-0.013$) lies well inside the margin. The assumptions are strong.
+(A1) fails when $d_t$ itself depends on whether the target takes part; that is the side channel of
+Section~\ref{sec:a4}, which adds to the attacker's information. (A2) fails for mechanisms that change the client's
+contribution or the noise's direction, which is why the defenses of Section~\ref{sec:defenses} are tested empirically.
+(A3) is a first-order description of accuracy, and real attackers do not know $a_t$ and use a learned test, so the
+proposition explains the direction of the result; it does not replace the measurements.
 
 \paragraph{Global DP's own frontier.} On EuroSAT, from 1x to 8x noise the attack AUC falls by about 0.05 while accuracy
 falls from 0.786 to 0.543, and at 16x the AUC is still 0.593 at accuracy 0.199. On this design global DP removes client
