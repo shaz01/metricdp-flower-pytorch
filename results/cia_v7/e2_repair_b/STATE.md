@@ -82,3 +82,6 @@ they are; inconclusive cells are reported as inconclusive. Report: `reports/cia_
 - 2026-12-14 14:32: reproduction check PASS (pmed-mu2 r0 and pmedinf-mu2 r0 rerun into a scratch directory, within
   1e-6 of the committed files). Pilot pmed-mu1.5 r0-7, 8 workers: elapsed 29 s, mean 27.1 s per run; projection for 192
   runs 0.19 h, under 14 h, so all three levels (1.5, 6, 8) run. CPU hours used 0.0123 of 15.
+- 2026-12-14 14:34: main runs done (192 runs, 0 failures; 0.0331 CPU hours in all). Analysis: reproduction check exact;
+  all four primary cells inconclusive (intervals about 0.1 wide); `pmedinf - pmed` equivalent at both targets;
+  `pmed - mp` inconclusive. Report `reports/cia_v7_e2_repair_b.md`. E2 closed.
