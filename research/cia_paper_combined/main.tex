@@ -249,6 +249,15 @@ Alzheimer MRI & 3 clients & the original paper's CNN & 20 rounds & original sett
 
 \begin{figure}[t]
 \centering
+\includegraphics[width=0.6\linewidth]{figures/summary_matched.pdf}
+\caption{Metric privacy minus global DP at matched accuracy, per setting and target accuracy (standard attacker; the
+rows of Table~\ref{tab:a3} without the every-round attacker). Bars: pair jackknife at 97.5\%; shaded: the $\pm0.03$
+equivalence margin. Every interval at a useful accuracy lies inside the margin or reaches past it only towards
+metric privacy leaking more; FEMNIST at 0.063 is near chance.}\label{fig:summary}
+\end{figure}
+
+\begin{figure}[t]
+\centering
 \includegraphics[width=0.95\linewidth]{figures/a3_every_round.pdf}
 \caption{EuroSAT attack AUC against mean final accuracy for both mechanisms, with the standard 11-checkpoint attacker
 (left) and the every-round attacker (right), on the run set used for the every-round analysis ($R=32$). Bars: pair
@@ -282,7 +291,7 @@ FEMNIST by writer & standard & 0.063 & $-0.033$ \ci{-0.064}{-0.002} & $-0.017$ \
 \end{tabular}}
 \end{table}
 
-\paragraph{Equivalence.} Eight of the eleven cells in Table~\ref{tab:a3} are equivalent. The 0.660 cell under the standard
+\paragraph{Equivalence.} Eight of the eleven cells in Table~\ref{tab:a3} are equivalent (Figure~\ref{fig:summary}). The 0.660 cell under the standard
 attacker is inconclusive (its interval reaches $+0.045$). With every round observed, metric privacy is at most about
 0.03 AUC leakier at 0.660 ($+0.015$ \ci{+0.000}{+0.030}): the interval's ends are $+0.0003$ and $+0.0303$, so by our rule
 the cell is ``different'', by less than 0.001 at each end, a difference at the edge of the design's resolution; the

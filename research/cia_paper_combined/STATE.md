@@ -17,7 +17,7 @@ Plan: `STRENGTHENING.md`. Branch for paper edits: `docs/cia-paper-supervisor`. E
 | E2 repair (b) at matched accuracy (cap 15) | done (reduced design: head only) | 192 CPU runs, 0.033 CPU-h; primary cells inconclusive, attack effect on median equivalent to 0; reports/cia_v7_e2_repair_b.md; branch feature/cia-v7-e2-repair-b |
 | E3 per-client exclusion filter (cap 8, CPU) | pre-registered (b4fcf0ac5), code ae8cc2337 (repro exact), pilot 2.77 h projected: full design | |
 | E4 second EuroSAT partition (cap 20) | pre-registered (343f73d22; layout seed 43, R = 16); code being written | |
-| P7 restructure | part 1 done (moves); summary figure next | after tier 2 |
+| P7 restructure | moves and summary figure done (main text ends p. 17); E-results added as they come | after tier 2 |
 | Final Gemini reading, OWNER_SUMMARY | not started | |
 
 ## GPU-hours used (laptop GPU)
@@ -57,3 +57,4 @@ Plan: `STRENGTHENING.md`. Branch for paper edits: `docs/cia-paper-supervisor`. E
   keeps short summaries with pointers. Main text now ends on page 16 (was 19). No result dropped.
 - 2026-12-14: check_numbers.py now also strips `p{<n>cm}` column widths (layout, like `width=`). The P6 table's widths
   2.9 and 6.2 were matched as decimals; the P6 commit's check had run before the column change. Control still exits 1.
+- 2026-12-14: P7 summary figure (`make_summary_figure.py`, values read from the committed JSONs and asserted against Table tab:a3; 9 rows) added to Section 4.
