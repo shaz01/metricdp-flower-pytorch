@@ -100,3 +100,7 @@ Section "Stealth and the outlier filter" replaces "Excluding only the flagged cl
   Order: mu 2 (n 12, 24, 48), then mu 8 (n 6, 12, 24, 48). It runs with 10 workers, starting after E1's GPU pilot, so as
   not to disturb E1's timing measurement (projection at 10 workers about 3.9 h, within the cap).
 - 2026-12-14 15:07: main launched with 8 workers (instead of 10) to leave CPU for E1 on the GPU; order mu 2 then mu 8.
+- 2026-12-14 16:03: main done, 10,752 runs, 0 failures, 0.52 CPU-h. Analysis (`analysis.json`): reproduction check passes in
+  all 7 cells. Q1: the filter stops lambda = 10 at n >= 12 (both levels), not at n = 6. Q2: the sub-threshold attacker is never
+  excluded and leaks more at mu 2 in all three cells (+0.082, +0.126, +0.138). CNN follow-up trigger met: listed as an open
+  owner decision, not run (as pre-registered). Report `reports/cia_v7_e3_exclusion.md`.
