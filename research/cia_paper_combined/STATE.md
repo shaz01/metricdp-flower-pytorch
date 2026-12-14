@@ -13,10 +13,10 @@ Plan: `STRENGTHENING.md`. Branch for paper edits: `docs/cia-paper-supervisor`. E
 | P4 Gaussian equal-leakage proposition | done 2026-12-14 | Proposition `prop:equal` + proof in Section 4 (assumptions A1-A3; exact ratio and second-order expansion) |
 | P5 read Zheng 2023, Aerni 2024, Andrew 2023 | done 2026-12-14 | Zheng is record-level (corrected); Aerni "propose"; Andrew: our audit is a variant; bib fixed |
 | P6 formal mu/epsilon table | done | reports/cia_v7_p6_formal_privacy.md (148 rows, 77 with a formal number; cross-check reproduces Appendix A); appendix Table tab:formal; subsampled CNN rows z<0.2 not computed (PLD infeasible), marked |
-| E1 3-client count hidden, ~140 pairs (cap 15 GPU-h) | pre-registered (967b89bb0), code e212df24d; repro+pilots running | |
+| E1 3-client count hidden, ~140 pairs (cap 15 GPU-h) | repro PASS; pilot: 84 pairs projected 13.93 GPU-h (3dc528d5e); main running | |
 | E2 repair (b) at matched accuracy (cap 15) | done (reduced design: head only) | 192 CPU runs, 0.033 CPU-h; primary cells inconclusive, attack effect on median equivalent to 0; reports/cia_v7_e2_repair_b.md; branch feature/cia-v7-e2-repair-b |
 | E3 per-client exclusion filter (cap 8, CPU) | pre-registered (b4fcf0ac5), code ae8cc2337 (repro exact), pilot 2.77 h projected: full design | |
-| E4 second EuroSAT partition (cap 20) | pre-registered (343f73d22; layout seed 43, R = 16); code being written | |
+| E4 second EuroSAT partition (cap 20) | pre-registered (343f73d22); code 6d2fa71c7; design revised before any run to R = 32, target 0.740 (R = 16 could not reach equivalence) | |
 | P7 restructure | moves and summary figure done (main text ends p. 17); E-results added as they come | after tier 2 |
 | Final Gemini reading, OWNER_SUMMARY | not started | |
 
@@ -24,16 +24,16 @@ Plan: `STRENGTHENING.md`. Branch for paper edits: `docs/cia-paper-supervisor`. E
 
 | Experiment | Pilot | Main | Total | Cap |
 |---|---|---|---|---|
-| E1 | 0 | 0 | 0 | 15 |
+| E1 | 0.80 | running | | 15 |
 | E2 | 0 (CPU 0.003) | 0 (CPU 0.033) | 0 | 15 |
 | E3 | 0 (CPU 0.004) | | 0 | 8 (CPU) |
 | E4 | 0 | 0 | 0 | 20 |
 
 ## Running now
 
-- GPU: E1 pilot1 (pair 44, sequential) then pilot2 (pair 45, 2 concurrent), via `~/cia-laptop/v7/e1_chain_pilot.sh`; log `~/cia-laptop/v7/logs/e1_queue.log`.
-- CPU: E3 main waits for E1's pilots to end (so as not to disturb E1's timing), then `e3_queue.sh main 2 12 24 48` and `main 8 6 12 24 48` with 10 workers.
-- E4: runner flag, queue and analysis being written (CPU only); its GPU runs start after E1.
+- GPU: E1 main, pairs 46-83 (blocks of 8 from 44), two worlds at a time, since 2026-12-14 15:07; projected total 13.93 GPU-h. Log `~/cia-laptop/v7/logs/e1_queue.log`.
+- CPU: E3 main, mu 2 (n 12, 24, 48) then mu 8 (n 6, 12, 24, 48), 8 workers, since 15:07. Log `~/cia-laptop/v7/logs/e3_queue.log`.
+- Queued: E4 (GPU, after E1): repro, pilot, then main per its revised design (R = 32, target 0.740).
 
 ## Decisions and log
 
@@ -58,3 +58,4 @@ Plan: `STRENGTHENING.md`. Branch for paper edits: `docs/cia-paper-supervisor`. E
 - 2026-12-14: check_numbers.py now also strips `p{<n>cm}` column widths (layout, like `width=`). The P6 table's widths
   2.9 and 6.2 were matched as decimals; the P6 commit's check had run before the column change. Control still exits 1.
 - 2026-12-14: P7 summary figure (`make_summary_figure.py`, values read from the committed JSONs and asserted against Table tab:a3; 9 rows) added to Section 4.
+- 2026-12-14 15:07: E1 main and E3 main launched. E3 uses 8 workers (not 10 as its log said) to leave CPU for E1.
