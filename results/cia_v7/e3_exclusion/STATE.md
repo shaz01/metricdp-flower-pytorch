@@ -99,3 +99,4 @@ Section "Stealth and the outlier filter" replaces "Excluding only the flagged cl
   failures; projection 2.77 h (elapsed x 10752 / 14) < 7.5 h, so the full design runs (all 7 cells, 512 replicates).
   Order: mu 2 (n 12, 24, 48), then mu 8 (n 6, 12, 24, 48). It runs with 10 workers, starting after E1's GPU pilot, so as
   not to disturb E1's timing measurement (projection at 10 workers about 3.9 h, within the cap).
+- 2026-12-14 15:07: main launched with 8 workers (instead of 10) to leave CPU for E1 on the GPU; order mu 2 then mu 8.
