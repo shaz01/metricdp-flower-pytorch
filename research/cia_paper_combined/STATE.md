@@ -15,7 +15,7 @@ Plan: `STRENGTHENING.md`. Branch for paper edits: `docs/cia-paper-supervisor`. E
 | P6 formal mu/epsilon table | done | reports/cia_v7_p6_formal_privacy.md (148 rows, 77 with a formal number; cross-check reproduces Appendix A); appendix Table tab:formal; subsampled CNN rows z<0.2 not computed (PLD infeasible), marked |
 | E1 3-client count hidden, ~140 pairs (cap 15 GPU-h) | repro PASS; pilot: 84 pairs projected 13.93 GPU-h (3dc528d5e); main running | |
 | E2 repair (b) at matched accuracy (cap 15) | done (reduced design: head only) | 192 CPU runs, 0.033 CPU-h; primary cells inconclusive, attack effect on median equivalent to 0; reports/cia_v7_e2_repair_b.md; branch feature/cia-v7-e2-repair-b |
-| E3 per-client exclusion filter (cap 8, CPU) | pre-registered (b4fcf0ac5), code ae8cc2337 (repro exact), pilot 2.77 h projected: full design | |
+| E3 per-client exclusion filter (cap 8, CPU) | done (9503d055c on its branch): stops lambda 10 at n >= 12, not n = 6; sub-threshold oracle leaks more at mu 2 (+0.082 to +0.138); paper Sec. stealth + App. E + Limitations updated; CNN follow-up = open owner decision | |
 | E4 second EuroSAT partition (cap 20) | pre-registered (343f73d22); code 6d2fa71c7; design revised before any run to R = 32, target 0.740 (R = 16 could not reach equivalence) | |
 | P7 restructure | moves and summary figure done (main text ends p. 17); E-results added as they come | after tier 2 |
 | Final Gemini reading, OWNER_SUMMARY | not started | |
@@ -26,13 +26,12 @@ Plan: `STRENGTHENING.md`. Branch for paper edits: `docs/cia-paper-supervisor`. E
 |---|---|---|---|---|
 | E1 | 0.80 | running | | 15 |
 | E2 | 0 (CPU 0.003) | 0 (CPU 0.033) | 0 | 15 |
-| E3 | 0 (CPU 0.004) | | 0 | 8 (CPU) |
+| E3 | 0 (CPU 0.004) | 0 (CPU 0.52) | 0 | 8 (CPU) |
 | E4 | 0 | 0 | 0 | 20 |
 
 ## Running now
 
 - GPU: E1 main, pairs 46-83 (blocks of 8 from 44), two worlds at a time, since 2026-12-14 15:07; projected total 13.93 GPU-h. Log `~/cia-laptop/v7/logs/e1_queue.log`.
-- CPU: E3 main, mu 2 (n 12, 24, 48) then mu 8 (n 6, 12, 24, 48), 8 workers, since 15:07. Log `~/cia-laptop/v7/logs/e3_queue.log`.
 - Queued: E4 (GPU, after E1): repro, pilot, then main per its revised design (R = 32, target 0.740).
 
 ## Decisions and log
@@ -59,3 +58,4 @@ Plan: `STRENGTHENING.md`. Branch for paper edits: `docs/cia-paper-supervisor`. E
   2.9 and 6.2 were matched as decimals; the P6 commit's check had run before the column change. Control still exits 1.
 - 2026-12-14: P7 summary figure (`make_summary_figure.py`, values read from the committed JSONs and asserted against Table tab:a3; 9 rows) added to Section 4.
 - 2026-12-14 15:07: E1 main and E3 main launched. E3 uses 8 workers (not 10 as its log said) to leave CPU for E1.
+- 2026-12-14 16:03: E3 done (0.52 CPU-h, 0 failures). Report `reports/cia_v7_e3_exclusion.md` added to SOURCES; paper updated (main-text stealth summary, Appendix E paragraph "Excluding only the flagged client", Limitations). Number check 411 decimals, 0 missing, 31 sources; control rc 1; latexmk rc 0 (26 pages).

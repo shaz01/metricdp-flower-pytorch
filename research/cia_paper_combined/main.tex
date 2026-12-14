@@ -649,7 +649,10 @@ EuroSAT) roughly halves the noise and mostly buys accuracy; its leakage gain is 
 \ci{+0.003}{+0.045} over the unattacked twin) and not detectable at 4x. A server-side filter that rejects a round when
 $d_t$ exceeds $k$ times the median pairwise distance detects $\lambda=10$ in every round on EuroSAT, but on the head it
 rejects every round, so one participant can deny service; a filter that rejects the whole round does not repair the
-calibration.
+calibration. A filter that excludes only the flagged client stops $\lambda=10$ on the head at $n\ge12$, with no rejected
+round and no measurable cost, but not at $n=6$. An oracle attacker held just under its threshold is never excluded, still
+cuts the noise to 0.537--0.551 of its unattacked level at $\mu=2$, and leaks more than unattacked metric privacy by
+$+0.082$ to $+0.138$ AUC there (Appendix~\ref{sec:stealth}).
 
 \subsection{Repairs}
 
@@ -742,7 +745,8 @@ interval misses the margin by less than 0.001.
 impossibility results.
 \item \emph{The attack.} One CNN and one head; the attacker estimates the honest distance as $\sqrt2\,s$ rather than
 observing it; the ``removed'' rule is unresolved on EuroSAT; the repairs were run at fixed noise multipliers, not
-re-tuned to matched accuracy; per-client exclusion, adaptive clipping and record-level harms are not tested.
+re-tuned to matched accuracy; per-client exclusion was tested on the head only, at one threshold; adaptive clipping
+and record-level harms are not tested.
 \end{itemize}
 
 \section{Conclusion}
@@ -974,8 +978,22 @@ head at $n=12,24,48$ it rejects every round: the attack is stopped, and so is tr
 head's 0.713), so one participant can deny service. In a 6-client federation it is blind in replicates where only 2--4 of the clients take
 part, because the attacker's distances are then half or more of all pairs (no round rejected), and it rejects every round
 when 5 take part. A filter that rejects the whole round therefore turns a strong attack into a weak one or
-into denial of service; it does not repair the calibration. Excluding only the flagged client, as robust aggregation
-does \citep{Blanchard2017Byzantine}, avoids the denial of service but was not tested, and it still leaves the calibration
-open to colluders and to attacks below the threshold.
+into denial of service; it does not repair the calibration.
+
+\paragraph{Excluding only the flagged client.} Robust aggregation excludes only the flagged client
+\citep{Blanchard2017Byzantine}. We tested this on the head in a pre-registered run (512 replicates per arm, paired with
+the committed runs): each round, a client whose median distance to the other submitted models exceeds 3 times the median
+pairwise distance is excluded, $d_t$ is recomputed over the kept clients, and they are aggregated as before. At
+$n=12,24,48$, at both $\mu=8$ and $\mu=2$, it excludes the $\lambda=10$ attacker in every round and rejects no round. The
+noise returns to 0.993--1.010 of its unattacked level, and at $\mu=2$ the attacker's AUC is equivalent to unattacked
+metric privacy ($-0.001$ \ci{-0.005}{+0.003} to $+0.002$ \ci{+0.000}{+0.003}). Without an attacker it costs nothing
+measurable (AUC within 0.001, mean accuracy within 0.0001); an honest client is excluded in at most 2.6\% of rounds
+($\mu=8$, $n=48$). In the 6-client federation it excludes the attacker in only 15.2\% of rounds, and the noise stays at
+0.233 of its level. An oracle attacker that knows the honest models and sets $\lambda_t$ each round to sit just under
+this filter's threshold is never excluded. It cuts the noise to 0.537--0.551 of its level at $\mu=2$, and the AUC rises
+from 0.794, 0.711 and 0.674 to 0.876, 0.837 and 0.813 at $n=12,24,48$ ($+0.082$ \ci{+0.073}{+0.091} to $+0.138$
+\ci{+0.129}{+0.148}); with no filter the $\lambda=10$ attacker reaches 0.954--0.988. Per-client exclusion therefore
+narrows the attack without repairing the calibration. It was tested on the head only and at one threshold; the oracle
+attacker bounds what staying under this threshold allows, and the CNN was not run.
 
 \end{document}
