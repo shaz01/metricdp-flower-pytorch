@@ -67,3 +67,9 @@ whatever it is; the report is `reports/cia_v7_e1_three_client.md`.
 
 ## Log
 
+- 2026-12-14 15:06: reproduction check PASS (max abs difference 0 on every logged series). Pilot (`~/cia-laptop/v7/logs/e1_queue.log`):
+  pair 44 one world at a time 14:21:04-14:45:45 = 0.411 h; pair 45 two worlds at a time 14:45:45-15:06:29 = 0.346 h, so
+  two at a time is used. Hours used (repro + pilots): 0.7984. Projection for 44 + 8k pairs: 0.7984 + (8k - 2) x 0.346;
+  k = 5 gives 13.93 GPU-h (<= 14.0), k = 6 gives 16.70. Decision: 84 pairs (0-83); main runs pairs 46-83, two worlds at
+  a time. E3 (CPU, 8 workers) runs at the same time, which may slow E1; the pre-registered stop rule (no new block after
+  15 GPU-h; a cut block is not analysed) applies unchanged.
