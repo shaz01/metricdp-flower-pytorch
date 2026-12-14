@@ -79,3 +79,6 @@ they are; inconclusive cells are reported as inconclusive. Report: `reports/cia_
   only on KeyError; shared code is unchanged. Code: `run_e2.py` (repro, run, analyze) and its tests (3 passed); with
   committed levels only, the analysis reproduces `head_analysis.json`'s four `matched_vs_gdp` cells for `pmed` and
   `pmedinf` exactly (max abs difference 0).
+- 2026-12-14 14:32: reproduction check PASS (pmed-mu2 r0 and pmedinf-mu2 r0 rerun into a scratch directory, within
+  1e-6 of the committed files). Pilot pmed-mu1.5 r0-7, 8 workers: elapsed 29 s, mean 27.1 s per run; projection for 192
+  runs 0.19 h, under 14 h, so all three levels (1.5, 6, 8) run. CPU hours used 0.0123 of 15.
