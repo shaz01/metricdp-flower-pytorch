@@ -14,23 +14,15 @@
 \setlist{nosep,leftmargin=*}
 
 \newtheorem{proposition}{Proposition}
-\newcommand{\todo}[1]{\textcolor{red!70!black}{[#1]}}
 \newcommand{\ci}[2]{$[#1, #2]$}
 
 \title{Metric Privacy Does Not Protect Clients Better Than Global DP:\\Auditing Client Inference in Federated Learning}
-\author{\todo{Authors and affiliations}}
-\date{Draft for supervisor review, 14 December 2026}
+\author{[Authors]}
+\date{December 2026}
 
 \begin{document}
 \maketitle
 
-\begin{center}
-\fbox{\parbox{0.92\linewidth}{\small\textbf{Status of this draft.} Complete in content; not yet submitted anywhere.
-Open before submission: authors and venue; responsible disclosure to the authors of the audited mechanism
-(Section~\ref{sec:disclosure}); the AI-assistance statement (Section~\ref{sec:ai}); a code and data release.
-Every number in this draft is copied from a committed result file of the project repository, and a script checks
-that each one appears there (Appendix~\ref{app:repro}).}}
-\end{center}
 
 \begin{abstract}
 Metric privacy calibrates the server's Gaussian noise in differentially private federated learning to the observed
@@ -167,8 +159,7 @@ robust-aggregation idea \citep{Blanchard2017Byzantine}.
 metric privacy and no measurement of client subsampling against client inference at matched accuracy; 2026 preprints were
 only partly indexed. On 14 December 2026 OpenAlex listed three works citing the audited paper (a review of DP in
 medical deep learning, a platform paper and a thesis by its authors), none of them an audit by title. We do not claim
-priority beyond the reach of these searches. \todo{Supervisor: please add related work
-we may have missed.}
+priority beyond the reach of these searches.
 
 \section{Audit methodology}\label{sec:method}
 
@@ -778,7 +769,7 @@ negatives to compare mechanisms, so low-false-positive equivalence is untested. 
 partition. The matched-accuracy curves are interpolated linearly between noise levels, which is coarse where levels are
 far apart in accuracy (FEMNIST, the 3-client setting). On the 6-client head, equivalence rests on the pair jackknife; the
 two-way bootstrap is wider.
-\item \emph{Reproducibility across hardware.} Runs are deterministic on one machine but not bit-identical across GPUs
+\item \emph{Variation across hardware.} Runs are deterministic on one machine but not bit-identical across GPUs
 (AUC within 0.004); the 3-client comparisons of Section~\ref{sec:a7} use worlds trained on one machine, while the
 every-round metric-privacy curve of Section~\ref{sec:a3} combines runs from two machines, relevant where the 0.660 cell's
 interval misses the margin by less than 0.001.
@@ -798,16 +789,6 @@ most about 0.03 AUC leakier. In the original
 and the original protection claim does not hold there. Because the noise is set from client submissions, one participant
 can shrink everyone's noise. Privatizing the statistic repairs this, at the price of turning metric privacy into an
 accounted variant of global DP; merely bounding it limits the damage but leaves the noise level data-dependent.
-
-\section*{Responsible disclosure}\label{sec:disclosure}
-\todo{Before submission: report the manipulation of Section~\ref{sec:attack} to the authors of the audited mechanism, with
-the attack, the two repairs and the code, and state here when and how, and their response. Nothing has been sent yet.}
-
-\section*{AI assistance}\label{sec:ai}
-\todo{Draft statement for the authors to confirm: Experiments, analyses and drafts in this project were carried out with AI
-coding agents (Claude Code, with Anthropic's Claude Opus and Sonnet models) working under the authors' direction, with
-pre-registered decision rules. Reference metadata was checked against Crossref, arXiv and OpenAlex. Every reported number
-is copied from a committed result file and checked by a script. The authors take responsibility for the content.}
 
 \bibliographystyle{plainnat}
 \bibliography{refs}
@@ -833,10 +814,5 @@ EuroSAT (and CIFAR-10 for LSMA), 20 public images (on which a public-only baseli
 20 rounds, 5 local epochs, batch 32, learning rate 0.001, clipping 5; shadow sample 10\% of the target's records with 20\%
 pixel noise, as in the original paper.
 \end{itemize}
-
-\section{Reproducibility}\label{app:repro}
-All code, run manifests, per-run results and analysis scripts are in the project repository \todo{link once public}. Each
-experiment's design and decision rule were committed before its runs. \texttt{check\_numbers.py} in the paper's folder
-checks that every decimal number in this paper appears in a committed source report.
 
 \end{document}
