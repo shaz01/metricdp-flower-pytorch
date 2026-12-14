@@ -63,3 +63,26 @@ fit).
 ## Log
 
 - 2026-12-14: pre-registered.
+- 2026-12-14, design revised before any E4 run (no layout-43 run exists). Reason: on the committed layout-42 data, the
+  analysis restricted to replicates 0-15 gives a 0.740 interval about 0.09 wide (+0.008 [-0.037, +0.054]; 0.660:
+  +0.036 [-0.040, +0.112]), against 0.037 at R = 32, so at R = 16 the "equivalent" label (inside +/-0.03) and hence
+  "reproduced" would be unreachable; the original design could only return "inconclusive" or "not reproduced". This
+  uses only data that were already committed and analysed, not E4 data. Revised design, replacing "Design" and
+  "Budget" above where they differ:
+  - R = 32 (`design_seed = 2`, the original 16 complementary pairs, so the inclusion design equals A1/M2's).
+  - Primary: target 0.740 only (STRENGTHENING.md's stated reduced design for E4). Configurations global DP 1x, 2x,
+    4x and metric privacy 1x, 2x (160 runs; global DP 4x guards against global DP 2x landing above 0.740 on the new
+    partition).
+  - Secondary, only if the pilot projection for 192 runs is <= 19 GPU-h: metric privacy 4x is added (run last), which
+    makes 0.660 testable; otherwise 0.660 is "not run".
+  - If the projection for 160 runs exceeds 19 GPU-h: global DP 4x is dropped (128 runs; if global DP 2x then lands
+    above 0.740 the cell is "not bracketed"); if 128 runs still exceed 19 GPU-h, E4 is not run and is escalated.
+    Configurations are run one after another (all 32 replicates of one before the next, in the order global DP 2x,
+    metric privacy 1x, metric privacy 2x, global DP 1x, global DP 4x, metric privacy 4x), so a cap stop leaves
+    complete configurations only.
+  - Replacement rule as above (one extra level outward if a mechanism does not bracket 0.740), only within the cap.
+  - Reading at 0.740 unchanged (reproduced = equivalent; not reproduced = interval excludes 0; otherwise inconclusive).
+  - Only the "all candidates" subset is analysed: the top-decile slots are fixed from the layout-42 partition's sizes
+    and mean something else at layout 43.
+  - Code: `--layout-seed` added (runner byte-identical at 42: same run names, arguments and manifests; tests pass),
+    `analyze_e4.py` reproduces the committed A1 matched differences exactly on layout 42.

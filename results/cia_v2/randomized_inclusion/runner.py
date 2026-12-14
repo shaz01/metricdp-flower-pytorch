@@ -235,6 +235,7 @@ class InclusionRun(Combo):
     distance_on_clipped: bool = False  # v5 X1 repair (a): metric privacy's distance on clipped models
     canary_count: int = 0  # v5 X2: observed canaries (0 = off)
     canary_in_distance: bool = False  # v5 X2: metric privacy's d_t includes the canaries
+    layout_seed: int = LAYOUT_SEED  # v7 E4: partition, init, server split and shadow samples (default: the original 42)
 
     @property
     def inflation_client(self):
@@ -250,12 +251,12 @@ class InclusionRun(Combo):
         return PROFILES[self.dataset]
 
     def runner_args(self, **kwargs):
-        profile = {"alpha": self.alpha, "clients": SLOTS, "partition_seed": LAYOUT_SEED, "active": list(self.active)}
+        profile = {"alpha": self.alpha, "clients": SLOTS, "partition_seed": self.layout_seed, "active": list(self.active)}
         if self.dataset != "eurosat":
             profile["dataset"] = self.dataset
         args = (*super().runner_args(**kwargs),
                 "--partition-profile", json.dumps(profile, sort_keys=True),
-                "--layout-seed", str(LAYOUT_SEED), "--init-seed", str(LAYOUT_SEED),
+                "--layout-seed", str(self.layout_seed), "--init-seed", str(self.layout_seed),
                 "--client-seed", str(self.client_seed), "--noise-seed", str(self.noise_seed),
                 # 2026-10-22: a failed client stops the run (Flower would aggregate the others silently).
                 "--require-all-clients")
@@ -297,7 +298,7 @@ def build_runs(*, config, privacy, noise_ratio, replicates, design_seed, replica
                checkpoint_every=0, always_in_count=None, personalization="none", scoring="loss",
                inflation_lambda=0.0, inflation_mode="always", distance_on_clipped=False, canary_count=0,
                canary_in_distance=False,
-               class_logging=False, local_steps=0, lsma_warm_rounds=0):
+               class_logging=False, local_steps=0, lsma_warm_rounds=0, layout_seed=LAYOUT_SEED):
     if privacy not in PRIVACY_MODES:
         raise ValueError(f"privacy must be one of {PRIVACY_MODES}")
     if personalization not in ("none", "fedrep"):
@@ -342,7 +343,7 @@ def build_runs(*, config, privacy, noise_ratio, replicates, design_seed, replica
         client_seed, noise_seed = replicate_seeds(design_seed, j)
         runs.append(InclusionRun(
             name_prefix=f"ri-{config}-d{design_seed}-rep{j:02d}", num_clients=len(active), partition="non-iid",
-            privacy=privacy, aggregation="fedavg", seed=LAYOUT_SEED,
+            privacy=privacy, aggregation="fedavg", seed=layout_seed,
             # Noise std r C on the released average, independent of the active count (compute_stdv divides by it;
             # B1 divides by the expected sample q N, so its multiplier is r q N).
             noise_multiplier=noise_ratio * len(active) * sampling_rate, hyperparams=replace(profile.hyperparams, rounds=rounds),
@@ -355,6 +356,7 @@ def build_runs(*, config, privacy, noise_ratio, replicates, design_seed, replica
             distance_on_clipped=distance_on_clipped, canary_count=canary_count,
             canary_in_distance=canary_in_distance,
             class_logging=class_logging, local_steps=local_steps, lsma_warm_rounds=lsma_warm_rounds,
+            layout_seed=layout_seed,
         ))
     return runs
 
@@ -413,7 +415,7 @@ def manifest(run, surrogates):
     if run.personalization != "none":  # v4 Q5 only
         pinned["personalization"] = {"method": run.personalization, "head_epochs": FEDREP_HEAD_EPOCHS,
                                      "probe": {"model": "multinomial logistic regression", "C": PROBE_C,
-                                               "max_iter": PROBE_MAX_ITER, "split_seed": LAYOUT_SEED}}
+                                               "max_iter": PROBE_MAX_ITER, "split_seed": run.layout_seed}}
     if run.inflation_lambda:  # v5 X1 only
         pinned["inflation"] = {"client": run.inflation_client, "lambda": run.inflation_lambda,
                                "mode": run.inflation_mode,
@@ -432,7 +434,7 @@ def manifest(run, surrogates):
     if run.scoring != "loss":  # v4 Q5 control and Section 7 only
         pinned["scoring"] = {"method": "body probe and full model",
                              "probe": {"model": "multinomial logistic regression", "C": PROBE_C,
-                                       "max_iter": PROBE_MAX_ITER, "split_seed": LAYOUT_SEED}}
+                                       "max_iter": PROBE_MAX_ITER, "split_seed": run.layout_seed}}
         if run.scoring == "alignment":
             pinned["scoring"].update({"method": "update alignment (body), body probe and full model",
                                       "surrogate_pool": "probe-evaluation half"})
@@ -445,7 +447,7 @@ def _manifest(run, surrogates):
             "replicates": run.replicates, "design_seed": run.design_seed, "candidates": list(run.profile.candidates),
             "top_decile": list(run.profile.top_decile),
             "included": list(run.included), "active": list(run.active), "slots": SLOTS,
-            "layout_seed": LAYOUT_SEED, "init_seed": LAYOUT_SEED, "client_seed": run.client_seed,
+            "layout_seed": run.layout_seed, "init_seed": run.layout_seed, "client_seed": run.client_seed,
             "noise_seed": run.noise_seed,
             "checkpoint_rounds": run.checkpoints,
             "shadow_fraction": run.profile.shadow_fraction, "shadow_augmentation": False, "surrogates": surrogates,
@@ -537,7 +539,7 @@ def _loss_and_accuracy(model, loader, device):
     return total / count, correct / count
 
 
-def evaluation_sets(batch_size, surrogates, profile=PROFILES["eurosat"], surrogate_pool=None):
+def evaluation_sets(batch_size, surrogates, profile=PROFILES["eurosat"], surrogate_pool=None, layout_seed=LAYOUT_SEED):
     """Public test loader, and per candidate its shadow loader and optional surrogate loader. ``surrogate_pool``
     (v4 Q5 Section 7), a function of the test loader, restricts the surrogates to those test indices."""
     from torch.utils.data import DataLoader, Subset
@@ -545,8 +547,8 @@ def evaluation_sets(batch_size, surrogates, profile=PROFILES["eurosat"], surroga
     from experiments.cia.datasets.shadow import ShadowDataModule, _labels_from_dataset
     from results.cia_v2.randomized_inclusion.surrogate import label_matched_indices
 
-    base = _base_module(profile.name)
-    _, test_loader = base.server_loaders(batch_size=batch_size, seed=LAYOUT_SEED)
+    base = _base_module(profile.name, layout_seed)
+    _, test_loader = base.server_loaders(batch_size=batch_size, seed=layout_seed)
     test_labels = np.asarray(_labels_from_dataset(test_loader.dataset))
     pool = None if surrogate_pool is None else np.asarray(surrogate_pool(test_loader))
     sets = {}
@@ -554,11 +556,11 @@ def evaluation_sets(batch_size, surrogates, profile=PROFILES["eurosat"], surroga
         shadow = ShadowDataModule(base, num_clients=SLOTS, target_partition_id=candidate,
                                   shadow_fraction=profile.shadow_fraction, partition_mode="non-iid",
                                   partition_profile="auto")
-        records = without_augmentation(shadow.target_shadow_loader(batch_size=batch_size, seed=LAYOUT_SEED).dataset)
+        records = without_augmentation(shadow.target_shadow_loader(batch_size=batch_size, seed=layout_seed).dataset)
         loaders = {"shadow": DataLoader(records, batch_size=batch_size, shuffle=False)}
         if surrogates:
             counts = np.bincount(_labels_from_dataset(records))
-            target_counts, seed = dict(enumerate(counts.tolist())), LAYOUT_SEED + candidate
+            target_counts, seed = dict(enumerate(counts.tolist())), layout_seed + candidate
             chosen = (label_matched_indices(test_labels, target_counts=target_counts, seed=seed) if pool is None
                       else pooled_label_matched(test_labels, pool, target_counts, seed))
             loaders["surrogate"] = DataLoader(Subset(test_loader.dataset, chosen.tolist()),
@@ -575,10 +577,10 @@ def pooled_label_matched(labels, pool, target_counts, seed):
     return pool[label_matched_indices(np.asarray(labels)[pool], target_counts=target_counts, seed=seed)]
 
 
-def _base_module(dataset="eurosat"):
+def _base_module(dataset="eurosat", layout_seed=LAYOUT_SEED):
     from results.cia_v2.randomized_inclusion.data import base_module
 
-    return base_module(ALPHA, partition_seed=LAYOUT_SEED, dataset=dataset)
+    return base_module(ALPHA, partition_seed=layout_seed, dataset=dataset)
 
 
 def execute_run(run, output, max_parallel_clients, surrogates=False):
@@ -619,9 +621,10 @@ def execute_run(run, output, max_parallel_clients, surrogates=False):
         check_every_client_trained(folder / f"{run.run_name()}.json", len(run.active))
         aligned = run.scoring == "alignment"
         test_loader, sets = evaluation_sets(run.hyperparams.batch_size, surrogates, run.profile,
-                                            surrogate_pool=(lambda loader: probe_halves(loader)[1]) if aligned else None)
+                                            surrogate_pool=(lambda loader: probe_halves(loader, run.layout_seed)[1]) if aligned else None,
+                                            layout_seed=run.layout_seed)
         probed = run.personalization == "fedrep" or run.scoring != "loss"
-        probe_split = probe_halves(test_loader) if probed else None
+        probe_split = probe_halves(test_loader, run.layout_seed) if probed else None
         previous = None
         rows = []
         for round_number, checkpoint in zip(rounds, paths, strict=True):
@@ -684,12 +687,12 @@ def body_features(model, loader, device):
     return torch.cat(captured).numpy().astype(np.float64), torch.cat(labels).numpy()
 
 
-def probe_halves(test_loader):
+def probe_halves(test_loader, layout_seed=LAYOUT_SEED):
     """Stratified halves of the public test split (probe fitting, probe evaluation), fixed by the layout seed."""
     from experiments.cia.datasets.shadow import _labels_from_dataset
 
     labels = np.asarray(_labels_from_dataset(test_loader.dataset))
-    rng = np.random.default_rng(LAYOUT_SEED)
+    rng = np.random.default_rng(layout_seed)
     fit, evaluate = [], []
     for c in np.unique(labels):
         members = rng.permutation(np.flatnonzero(labels == c))
@@ -901,6 +904,8 @@ def main():
     parser.add_argument("--class-logging", action="store_true", help="v5 S2: per-class shadow losses and test log-probs")
     parser.add_argument("--local-steps", type=int, default=0, help="v5 S2 pilot: local optimizer steps (0 = epochs)")
     parser.add_argument("--lsma-warm-rounds", type=int, default=0, help="v5 S2 warm start: global DP rounds, then LSMA")
+    parser.add_argument("--layout-seed", type=int, default=LAYOUT_SEED,
+                        help="v7 E4: seed of the partition, server test split and shadow samples (default 42)")
     parser.add_argument("--smoke-rounds", type=int, help="1-5 rounds into an --output outside results/")
     parser.add_argument("--execute", action="store_true")
     parser.add_argument("--max-parallel-clients", type=int, default=8)
@@ -925,7 +930,7 @@ def main():
                       distance_on_clipped=args.distance_on_clipped, canary_count=args.canary_count,
                       canary_in_distance=args.canary_in_distance,
                       class_logging=args.class_logging, local_steps=args.local_steps,
-                      lsma_warm_rounds=args.lsma_warm_rounds)
+                      lsma_warm_rounds=args.lsma_warm_rounds, layout_seed=args.layout_seed)
     print(json.dumps({"runs": len(runs), "execute": args.execute, "rounds": runs[0].hyperparams.rounds if runs else rounds,
                       "complete": sum((args.output / r.run_name() / "complete.json").exists() for r in runs),
                       "plan": [{"run_name": r.run_name(), "included": r.included, "client_seed": r.client_seed,
