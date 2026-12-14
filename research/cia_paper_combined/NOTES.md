@@ -112,3 +112,16 @@ decision while the figure plots the standard attacker). The other two figures ar
 `check_numbers.py` confirms that every decimal in `main.tex` occurs in one of 27 committed source reports, and fails
 on a planted wrong number. It does not confirm that a number is attached to the right setting or row, and it ignores
 integers. The adversarial reading below covers attachment.
+
+## Strengthening log (Agent P, 2026-12-14 onward)
+
+Package status and decisions: `STATE.md`. Searches and source access for the strengthening packages:
+
+- **P1, the authors' code.** Source of the link: Appendix H of `papers/Initial-Paper.pdf` (read directly), which names
+  `https://github.com/AI4EOSC/flower/tree/metric_privacy` and `https://github.com/ai4os/ai4os-federated-server`. Date:
+  2026-12-14. Opened: a shallow clone of the `metric_privacy` branch (commit 90cda0361d94, 2025-02-14); read
+  `src/py/flwr/server/strategy/metricdp_fixed_clipping.py` lines 120-200 (`distance_metric`, `aggregate_fit`). Finding:
+  `aggregate_fit` calls `distance_metric(results)` on the returned (unclipped) models, the max over pairs of the mean over
+  layers of per-layer `np.linalg.norm` of the difference, and clips each update afterwards; noise uses
+  `noise_multiplier/d` with `num_sampled_clients` as denominator. Not opened: the `ai4os-federated-server` repository (the
+  strategy file above is the one the appendix says carries the mechanism). Blocked: none. Stopped: no.
