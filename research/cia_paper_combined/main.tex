@@ -60,10 +60,10 @@ to the specific federated calibration, not to metric DP in general. Its authors 
 
 We ask a practical question: \emph{at the same model accuracy, does metric privacy leak less about client participation
 than global DP?} Equal accuracy is the comparison a practitioner faces, since the noise level is chosen to reach a usable
-model, and it removes the trivial way of ``protecting'' clients, which is to destroy the model. Comparing privacy
-defenses against a tuned DP baseline at matched utility is recommended practice
-\citep{Jayaraman2019Evaluating,Aerni2024Evaluations,Liu2021Generalization}; we apply it to a published federated
-mechanism.
+model, and it removes the trivial way of ``protecting'' clients, which is to destroy the model. \citet{Aerni2024Evaluations} propose
+comparing empirical privacy defenses with DP baselines that reach similar utility, and earlier work compares DP variants
+and generalization techniques at equal utility \citep{Jayaraman2019Evaluating,Liu2021Generalization}; we apply this
+comparison to a published federated mechanism.
 
 \paragraph{Contributions.}
 \begin{enumerate}
@@ -136,8 +136,10 @@ but not under label-biased non-IID data, and \citet{Jiang2024Protecting}
 give a mechanism for label-distribution privacy in cross-silo federated learning.
 
 \emph{Evaluating privacy defenses.} A DP variant with tighter accounting can appear to need a smaller budget while
-simply adding less noise and leaking correspondingly more \citep{Jayaraman2019Evaluating}; evaluations of privacy defenses
-are recommended to compare against a tuned DP baseline at matched utility \citep{Aerni2024Evaluations}; and generalization
+simply adding less noise and leaking correspondingly more \citep{Jayaraman2019Evaluating}; \citet{Aerni2024Evaluations} propose
+that empirical evaluations of privacy defenses measure the true-positive rate at a low false-positive rate on the most
+vulnerable samples rather than an average over the population, use an attack adapted to the defense, and compare with
+DP baselines that reach similar utility; and generalization
 techniques have been reported to beat DP against membership inference at equal utility
 \citep{Liu2021Generalization}. Evaluation choices such as fixed or fresh randomness in the
 membership game, or how shadow sets are drawn, change the measured risk \citep{Kong2023Can,Jalko2026On}. Metric DP and
@@ -147,8 +149,9 @@ not for distance-calibrated server noise.
 \emph{Auditing.} Empirical lower bounds on DP come from attacks and canaries
 \citep{Jagielski2020Auditing,Nasr2021Adversary}; one-run audits \citep{Steinke2023Privacy,Mahloujifar2024Auditing} and their
 limits \citep{Keinan2025How,Annamalai2026Sok}, and canary-based estimation for federated learning
-\citep{Maddock2022Canife,Andrew2023Oneshot}, are the closest relatives of our randomized-inclusion design; the canary
-audit of Section~\ref{sec:canary} follows \citet{Andrew2023Oneshot}.
+\citep{Maddock2022Canife,Andrew2023Oneshot} are related to our randomized-inclusion design; they insert artificial
+canary clients and compare them with a reference, while our design randomizes whether a real client takes part. The
+canary audit of Section~\ref{sec:canary} adapts \citet{Andrew2023Oneshot}.
 
 \emph{Subsampling and data-dependent noise.} Amplification by subsampling assumes the sample is secret
 \citep{Balle2018Privacy}, and its accounting depends on the scheme actually implemented
@@ -742,10 +745,13 @@ data-dependent and unaccounted.
 
 \subsection{A canary audit of the deployed noise}\label{sec:canary}
 
-Metric privacy has no formal privacy parameter, so we estimate one empirically with the one-shot canary method of
-\citet{Andrew2023Oneshot}: 100 canary clients are inserted server-side (each returning a fixed random direction scaled to the clipping norm $C$, a real
-client's sensitivity, every round; 200 unobserved canaries as the reference), and $\mu$ is estimated from all 50 iterates, on
-EuroSAT with three seeds. On global DP the estimate recovers the formal $\mu$ (ratios 0.91, 0.97 and 0.99 at 1x, 2x and
+Metric privacy has no formal privacy parameter, so we estimate one empirically with a variant of the canary method of
+\citet{Andrew2023Oneshot}. As there, each canary client returns a fixed random direction scaled to the clipping norm $C$, a
+real client's sensitivity, and canaries that are never inserted serve as the reference. Unlike there, 100 canaries are
+inserted server-side in every round, 200 unobserved canaries form the reference, and instead of the $\varepsilon$ of two
+fitted Gaussians on a maximum-over-rounds statistic we report $\hat\mu$, the difference between the mean cosines of
+observed and unobserved canaries divided by the standard deviation of the unobserved ones, composed over the per-round
+increments of all 50 iterates; on EuroSAT with three seeds. On global DP the estimate recovers the formal $\mu$ (ratios 0.91, 0.97 and 0.99 at 1x, 2x and
 4x). At matched accuracy 0.660, metric privacy's estimate is 33.6 against global DP's 37.5, in line with
 Section~\ref{sec:a3} (with three seeds and accuracy varying by up to 0.085 between them, this 10\% gap is within the
 comparison's resolution); both are far from a meaningful guarantee on this design. Canaries must be kept out of metric

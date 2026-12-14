@@ -140,3 +140,13 @@ Package status and decisions: `STATE.md`. Searches and source access for the str
   the targeted client's training dataset"), and the defense studied is local DP-SGD. The paper had cited it as
   client-level membership; both sentences were corrected, and the DP-SGD sentence now says local DP-SGD, malicious
   server, label-biased non-IID. Hu et al. 2021 (source inference) is described from its abstract only.
+- **P5, Aerni et al. 2024 and Andrew et al. 2024.** Both read in full from arXiv (2404.17399v2; 2302.03098v5), 2026-12-14,
+  by a Sonnet worker with quotes and line numbers; the quotes used were re-checked by grep against the text. Aerni:
+  "propose to tune DP baselines" to comparable utility, for heuristic defenses, together with TPR at low FPR on the most
+  vulnerable samples and an attack adapted to the defense (their list of three); the paper's "recommended practice"
+  wording became "propose". Andrew: ICLR 2024, six authors (bib corrected from arXiv 2023, "and others"). Their
+  final-model method uses the analytic N(0, 1/d) null and reports epsilon; the all-iterates variant takes the maximum
+  over rounds and uses unobserved canaries. Our audit inserts canaries every round and reports a mean-difference mu
+  composed over per-round increments, so Section 8.5 now says "a variant of" and lists the differences, and Section 2 no
+  longer calls canary estimation the "closest relative" of randomized inclusion. Zheng and Li: bib now TDSC 21(4),
+  4122-4132, 2024. Not re-read: Jayaraman 2019, Liu 2021, Maddock 2022 (CANIFE), Hu 2021 (abstract level).

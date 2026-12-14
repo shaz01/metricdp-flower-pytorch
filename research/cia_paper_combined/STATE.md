@@ -7,13 +7,13 @@ Plan: `STRENGTHENING.md`. Branch for paper edits: `docs/cia-paper-supervisor`. E
 
 | Package | Status | Notes |
 |---|---|---|
-| P1 original code, d_t on unclipped models? | started 2026-12-14 | |
-| P2 attacker specification | not started | |
+| P1 original code, d_t on unclipped models? | done 2026-12-14 | yes: `aggregate_fit` measures d_t before clipping (commit 90cda03); Section 8.1 |
+| P2 attacker specification | done 2026-12-14 | Section 3 Attacker paragraph from `audit_attacks.py` 20-94 |
 | P3 TPR at 5% FPR | not started | |
 | P4 Gaussian equal-leakage proposition | not started | |
-| P5 read Zheng 2023, Aerni 2024, Andrew 2023 | not started | |
-| P6 formal mu / epsilon table | not started | |
-| E1 3-client count hidden, ~140 pairs (cap 15 GPU-h) | scouting | |
+| P5 read Zheng 2023, Aerni 2024, Andrew 2023 | done 2026-12-14 | Zheng is record-level (corrected); Aerni "propose"; Andrew: our audit is a variant; bib fixed |
+| P6 formal mu / epsilon table | worker running | |
+| E1 3-client count hidden, ~140 pairs (cap 15 GPU-h) | pre-registered (967b89bb0), code e212df24d; repro+pilots running | |
 | E2 repair (b) at matched accuracy (cap 15) | not started | |
 | E3 per-client exclusion filter (cap 8) | not started | |
 | E4 second EuroSAT partition (cap 20) | not started | |
@@ -31,7 +31,7 @@ Plan: `STRENGTHENING.md`. Branch for paper edits: `docs/cia-paper-supervisor`. E
 
 ## Running now
 
-Nothing.
+E1 repro check (pair 43 gDP 0.024 OUT) then pilot1 (pair 44, sequential) and pilot2 (pair 45, 2 concurrent), started 2026-12-14 14:18 via `~/cia-laptop/v7/e1_chain_pilot.sh`; log `~/cia-laptop/v7/logs/e1_queue.log`.
 
 ## Decisions and log
 
