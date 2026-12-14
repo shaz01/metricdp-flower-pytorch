@@ -95,3 +95,7 @@ Section "Stealth and the outlier filter" replaces "Excluding only the flagged cl
   only at n = 6). (c) With 2 submitted models the filter cannot flag anyone, so the oracle attacker's lambda_t reaches the
   4096 cap (the rule applied literally). (d) `distance_by_round` stores d_t over the kept clients. (e) One edit outside
   the E3 folder: `fed_size.execute` stores `excluded_by_round` when `run` returns it (committed runs unaffected).
+- 2026-12-14 14:43: pilot (mpsubexcl3, mu 2, n = 48, replicates 0-13, 14 workers): 13 s wall, 11.5 s mean per run, 0
+  failures; projection 2.77 h (elapsed x 10752 / 14) < 7.5 h, so the full design runs (all 7 cells, 512 replicates).
+  Order: mu 2 (n 12, 24, 48), then mu 8 (n 6, 12, 24, 48). It runs with 10 workers, starting after E1's GPU pilot, so as
+  not to disturb E1's timing measurement (projection at 10 workers about 3.9 h, within the cap).
