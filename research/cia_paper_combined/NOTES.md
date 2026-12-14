@@ -1,0 +1,113 @@
+# Combined paper: notes for the authors
+
+`main.tex` merges the audit draft (`research/cia_paper_draft/PAPER.md`) and the attack draft
+(`research/cia_attack_paper_draft/PAPER.md`) into one paper for supervisor review. Build:
+
+    cd research/cia_paper_combined && latexmk -pdf main.tex
+    uv run python research/cia_paper_combined/check_numbers.py            # every decimal appears in a source report
+    uv run python research/cia_paper_combined/check_numbers.py --control  # a planted wrong number must fail (exit 1)
+
+## Owner decisions (2026-12-14)
+
+- One combined paper: the active attack is Section 8 of the audit paper; the separate attack draft is folded in.
+- Title: "Metric Privacy Does Not Protect Clients Better Than Global DP: Auditing Client Inference in Federated Learning".
+- Generic LaTeX article with natbib; the venue template comes later.
+- Byline: placeholder.
+
+## Open before submission (marked in red in the PDF)
+
+- Authors and affiliations; venue.
+- Responsible disclosure to the authors of the audited mechanism, and a check of their reference implementation. Nothing
+  has been sent.
+- The AI-assistance statement: a draft is in the paper. The project used Claude Code agents (Anthropic Claude Opus and
+  Sonnet models) for experiments, analyses and drafting; Gemini 4 Neon (via the `agy` CLI) read this draft as an
+  adversarial in-project reviewer. That review is an in-project AI reading, not peer review.
+- A public code and data release (Appendix B link).
+- Related work the supervisor knows of and we missed.
+
+## What changed from the two Markdown drafts
+
+- Internal labels (A-3, A-7, X1, item numbers, roadmap references, owner notes) replaced by section references.
+- Added: the related-work paragraph; the settings table and appendix (from run manifests and design notes); LSMA on
+  the CIFAR-10 head and the rare-class panel (v6 L1, missing from the audit draft); the private median on the CNN and the
+  canary audit under attack (v6 A1, marked "pending" in the attack draft); the 8-client loss-only comparison numbers.
+- Figure 1's caption explains that its 11-checkpoint labels come from the every-round run set, not Table 2's runs.
+- Wording fixed where the drafts overstated: the 8-client federation is equivalent for the loss attacker only; the
+  pre-registration sentence; the stealth limit (honest median) and the server filter (median of all distances) are
+  distinguished.
+
+## References: how each was checked and how far it was read
+
+- **Metadata.** All 53 entries but one were checked on 2026-12-14 against Crossref, arXiv, OpenAIRE or OpenAlex
+  (title, first author and year agree); five extended author lists were confirmed by metadata lookup. Not
+  tool-verified: Krizhevsky 2009 (CIFAR-10 technical report, in no index).
+- **Content.** The audited paper (Sáinz-Pardo Díaz et al. 2026) and Jiang et al. 2024 are in `papers/`; their title
+  pages were read directly, and the description of the mechanism matches the code the project reproduces. The
+  descriptions of the other related works rest on their abstracts or on the 2026-10-30 literature check
+  (`research/cia_roadmap_v3/NOVELTY_CHECK.md`, mostly abstract-level). Before submission, an author should read the
+  passages each related-work sentence relies on.
+
+## Search record
+
+- Query: forward citations of the audited paper (both versions), OpenAlex via the reference-lookup tool. Date:
+  2026-12-14. Opened: the citing-work list (titles, venues). Found 3: a review of DP in medical deep learning (npj
+  Digital Medicine 2026), the AI4EOSC platform paper (FGCS 2026), and the first author's thesis (DIGITAL.CSIC 2025).
+  Blocked: none. Stopped: no. Conclusion: none of the three is an audit, judged by title and venue only.
+- The earlier search (2026-10-30) is in `research/cia_roadmap_v3/NOVELTY_CHECK.md`: OpenAlex, Crossref, arXiv and web
+  search; 2026 preprints only partly indexed. The paper states novelty only within that reach.
+
+## Adversarial reading (2026-12-14)
+
+An in-project reading by Gemini 4 Neon (high), run through the `agy` CLI in plan mode with no tool use: the paper and
+the source reports were passed in the prompt. It is not an outside review and not peer review.
+
+- Round 1 (paper + v2-v4 sources): the input was truncated at about 190 KB, so it covered only the v2-v4 sources; noted
+  in its first line. Runs A (v3 P1, v4 Q1/Q7 and v5 reports) and C (v6 reports) then covered the rest; run B (v5 and v6
+  handoffs) is recorded below.
+- Every finding was checked against its source by the drafting session (Claude) before any change; none was adopted on
+  the relay. Findings that held and were fixed include: the direction of the noise scaling in the introduction (it was
+  backwards); the every-round 0.660 cell's pre-registered label ("different", not "at the edge"); the d4 caption
+  (composite vs subsampling; frozen head leaks more at 0.843); the 100-round "best blind" attacker (schedule-inference
+  only; the standard blind attacker reads higher); the LSMA 0.714 reading (attacker switch) and the LSMA figure's title;
+  repair (b)'s reference run; the stealth pilot maximum (2.88 pilot, 3.13 full runs); the oracle stealth result at a
+  saturated mu = 8; the 44-pair count-hidden global DP AUCs; the asymmetric collapse at z = 0.050; R = 64 numbers in the
+  abstract and for repair (a); the FEMNIST 0.063 pre-registered words; 95% vs 97.5% interval labels; Proposition 1's
+  assumptions, norm notation and d_rms; "within 5%" (0.204 vs 0.215 is 5.4%, now "within 6%"); the 6-client filter
+  sentence; T-A's secure-aggregation parenthetical (removed); related-work wording for Jayaraman 2019, Zheng 2023,
+  Papernot 2021 and the auditing paragraph.
+- Not changed: the title (owner's choice; the reviewer suggests qualifying "Metric Privacy" as the specific FL
+  calibration, a question for the supervisor); Table 3's numbers (they come from the recomputed tables in
+  `reports/cia_v4_paper_tables.md`, pair bootstrap clipped to [0, 1], which supersede the P1 report's jackknife values by
+  0.001 in four cells); how the attacker summarizes losses (not specified in the sources read; open).
+- Run B covered the v5 and v6 handoffs; its findings duplicated A and C except: repair (a) is not an accounted DP
+  mechanism (fixed: only repair (b) is called an accounted variant of global DP), the noise-level definitions (added to
+  Appendix A with EuroSAT's mu values), colluder strategy (stated), and wording items.
+- Fix confirmation: a further Gemini 4 Neon reading (same tool, fresh session) compared the current text with all four
+  reports. It found seven problems introduced by the fixes (conclusion vs repair (a); "closest -0.056" missing
+  lambda = 10; R = 32 and R = 64 numbers mixed in the abstract and repair (a); Proposition 1 claiming growth in every round
+  while its proof said later rounds depend on lambda; an interval above 1 without its method; "without DP" scoped to
+  FEMNIST only; N vs n). All seven were checked and fixed. This confirmation was itself not re-read after those last
+  fixes.
+
+## Open items the review raised and this draft does not resolve
+
+- How the attacker summarizes per-checkpoint losses into its statistic is not specified in the paper (needs the code or
+  the v2 measurement standard).
+- Formal mu or epsilon for CIFAR-10, FEMNIST and the 3-client setting are not given (only EuroSAT and the head).
+- TPR at low false-positive rates is not in the main tables (it is in the source reports).
+- Table 3 uses the recomputed values of `reports/cia_v4_paper_tables.md`, which differ from the P1 report by 0.001 in
+  four cells and use a clipped pair bootstrap; the paper does not explain the recomputation.
+- The title names "metric privacy" as the audited FL calibration; a reviewer may read it as metric DP in general.
+- Related-work sentences rest on abstracts and the October literature check, not full readings.
+
+## Figures
+
+`make_figures.py` regenerates three figures from the committed figure scripts with text changes only: d4 without its
+internal-source footer; the LSMA and X1 figures with neutral titles (the old LSMA title stated the strongest-attacker
+decision while the figure plots the standard attacker). The other two figures are copied unchanged.
+
+## What the number check does and does not cover
+
+`check_numbers.py` confirms that every decimal in `main.tex` occurs in one of 27 committed source reports, and fails
+on a planted wrong number. It does not confirm that a number is attached to the right setting or row, and it ignores
+integers. The adversarial reading below covers attachment.
