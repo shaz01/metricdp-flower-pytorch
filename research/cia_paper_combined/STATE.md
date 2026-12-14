@@ -16,6 +16,7 @@ Plan: `STRENGTHENING.md`. Branch for paper edits: `docs/cia-paper-supervisor`. E
 | E1 3-client count hidden, ~140 pairs (cap 15 GPU-h) | repro PASS; pilot: 84 pairs projected 13.93 GPU-h (3dc528d5e); main running | |
 | E2 repair (b) at matched accuracy (cap 15) | done (reduced design: head only) | 192 CPU runs, 0.033 CPU-h; primary cells inconclusive, attack effect on median equivalent to 0; reports/cia_v7_e2_repair_b.md; branch feature/cia-v7-e2-repair-b |
 | E3 per-client exclusion filter (cap 8, CPU) | done (9503d055c on its branch): stops lambda 10 at n >= 12, not n = 6; sub-threshold oracle leaks more at mu 2 (+0.082 to +0.138); paper Sec. stealth + App. E + Limitations updated; CNN follow-up = open owner decision | |
+| T3 tier 3 one-page design | written: `results/cia_v7/tier3_design.md` (FEMNIST cross-device, epsilon 4-8; projection about 60 GPU-h, reduced about 30) | |
 | E4 second EuroSAT partition (cap 20) | pre-registered (343f73d22); code 6d2fa71c7; design revised before any run to R = 32, target 0.740 (R = 16 could not reach equivalence) | |
 | P7 restructure | moves and summary figure done (main text ends p. 17); E-results added as they come | after tier 2 |
 | Final Gemini reading, OWNER_SUMMARY | not started | |
