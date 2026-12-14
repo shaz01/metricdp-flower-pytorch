@@ -1,7 +1,7 @@
 # Project Status
 
 **Branch:** `master`
-**Last updated:** 2026-12-13 (owner session, CUDA laptop): **CIA roadmap v6 complete and merged into `master`** (all v6 branches; full suite 1089 passed, 2 skipped); results in `research/cia_roadmap_v6/RESULTS_HANDOFF.md`. Earlier: 2026-12-13 (Agent L, CUDA laptop; v6 decisions 5-7: item 15 corrected, item 16 done (inconclusive), FEMNIST done; summary `~/cia-laptop/v6/OWNER_SUMMARY.md`; v5 merged 2026-12-06): **CIA roadmap v5 complete and merged into `master`** (all 12 v5 branches; suite 1,066 passed, 2 skipped; paper-draft checker 170 decimals, handoff checker 323 of 323). Nothing running. Entry point `research/cia_roadmap_v5/RESULTS_HANDOFF.md`.
+**Last updated:** 2026-12-14 (owner session, CUDA laptop): combined supervisor paper drafted on branch `docs/cia-paper-supervisor` (`research/cia_paper_combined/`: LaTeX, 53 checked references, number check 347 of 347, in-project Gemini reading and fix confirmation; open items in its `NOTES.md`). Nothing running. Earlier: 2026-12-13 (owner session, CUDA laptop): **CIA roadmap v6 complete and merged into `master`** (all v6 branches; full suite 1089 passed, 2 skipped); results in `research/cia_roadmap_v6/RESULTS_HANDOFF.md`. Earlier: 2026-12-13 (Agent L, CUDA laptop; v6 decisions 5-7: item 15 corrected, item 16 done (inconclusive), FEMNIST done; summary `~/cia-laptop/v6/OWNER_SUMMARY.md`; v5 merged 2026-12-06): **CIA roadmap v5 complete and merged into `master`** (all 12 v5 branches; suite 1,066 passed, 2 skipped; paper-draft checker 170 decimals, handoff checker 323 of 323). Nothing running. Entry point `research/cia_roadmap_v5/RESULTS_HANDOFF.md`.
 (`research/cia_review_2026-10/SYNTHESIS.md`) merged into `master`; the owner is choosing new directions from the
 synthesis. 2026-10-15: WP0-WP2 merged, D1 stopped. 2026-10-10: CIA literature review and agent roadmap added
 (`HANDOFF.md`, `research/cia_review_2026-10/`)
@@ -17,6 +17,13 @@ section (including the Currently running table) updates more often, at "worth a 
 granularity — see `AGENTS.md`'s "Working across machines" section.
 
 ## Active work
+
+**Combined paper for the supervisor (2026-12-14, owner session; branch `docs/cia-paper-supervisor`, not merged).** One
+paper merging the audit and attack drafts, in `research/cia_paper_combined/` (`main.tex`, `refs.bib`, `check_numbers.py`,
+`make_figures.py`, `NOTES.md`; build with `latexmk -pdf main.tex`). Owner decisions: one paper, title "Metric Privacy Does
+Not Protect Clients Better Than Global DP: Auditing Client Inference in Federated Learning", generic LaTeX, byline
+placeholder. Open (owner): authors, venue, responsible disclosure to the audited mechanism's authors (nothing sent), the
+AI-assistance statement, code release, and the review's open items listed in `NOTES.md`.
 
 **CIA roadmap v6 (approved 2026-12-06; v1.1 items 1-10, items 11-14, 15 and 16 and FEMNIST's design and 0.5x level by owner decisions 2-7; `research/cia_roadmap_v6/ROADMAP.md`) is finished (FEMNIST, the last item, done 2026-12-12)** (Agent L, CUDA laptop; nothing merged into `master`; items 15 and 16 by decisions 4-5 are done). Summary for the owner: `~/cia-laptop/v6/OWNER_SUMMARY.md`; cumulative results: `research/cia_roadmap_v6/RESULTS_HANDOFF.md` on `docs/cia-v6-handoff`.
 Packages and branches: W2 audit paper `docs/cia-paper-finish` (done incl. v1.1 items 1-4: equivalence margin 0.03, analytic why, pitfall framing, new title; `OWNER_REVIEW.md` updated 2026-12-10);
