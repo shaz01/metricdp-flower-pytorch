@@ -72,3 +72,10 @@ they are; inconclusive cells are reported as inconclusive. Report: `reports/cia_
 ## Log
 
 - 2026-12-14: pre-registered (this file). No E2 run yet.
+- 2026-12-14 (before any E2 run): hyperparameter clarification. `formal_cia.selection(48, "mp", level)` has entries for
+  mu 0, 1, 2, 4 and 8 (keys of `audit._chosen(20)`); 1.5 and 6 raise KeyError. By the rule above ("if ... has no
+  entry"), mu 8 uses its own tuned entry, and the parenthetical "8 -> 4" does not apply; 1.5 uses level 2's entry and
+  6 level 4's (the nearest level run in `head.py`), as listed. Implemented in `run_e2.py` as a wrapper that falls back
+  only on KeyError; shared code is unchanged. Code: `run_e2.py` (repro, run, analyze) and its tests (3 passed); with
+  committed levels only, the analysis reproduces `head_analysis.json`'s four `matched_vs_gdp` cells for `pmed` and
+  `pmedinf` exactly (max abs difference 0).
