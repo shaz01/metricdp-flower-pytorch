@@ -23,6 +23,9 @@ paper merging the audit and attack drafts, in `research/cia_paper_combined/` (`m
 `make_figures.py`, `NOTES.md`; build with `latexmk -pdf main.tex`). Owner decisions: one paper, title "Distance-Calibrated Noise in Federated Learning: No Better Than Global DP Against Client Inference, and Open to Manipulation by One Client", generic LaTeX, byline
 placeholder. Open (owner): authors, venue, responsible disclosure to the audited mechanism's authors (nothing sent), the
 AI-assistance statement, code release, and the review's open items listed in `NOTES.md`.
+Strengthening (owner request 2026-12-14): Agent P in tmux `cia-paper` on the CUDA laptop carries out
+`research/cia_paper_combined/STRENGTHENING.md` (tier 1 P1-P7, tier 2 experiments E1-E4 within 58 GPU-h; tier 3 not
+started); its log is `research/cia_paper_combined/STATE.md`.
 
 **CIA roadmap v6 (approved 2026-12-06; v1.1 items 1-10, items 11-14, 15 and 16 and FEMNIST's design and 0.5x level by owner decisions 2-7; `research/cia_roadmap_v6/ROADMAP.md`) is finished (FEMNIST, the last item, done 2026-12-12)** (Agent L, CUDA laptop; nothing merged into `master`; items 15 and 16 by decisions 4-5 are done). Summary for the owner: `~/cia-laptop/v6/OWNER_SUMMARY.md`; cumulative results: `research/cia_roadmap_v6/RESULTS_HANDOFF.md` on `docs/cia-v6-handoff`.
 Packages and branches: W2 audit paper `docs/cia-paper-finish` (done incl. v1.1 items 1-4: equivalence margin 0.03, analytic why, pitfall framing, new title; `OWNER_REVIEW.md` updated 2026-12-10);
