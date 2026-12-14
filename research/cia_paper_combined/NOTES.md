@@ -125,3 +125,18 @@ Package status and decisions: `STATE.md`. Searches and source access for the str
   layers of per-layer `np.linalg.norm` of the difference, and clips each update afterwards; noise uses
   `noise_multiplier/d` with `num_sampled_clients` as denominator. Not opened: the `ai4os-federated-server` repository (the
   strategy file above is the one the appendix says carries the mechanism). Blocked: none. Stopped: no.
+- **P2, the attacker.** Specified in Section 3 from the code, not from earlier prose: `experiments/cia/audit_attacks.py`
+  lines 20-94 (`balanced_references`, `calibrated_scores`, read 2026-12-14), the feature from
+  `experiments/cia/datasets/shadow.py` lines 138-160 and `experiments/cia/cia.py` lines 37-60 (summed cross-entropy on a
+  stratified 10% of the candidate's training records), checkpoints from `results/cia_v3/robustness/analyze.py` lines
+  48-66 and `results/cia_v4/every_round/analyze.py` lines 167-168, pooled AUC at `results/cia_v3/robustness/analyze.py`
+  lines 106-107, the 3-client use at `results/cia_v3/paper_setting/analyze.py` (rounds 1-20, `noisy_shadow_loss`). This
+  closes the open item "how the attacker summarizes per-checkpoint losses".
+- **P5, Zheng and Li 2023 (CMI).** Closed access at the publisher (OpenAlex `is_oa: false`); the authors' accepted
+  version was read in full from `https://iqua.ece.utoronto.ca/papers/tzheng-tdsc23.pdf` (found by an Exa web search,
+  query "Zheng Baochun Li CMI Client-Targeted Membership Inference in Federated Learning pdf", 2026-12-14; arXiv API title
+  search found nothing). Finding: CMI is record-level membership inference against a targeted client by a malicious
+  server that poisons the model (accepted version, "Adversary's Goal": "infer whether the attack data samples belong to
+  the targeted client's training dataset"), and the defense studied is local DP-SGD. The paper had cited it as
+  client-level membership; both sentences were corrected, and the DP-SGD sentence now says local DP-SGD, malicious
+  server, label-biased non-IID. Hu et al. 2021 (source inference) is described from its abstract only.

@@ -110,8 +110,9 @@ audit it empirically.
 
 \paragraph{Client inference.} The attacker holds a shadow sample of the target client's data (10\% of its records) and
 sees the released global models. It decides whether the target was IN or OUT of training. This is membership inference
-\citep{Shokri2017MIA,Carlini2022LiRA} lifted to the client level
-\citep{Suri2022Subject,Zheng2023Cmi,Hu2021Source}.
+\citep{Shokri2017MIA,Carlini2022LiRA} lifted to the client level \citep{Suri2022Subject}; it differs from
+record-level inference against a targeted client, which asks whether given records are in that client's data
+\citep{Zheng2023Cmi} or which client holds a record \citep{Hu2021Source}.
 
 \paragraph{Threat models.}
 \begin{itemize}
@@ -127,10 +128,11 @@ protocol except for what it submits. It does not see the other clients' models.
 
 \paragraph{Related work.}
 \emph{Inference in federated learning.} Passive and active inference against federated training is well documented
-\citep{Nasr2019Comprehensive,Melis2019Feature}, including client- and subject-level membership
-\citep{Suri2022Subject,Zheng2023Cmi,Hu2021Source} and inference of a client's label distribution or classes
-\citep{Wainakh2022Userlevel,Gao2021Secure,Gu2023Ldia,Kerkouche2023Clientspecific}. \citet{Zheng2023Cmi} report that DP-SGD
-protects client-targeted membership under IID data but not under label-skewed data, and \citet{Jiang2024Protecting}
+\citep{Nasr2019Comprehensive,Melis2019Feature}, including subject-level membership \citep{Suri2022Subject}, record-level membership against a targeted client
+\citep{Zheng2023Cmi}, the source client of a record \citep{Hu2021Source}, and inference of a client's label distribution or classes
+\citep{Wainakh2022Userlevel,Gao2021Secure,Gu2023Ldia,Kerkouche2023Clientspecific}. \citet{Zheng2023Cmi}, with a malicious server that
+poisons the model sent to the targeted client, report that local DP-SGD protects that client's records under IID data
+but not under label-biased non-IID data, and \citet{Jiang2024Protecting}
 give a mechanism for label-distribution privacy in cross-silo federated learning.
 
 \emph{Evaluating privacy defenses.} A DP variant with tighter accounting can appear to need a smaller budget while
@@ -177,10 +179,23 @@ complementary pairs $(2p, 2p+1)$, so every candidate is IN in exactly one replic
 own client, noise and sampling seeds, so a candidate's IN and OUT trials come from different replicates with independent
 randomness.
 
-\paragraph{Attacker.} A calibrated likelihood-ratio attacker in the style of LiRA \citep{Carlini2022LiRA}: per
-candidate, it summarizes the shadow-sample loss at the released checkpoints, fits Gaussian IN and OUT models
-leave-one-replicate-out, and scores the held-out replicate by its log-likelihood ratio. On the 50-round settings the standard
-attacker uses 11 checkpoints and the every-round attacker all 51.
+\paragraph{Attacker.} A calibrated likelihood-ratio attacker in the style of LiRA \citep{Carlini2022LiRA}, specified
+here as implemented. \emph{Feature:} for candidate $c$ in replicate $j$, the vector $y_{cj}\in\mathbb{R}^K$ of the
+released model's summed cross-entropy on $c$'s shadow sample at each of $K$ checkpoints. The shadow sample is a stratified
+10\% of $c$'s own training records, so it is seen in training exactly when $c$ is IN. On the 50-round settings the standard
+attacker uses $K=11$ checkpoints (rounds $0,5,\dots,50$) and the every-round attacker all $K=51$. \emph{References:} to
+score trial $(c,j)$, replicate $j$ is left out, and each candidate drops one more replicate of its larger world (the
+nearest to $j$ in cyclic order) so that its IN and OUT references are equal in number; unequal counts bias the ratio.
+\emph{Gaussian model:} from the references only, the IN and OUT mean vectors $m^{\mathrm{IN}}_c$, $m^{\mathrm{OUT}}_c$
+of every candidate, and one $K\times K$ covariance $S$ shared by all candidates and both worlds, estimated from the
+within-group residuals and shrunk towards a scaled identity (Ledoit--Wolf). \emph{Score:} with the direction
+$w=S^{-1}\,\overline{(m^{\mathrm{IN}}-m^{\mathrm{OUT}})}$ (the difference averaged over candidates) and the projections
+$a_c=w^\top m^{\mathrm{IN}}_c$, $b_c=w^\top m^{\mathrm{OUT}}_c$, the trial's score is the one-dimensional Gaussian
+log-likelihood ratio $(a_c-b_c)\,(w^\top y_{cj}-(a_c+b_c)/2)\,/\,(w^\top S w)$, so the difficulty of each candidate is
+calibrated by its own means while the direction and variance are pooled. \emph{AUC:} pooled over all candidates and
+replicates. In the 3-client setting (Section~\ref{sec:a7}) the same function runs with the target as the only candidate,
+on rounds 1--20, using the target's \emph{noisy} shadow sample (its records with Gaussian pixel noise, as in the
+original paper) unless stated; there the replicates are the IN and OUT worlds of the pairs.
 
 \paragraph{Matched-accuracy statistic.} For each mechanism we run several noise levels and form the curve of attack AUC
 against mean final accuracy, linear between levels and never extrapolated. The two curves are read at a target accuracy,
