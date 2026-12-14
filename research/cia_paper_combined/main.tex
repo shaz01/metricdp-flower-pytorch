@@ -883,4 +883,36 @@ EuroSAT (and CIFAR-10 for LSMA), 20 public images (on which a public-only baseli
 pixel noise, as in the original paper.
 \end{itemize}
 
+\paragraph{Formal privacy of every configuration.} Table~\ref{tab:formal} gives the client-level guarantee (add/remove one
+client, $\mu$-GDP and $\varepsilon$ at $\delta=10^{-5}$) of each mechanism as run, computed from the committed run
+configurations with the repository's accountant; the full table, with every setting, data directory and assumption, is
+in the P6 report. Metric privacy has no formal guarantee, because its noise depends on the submissions. As a description
+of the deployed noise only, its ``effective $\mu$'' $\sqrt{\sum_t (d_t/z)^2}$ is below global DP's $\mu$ at the same $z$
+on EuroSAT and FEMNIST (EuroSAT at 4x: median 25.1 against 35.7) and on the head with 48 clients at $\mu\ge1$ (1.85
+against 2.00 at $\mu=2$), but above it on CIFAR-10 (62.0 against 35.7 at 4x) and far above it on the head with 480
+pseudo-clients (12.6 against 2.00 at $\mu=2$).
+The Alzheimer setting averages by example counts, so no client-level statement applies to either mechanism there.
+
+\begin{table}[h]
+\centering\small
+\caption{Formal client-level privacy ($\delta=10^{-5}$). CNN levels as in the settings above (full participation,
+denominator $N=32$, $T=50$, $C=5$); head levels named by global DP's $\mu$ ($T=10$). Private median: $\mu=\sqrt T\,
+\mathrm{hypot}(q_{\max}/z, 1/\sigma_{\mathrm{bit}})$ from the run's recorded bounds.}\label{tab:formal}
+\begin{tabular}{@{}p{2.9cm}p{2.5cm}p{2.0cm}p{6.2cm}@{}}
+\toprule
+Setting & Mechanism & Level & $\mu$ ($\varepsilon$) \\
+\midrule
+EuroSAT, CIFAR-10, FEMNIST CNN & global DP & 1x, 2x, 4x & 142.9 (10823.2), 71.5 (2857.5), 35.7 (789.9) \\
+ & & 8x, 16x & 17.9 (234.9), 8.93 (77.2) \\
+EuroSAT CNN, 8 clients & global DP & 1x, 2x, 4x & 571.7 (165870.8), 285.9 (42076.5), 142.9 (10823.2) \\
+EuroSAT CNN & private median & 1x, 4x & 150.7 (11991.1), 37.7 (869.0) \\
+Frozen head & global DP & $\mu=0.5, 1, 2$ & 0.50 (2.0), 1.00 (4.4), 2.00 (10.0) \\
+ & & $\mu=4, 8$ & 4.00 (24.4), 8.00 (65.3) \\
+ & Poisson-sampled global DP & $\mu=2, 4$ & 2.00 (8.2), 4.00 (19.9) \\
+ & private median & $\mu=0.5, 1, 2, 4$ & 0.66 (2.7), 1.32 (6.0), 4.15 (25.6), 8.30 (69.0) \\
+Any & metric privacy & all & none (data-dependent noise) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \end{document}

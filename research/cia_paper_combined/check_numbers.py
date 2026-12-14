@@ -32,6 +32,7 @@ SOURCES = [
     # v7 (paper strengthening)
     "reports/cia_v7_p3_tpr.md",
     "reports/cia_v7_e2_repair_b.md",
+    "reports/cia_v7_p6_formal_privacy.md",
 ]
 NUMBER = re.compile(r"(?<![\w.])[+-]?\d+\.\d+")
 LAYOUT = re.compile(r"\[[^\]]*width[^\]]*\]|\{[0-9.]+\\linewidth\}|\\documentclass\[[^\]]*\]")
