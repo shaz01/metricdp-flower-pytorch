@@ -20,8 +20,7 @@ granularity — see `AGENTS.md`'s "Working across machines" section.
 
 **Combined paper for the supervisor (2026-12-14, owner session; branch `docs/cia-paper-supervisor`, not merged).** One
 paper merging the audit and attack drafts, in `research/cia_paper_combined/` (`main.tex`, `refs.bib`, `check_numbers.py`,
-`make_figures.py`, `NOTES.md`; build with `latexmk -pdf main.tex`). Owner decisions: one paper, title "Metric Privacy Does
-Not Protect Clients Better Than Global DP: Auditing Client Inference in Federated Learning", generic LaTeX, byline
+`make_figures.py`, `NOTES.md`; build with `latexmk -pdf main.tex`). Owner decisions: one paper, title "Distance-Calibrated Noise in Federated Learning: No Better Than Global DP Against Client Inference, and Open to Manipulation by One Client", generic LaTeX, byline
 placeholder. Open (owner): authors, venue, responsible disclosure to the audited mechanism's authors (nothing sent), the
 AI-assistance statement, code release, and the review's open items listed in `NOTES.md`.
 

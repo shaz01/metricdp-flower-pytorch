@@ -10,7 +10,9 @@
 ## Owner decisions (2026-12-14)
 
 - One combined paper: the active attack is Section 8 of the audit paper; the separate attack draft is folded in.
-- Title: "Metric Privacy Does Not Protect Clients Better Than Global DP: Auditing Client Inference in Federated Learning".
+- Title (changed 2026-12-14 at the owner's request): "Distance-Calibrated Noise in Federated Learning: No Better Than Global DP Against Client Inference, and Open to Manipulation by One Client". It names the specific calibration rather than metric DP
+  in general, and covers both the audit and the attack. Earlier title: "Metric Privacy Does Not Protect Clients Better
+  Than Global DP: Auditing Client Inference in Federated Learning".
 - Generic LaTeX article with natbib; the venue template comes later.
 - Byline: placeholder.
 
@@ -97,7 +99,6 @@ the source reports were passed in the prompt. It is not an outside review and no
 - TPR at low false-positive rates is not in the main tables (it is in the source reports).
 - Table 3 uses the recomputed values of `reports/cia_v4_paper_tables.md`, which differ from the P1 report by 0.001 in
   four cells and use a clipped pair bootstrap; the paper does not explain the recomputation.
-- The title names "metric privacy" as the audited FL calibration; a reviewer may read it as metric DP in general.
 - Related-work sentences rest on abstracts and the October literature check, not full readings.
 
 ## Figures
