@@ -15,8 +15,8 @@ Plan: `STRENGTHENING.md`. Branch for paper edits: `docs/cia-paper-supervisor`. E
 | P6 formal mu/epsilon table | done | reports/cia_v7_p6_formal_privacy.md (148 rows, 77 with a formal number; cross-check reproduces Appendix A); appendix Table tab:formal; subsampled CNN rows z<0.2 not computed (PLD infeasible), marked |
 | E1 3-client count hidden, ~140 pairs (cap 15 GPU-h) | pre-registered (967b89bb0), code e212df24d; repro+pilots running | |
 | E2 repair (b) at matched accuracy (cap 15) | done (reduced design: head only) | 192 CPU runs, 0.033 CPU-h; primary cells inconclusive, attack effect on median equivalent to 0; reports/cia_v7_e2_repair_b.md; branch feature/cia-v7-e2-repair-b |
-| E3 per-client exclusion filter (cap 8) | not started | |
-| E4 second EuroSAT partition (cap 20) | not started | |
+| E3 per-client exclusion filter (cap 8, CPU) | pre-registered (b4fcf0ac5), code ae8cc2337 (repro exact), pilot 2.77 h projected: full design | |
+| E4 second EuroSAT partition (cap 20) | pre-registered (343f73d22; layout seed 43, R = 16); code being written | |
 | P7 restructure | not started | after tier 2 |
 | Final Gemini reading, OWNER_SUMMARY | not started | |
 
@@ -25,13 +25,15 @@ Plan: `STRENGTHENING.md`. Branch for paper edits: `docs/cia-paper-supervisor`. E
 | Experiment | Pilot | Main | Total | Cap |
 |---|---|---|---|---|
 | E1 | 0 | 0 | 0 | 15 |
-| E2 | 0 | 0 | 0 | 15 |
-| E3 | 0 | 0 | 0 | 8 |
+| E2 | 0 (CPU 0.003) | 0 (CPU 0.033) | 0 | 15 |
+| E3 | 0 (CPU 0.004) | | 0 | 8 (CPU) |
 | E4 | 0 | 0 | 0 | 20 |
 
 ## Running now
 
-E1 repro check (pair 43 gDP 0.024 OUT) then pilot1 (pair 44, sequential) and pilot2 (pair 45, 2 concurrent), started 2026-12-14 14:18 via `~/cia-laptop/v7/e1_chain_pilot.sh`; log `~/cia-laptop/v7/logs/e1_queue.log`.
+- GPU: E1 pilot1 (pair 44, sequential) then pilot2 (pair 45, 2 concurrent), via `~/cia-laptop/v7/e1_chain_pilot.sh`; log `~/cia-laptop/v7/logs/e1_queue.log`.
+- CPU: E3 main waits for E1's pilots to end (so as not to disturb E1's timing), then `e3_queue.sh main 2 12 24 48` and `main 8 6 12 24 48` with 10 workers.
+- E4: runner flag, queue and analysis being written (CPU only); its GPU runs start after E1.
 
 ## Decisions and log
 
@@ -47,3 +49,5 @@ E1 repro check (pair 43 gDP 0.024 OUT) then pilot1 (pair 44, sequential) and pil
   privacy leaks more), reported in Section 4; on the EuroSAT CNN the attack does not raise TPR at 5% FPR.
 - 2026-12-14: E2 done; paper repair (b) paragraph reports the four primary cells and the pmedinf-pmed cells.
 - 2026-12-14: P6 done. Spot-checked: sqrt(50)/0.049472 = 142.93; GDP mu 2 at delta 1e-5 gives epsilon 10.0. Effective mu of metric privacy (descriptive) is below global DP's on EuroSAT/FEMNIST, above on CIFAR-10 and on the 480-pseudo-client head.
+- 2026-12-14: E3 code committed (default path bit-identical; committed mp/mpinf10 reproduced exactly); clarifications fixed before data in its STATE.md; pilot projects 2.77 h, so the full design runs.
+- 2026-12-14: E4 pre-registered: layout seed 43, global DP 1x/2x/4x/8x and metric privacy 1x/2x/4x, R = 16 (reduced from 32 for the 20 GPU-h cap), A1's analysis unchanged.
