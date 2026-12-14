@@ -14,7 +14,7 @@ Plan: `STRENGTHENING.md`. Branch for paper edits: `docs/cia-paper-supervisor`. E
 | P5 read Zheng 2023, Aerni 2024, Andrew 2023 | done 2026-12-14 | Zheng is record-level (corrected); Aerni "propose"; Andrew: our audit is a variant; bib fixed |
 | P6 formal mu / epsilon table | worker running | |
 | E1 3-client count hidden, ~140 pairs (cap 15 GPU-h) | pre-registered (967b89bb0), code e212df24d; repro+pilots running | |
-| E2 repair (b) at matched accuracy (cap 15) | pre-registered f93baa0fe; reduced design (frozen head, CPU) | CNN projected about 31 GPU-h from committed 0.24 GPU-h/run; code being written |
+| E2 repair (b) at matched accuracy (cap 15) | done (reduced design: head only) | 192 CPU runs, 0.033 CPU-h; primary cells inconclusive, attack effect on median equivalent to 0; reports/cia_v7_e2_repair_b.md; branch feature/cia-v7-e2-repair-b |
 | E3 per-client exclusion filter (cap 8) | not started | |
 | E4 second EuroSAT partition (cap 20) | not started | |
 | P7 restructure | not started | after tier 2 |
@@ -45,3 +45,4 @@ E1 repro check (pair 43 gDP 0.024 OUT) then pilot1 (pair 44, sequential) and pil
   committed cost, before any E2 run; it runs on CPU alongside E1 (GPU), which respects one GPU job at a time.
 - 2026-12-14: P3 finding: the 6-client head at 0.619 has TPR at 5% FPR difference +0.052 [+0.026, +0.077] (metric
   privacy leaks more), reported in Section 4; on the EuroSAT CNN the attack does not raise TPR at 5% FPR.
+- 2026-12-14: E2 done; paper repair (b) paragraph reports the four primary cells and the pmedinf-pmed cells.
