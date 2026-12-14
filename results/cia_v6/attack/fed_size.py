@@ -155,7 +155,8 @@ def execute(job: Job) -> str:
     record = {"job": {"n": n, "arm": job.arm, "replicate": job.replicate}, "membership": member.astype(int).tolist(), "active": active,
               "shadow_losses": losses, "final_server_test": out["accuracy"]["server_test"][-1], "noise_std": out["noise_std"],
               "noise_std_by_round": out.get("noise_std_by_round"), "distance_by_round": out.get("distance_by_round"),
-              "filtered_by_round": out.get("filtered_by_round"), "seconds": round(time.time() - started, 2)}
+              "filtered_by_round": out.get("filtered_by_round"), **({"excluded_by_round": out["excluded_by_round"]} if "excluded_by_round" in out else {}),
+              "seconds": round(time.time() - started, 2)}
     runner._atomic_json(job.path, record)
     return f"done n{n} {job.arm} r{job.replicate} {record['final_server_test']:.3f} {record['seconds']}s"
 

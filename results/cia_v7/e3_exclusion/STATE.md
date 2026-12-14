@@ -86,3 +86,12 @@ Section "Stealth and the outlier filter" replaces "Excluding only the flagged cl
 ## Log
 
 - 2026-12-14: pre-registered.
+- 2026-12-14 (before any E3 run): code written (`fedavg.run(exclusion_filter=...)`, adversary mode
+  `adaptive-exclusion`, `run_e3.py`, tests: 51 passed incl. the existing frozen-head tests). Check 1 PASS: committed `mp`
+  and `mpinf10`, n = 12, r000, at mu 8 and mu 2 reproduced exactly (difference 0). The analysis reproduces the committed
+  `mpinf10` AUC and `minus_mp` in all 7 cells exactly. Clarifications of the rules above, fixed now, before data:
+  (a) verdicts are checked in the order equivalent, leaks more, leaks less, inconclusive (as E2); the CNN-follow-up trigger
+  uses this verdict. (b) A round with a single active client is rejected ("fewer than 2 kept" applied literally; possible
+  only at n = 6). (c) With 2 submitted models the filter cannot flag anyone, so the oracle attacker's lambda_t reaches the
+  4096 cap (the rule applied literally). (d) `distance_by_round` stores d_t over the kept clients. (e) One edit outside
+  the E3 folder: `fed_size.execute` stores `excluded_by_round` when `run` returns it (committed runs unaffected).
