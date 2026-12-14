@@ -686,23 +686,10 @@ zero at both accuracies ($+0.003$ \ci{-0.002}{+0.008} and $+0.002$ \ci{-0.001}{+
 \subsection{A canary audit of the deployed noise}\label{sec:canary}
 
 Metric privacy has no formal privacy parameter, so we estimate one empirically with a variant of the canary method of
-\citet{Andrew2023Oneshot}. As there, each canary client returns a fixed random direction scaled to the clipping norm $C$, a
-real client's sensitivity, and canaries that are never inserted serve as the reference. Unlike there, 100 canaries are
-inserted server-side in every round, 200 unobserved canaries form the reference, and instead of the $\varepsilon$ of two
-fitted Gaussians on a maximum-over-rounds statistic we report $\hat\mu$, the difference between the mean cosines of
-observed and unobserved canaries divided by the standard deviation of the unobserved ones, composed over the per-round
-increments of all 50 iterates; on EuroSAT with three seeds. On global DP the estimate recovers the formal $\mu$ (ratios 0.91, 0.97 and 0.99 at 1x, 2x and
-4x). At matched accuracy 0.660, metric privacy's estimate is 33.6 against global DP's 37.5, in line with
-Section~\ref{sec:a3} (with three seeds and accuracy varying by up to 0.085 between them, this 10\% gap is within the
-comparison's resolution); both are far from a meaningful guarantee on this design. Canaries must be kept out of metric
-privacy's distance: letting them enter raises the estimate at a fixed noise ratio (79.0 to 91.0 at 1x) by lowering the
-noise, so the audit would measure a different noise level from the one deployed.
-
-Under attack ($\lambda=10$, canaries outside $d_t$) the estimate rises from 79.0 to 297.8 at 1x (3.77 times) and from 43.1
-to 221.3 at 2x (5.13 times), as the deployed noise falls to 0.140 and 0.150 of its unattacked level. The formal effective
-$\mu$ of Section~\ref{sec:formal} rises by 7.1 and 6.7 times, so the formal worst case overstates the empirical estimate,
-but the audit sees the attack. The final-model estimate rises less (43.9 to 52.8, 33.0 to 52.2), and the attacked runs
-are also more accurate (0.765 against 0.739, 0.759 against 0.691), so these are not matched-accuracy comparisons.
+\citet{Andrew2023Oneshot} (details in Appendix~\ref{app:canary}). On global DP the estimate recovers the formal $\mu$
+(ratios 0.91 to 0.99). At matched accuracy 0.660, metric privacy's estimate is 33.6 against global DP's 37.5, within the
+comparison's resolution, and both are far from a meaningful guarantee. Under attack ($\lambda=10$) the estimate rises 3.77
+times at 1x and 5.13 times at 2x: the audit sees the attack.
 
 \subsection{The general lesson}
 
@@ -995,5 +982,26 @@ from 0.794, 0.711 and 0.674 to 0.876, 0.837 and 0.813 at $n=12,24,48$ ($+0.082$ 
 \ci{+0.129}{+0.148}); with no filter the $\lambda=10$ attacker reaches 0.954--0.988. Per-client exclusion therefore
 narrows the attack without repairing the calibration. It was tested on the head only and at one threshold; the oracle
 attacker bounds what staying under this threshold allows, and the CNN was not run.
+
+\section{Canary audit}\label{app:canary}
+
+Metric privacy has no formal privacy parameter, so we estimate one empirically with a variant of the canary method of
+\citet{Andrew2023Oneshot}. As there, each canary client returns a fixed random direction scaled to the clipping norm $C$, a
+real client's sensitivity, and canaries that are never inserted serve as the reference. Unlike there, 100 canaries are
+inserted server-side in every round, 200 unobserved canaries form the reference, and instead of the $\varepsilon$ of two
+fitted Gaussians on a maximum-over-rounds statistic we report $\hat\mu$, the difference between the mean cosines of
+observed and unobserved canaries divided by the standard deviation of the unobserved ones, composed over the per-round
+increments of all 50 iterates; on EuroSAT with three seeds. On global DP the estimate recovers the formal $\mu$ (ratios 0.91, 0.97 and 0.99 at 1x, 2x and
+4x). At matched accuracy 0.660, metric privacy's estimate is 33.6 against global DP's 37.5, in line with
+Section~\ref{sec:a3} (with three seeds and accuracy varying by up to 0.085 between them, this 10\% gap is within the
+comparison's resolution); both are far from a meaningful guarantee on this design. Canaries must be kept out of metric
+privacy's distance: letting them enter raises the estimate at a fixed noise ratio (79.0 to 91.0 at 1x) by lowering the
+noise, so the audit would measure a different noise level from the one deployed.
+
+Under attack ($\lambda=10$, canaries outside $d_t$) the estimate rises from 79.0 to 297.8 at 1x (3.77 times) and from 43.1
+to 221.3 at 2x (5.13 times), as the deployed noise falls to 0.140 and 0.150 of its unattacked level. The formal effective
+$\mu$ of Section~\ref{sec:formal} rises by 7.1 and 6.7 times, so the formal worst case overstates the empirical estimate,
+but the audit sees the attack. The final-model estimate rises less (43.9 to 52.8, 33.0 to 52.2), and the attacked runs
+are also more accurate (0.765 against 0.739, 0.759 against 0.691), so these are not matched-accuracy comparisons.
 
 \end{document}
