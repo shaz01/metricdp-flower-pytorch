@@ -150,3 +150,35 @@ Package status and decisions: `STATE.md`. Searches and source access for the str
   composed over per-round increments, so Section 8.5 now says "a variant of" and lists the differences, and Section 2 no
   longer calls canary estimation the "closest relative" of randomized inclusion. Zheng and Li: bib now TDSC 21(4),
   4122-4132, 2024. Not re-read: Jayaraman 2019, Liu 2021, Maddock 2022 (CANIFE), Hu 2021 (abstract level).
+- **Interim Gemini reading (2026-12-14).** In-project AI reading, not peer review: gemini-4-neon-high (agy, plan mode)
+  read the whole of `main.tex` after the E3 and canary-appendix commits and returned 24 findings. Each was checked
+  against the text and the committed sources before any change.
+  - Accepted and fixed (19): the Limitations line on repairs contradicted the matched-accuracy run of repair (b) on the
+    head (1); the noise-side bullet claimed "cannot help" and listed noise shapes, which were never tested; it now states
+    what was tested, adds the analytic correlated-noise screen with its numbers from the v4 handoff, and drops noise shapes (3);
+    an internal "P6 report" pointer (4); the Section 6 title and contribution 4 claimed "no measurable" leakage at 8
+    clients where the combined comparison is inconclusive up to +0.053 (5); "at most about 0.03 leakier" read the
+    interval end as a ceiling; it now gives the estimate and the interval end (6); the abstract's "difference lies
+    within" should be "interval lies within" (9); the conclusion's "equal and somewhat greater" for the 3-client
+    setting (10; to be revisited with E1); 1x undefined in the main text, and the head's mu labels for metric privacy and the
+    private median (11); "best blind attackers" for schedule-inference attackers (12); a stale Section reference for the canary numbers (13);
+    the stealth summary's "held within 3 times" and the head-only reading of the round-rejecting filter (14); "helps
+    equally" (15); "no better" and "equivalent to zero" without the margin, and "never less" (17); missing qualifiers
+    (lambda = 2 at mu 8, logit adjustment at fixed noise, the canary attack comparison not at matched accuracy) (19);
+    six unreferenced floats (21); "twin", q_max and sigma_bit undefined (a paragraph on the private median added to
+    Appendix A, from `metricdp_pytorch/private_metric_strategy.py`) (22); "On the head" now says the 48-client head and
+    "one colluder" says "a single attacker" (24).
+  - Partly accepted: (2) the figure does plot subsampling minus metric privacy for the head (checked in
+    `results/cia_v4/paper/figures.py`), so the caption was right; the caption now says the text uses global DP for the
+    head, with the same signs (checked in `reports/cia_v4_paper_tables.md` D-4). (7) the finding said the appendix
+    omits LSMA's failures at 0.714 and 0.572; it does not omit them, but the main-text bullet did, and now names them. (8) R=64 unattacked AUCs 0.671 and
+    0.657 are in `reports/cia_v6_a1_r64.md` and are now in Section 7; "narrowly" dropped; the abstract spells out 64
+    replicates. (16) verdict labels "leaks more/less", "inconclusive" and the 0.05 bar are now defined in Section 3
+    (the bar from `research/cia_roadmap_v3/ROADMAP.md` decision 9: at least 0.05 lower with the interval below 0); the
+    table's "different" label became "leaks more". (20) Limitations now mention the 3-client mechanical check; Table 1
+    was not extended. (23) only the canary appendix's lead-in, duplicated word for word, was replaced; the dose and
+    stealth appendices were left, as they add detail.
+  - Not applied: (18) a per-interval statement of level and estimator for every table; each interval's estimator would
+    have to be re-derived from its source, and the main ones are already labelled in their captions.
+  - Checks after the fixes: check_numbers 413 decimals, 0 missing; `--control` exit 1; latexmk clean (only the
+    pre-existing 2.6pt overfull box); 27 pages.
