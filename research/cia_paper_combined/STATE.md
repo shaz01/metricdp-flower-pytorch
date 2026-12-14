@@ -17,7 +17,7 @@ Plan: `STRENGTHENING.md`. Branch for paper edits: `docs/cia-paper-supervisor`. E
 | E2 repair (b) at matched accuracy (cap 15) | done (reduced design: head only) | 192 CPU runs, 0.033 CPU-h; primary cells inconclusive, attack effect on median equivalent to 0; reports/cia_v7_e2_repair_b.md; branch feature/cia-v7-e2-repair-b |
 | E3 per-client exclusion filter (cap 8, CPU) | pre-registered (b4fcf0ac5), code ae8cc2337 (repro exact), pilot 2.77 h projected: full design | |
 | E4 second EuroSAT partition (cap 20) | pre-registered (343f73d22; layout seed 43, R = 16); code being written | |
-| P7 restructure | not started | after tier 2 |
+| P7 restructure | part 1 done (moves); summary figure next | after tier 2 |
 | Final Gemini reading, OWNER_SUMMARY | not started | |
 
 ## GPU-hours used (laptop GPU)
@@ -51,3 +51,9 @@ Plan: `STRENGTHENING.md`. Branch for paper edits: `docs/cia-paper-supervisor`. E
 - 2026-12-14: P6 done. Spot-checked: sqrt(50)/0.049472 = 142.93; GDP mu 2 at delta 1e-5 gives epsilon 10.0. Effective mu of metric privacy (descriptive) is below global DP's on EuroSAT/FEMNIST, above on CIFAR-10 and on the 480-pseudo-client head.
 - 2026-12-14: E3 code committed (default path bit-identical; committed mp/mpinf10 reproduced exactly); clarifications fixed before data in its STATE.md; pilot projects 2.77 h, so the full design runs.
 - 2026-12-14: E4 pre-registered: layout seed 43, global DP 1x/2x/4x/8x and metric privacy 1x/2x/4x, R = 16 (reduced from 32 for the 20 GPU-h cap), A1's analysis unchanged.
+- 2026-12-14: P7 part 1 (started while E1 holds the GPU; experiment results are added to the restructured text as they
+  arrive): the defense survey (incl. LSMA, label-mix share, the two checks), dose-response/federation size/3-client,
+  stealth and the filter, the two proofs and the schedule-inference paragraph moved verbatim to Appendices B-E; main text
+  keeps short summaries with pointers. Main text now ends on page 16 (was 19). No result dropped.
+- 2026-12-14: check_numbers.py now also strips `p{<n>cm}` column widths (layout, like `width=`). The P6 table's widths
+  2.9 and 6.2 were matched as decimals; the P6 commit's check had run before the column change. Control still exits 1.

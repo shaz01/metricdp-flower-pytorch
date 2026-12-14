@@ -35,7 +35,7 @@ SOURCES = [
     "reports/cia_v7_p6_formal_privacy.md",
 ]
 NUMBER = re.compile(r"(?<![\w.])[+-]?\d+\.\d+")
-LAYOUT = re.compile(r"\[[^\]]*width[^\]]*\]|\{[0-9.]+\\linewidth\}|\\documentclass\[[^\]]*\]")
+LAYOUT = re.compile(r"\[[^\]]*width[^\]]*\]|\{[0-9.]+\\linewidth\}|\\documentclass\[[^\]]*\]|\bp\{[0-9.]+cm\}")
 
 
 def numbers(text: str) -> set[str]:
