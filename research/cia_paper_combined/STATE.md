@@ -9,8 +9,8 @@ Plan: `STRENGTHENING.md`. Branch for paper edits: `docs/cia-paper-supervisor`. E
 |---|---|---|
 | P1 original code, d_t on unclipped models? | done 2026-12-14 | yes: `aggregate_fit` measures d_t before clipping (commit 90cda03); Section 8.1 |
 | P2 attacker specification | done 2026-12-14 | Section 3 Attacker paragraph from `audit_attacks.py` 20-94 |
-| P3 TPR at 5% FPR | not started | |
-| P4 Gaussian equal-leakage proposition | done 2026-12-14 | Proposition 2 + proof in Section 4 (assumptions A1-A3; exact ratio and second-order expansion) |
+| P3 TPR at 5% FPR | done 2026-12-14 | Table 2 column (11 cells; 4 new in `reports/cia_v7_p3_tpr.md`), EuroSAT attack table column; 1% FPR stated as uninterpreted. Finding: 6-client head at 0.619 TPR diff +0.052 [+0.026, +0.077] (MP leaks more) |
+| P4 Gaussian equal-leakage proposition | done 2026-12-14 | Proposition `prop:equal` + proof in Section 4 (assumptions A1-A3; exact ratio and second-order expansion) |
 | P5 read Zheng 2023, Aerni 2024, Andrew 2023 | done 2026-12-14 | Zheng is record-level (corrected); Aerni "propose"; Andrew: our audit is a variant; bib fixed |
 | P6 formal mu / epsilon table | worker running | |
 | E1 3-client count hidden, ~140 pairs (cap 15 GPU-h) | pre-registered (967b89bb0), code e212df24d; repro+pilots running | |

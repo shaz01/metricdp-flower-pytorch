@@ -29,6 +29,8 @@ SOURCES = [
     "research/cia_roadmap_v6/RESULTS_HANDOFF.md", "reports/cia_v6_a1_attack.md", "reports/cia_v6_a1_r64.md",
     "reports/cia_v6_a7_fixed_denominator.md", "reports/cia_v6_a7_matched.md", "reports/cia_v6_a1_femnist.md",
     "reports/cia_v6_l1_lsma_fixed.md",
+    # v7 (paper strengthening)
+    "reports/cia_v7_p3_tpr.md",
 ]
 NUMBER = re.compile(r"(?<![\w.])[+-]?\d+\.\d+")
 LAYOUT = re.compile(r"\[[^\]]*width[^\]]*\]|\{[0-9.]+\\linewidth\}|\\documentclass\[[^\]]*\]")

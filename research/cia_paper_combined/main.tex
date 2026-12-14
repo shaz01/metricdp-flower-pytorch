@@ -212,9 +212,10 @@ difference lies inside $\pm0.03$ AUC. The margin was fixed before the comparison
 
 \paragraph{Separability and low false-positive rates.} We report $d' = \sqrt{2}\,\Phi^{-1}(\mathrm{AUC})$ and the ratio
 $d'(\text{mechanism})/d'(\text{reference})$ only where the reference AUC is at least 0.55, because the ratio is unstable
-near chance. We also computed the difference in true-positive rate at 5\% false-positive rate; in every EuroSAT,
-CIFAR-10 and 48-client frozen-head cell of Table~\ref{tab:a3} its interval includes 0, so we report AUC. The rate at 1\%
-false-positive rate rests on about five false positives per configuration and is not interpreted.
+near chance. Beside the AUC difference, Table~\ref{tab:a3} gives the difference in true-positive rate at 5\% false-positive
+rate, matched and jackknifed in the same way. The verdicts use AUC. The rate at 1\% false-positive rate rests on about
+five false positives per configuration on EuroSAT and FEMNIST (512 OUT scores) and about thirteen on the 6-client head
+(1280); we computed it but do not interpret it.
 
 \paragraph{What absolute AUC means.} Absolute AUC depends on the design, the number of active clients and the number of
 replicates $R$. Differences within one design are the quantities we interpret.
@@ -260,23 +261,23 @@ AUC.}\label{fig:a3}
 
 \begin{table}[t]
 \centering\small
-\caption{Metric privacy minus global DP at matched accuracy (negative: metric privacy leaks less). Pair jackknife at
-97.5\%.}\label{tab:a3}
-\resizebox{\linewidth}{!}{\begin{tabular}{@{}lllrll@{}}
+\caption{Metric privacy minus global DP at matched accuracy (negative: metric privacy leaks less): attack AUC and
+true-positive rate at 5\% false-positive rate. Pair jackknife at 97.5\%; the verdict uses AUC.}\label{tab:a3}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lllrlll@{}}
 \toprule
-Setting & Attacker & Target acc. & Difference \ci{}{} & $d'$ ratio & Within $\pm0.03$? \\
+Setting & Attacker & Target acc. & Difference \ci{}{} & TPR at 5\% FPR \ci{}{} & $d'$ ratio & Within $\pm0.03$? \\
 \midrule
-EuroSAT & standard, 11 checkpoints & 0.740 & $-0.000$ \ci{-0.019}{+0.018} & 1.00 & yes \\
-EuroSAT & standard, 11 checkpoints & 0.660 & $+0.015$ \ci{-0.016}{+0.045} & 1.09 & no: inconclusive \\
-EuroSAT & every round, 51 & 0.740 & $+0.008$ \ci{-0.010}{+0.027} & 1.04 & yes \\
-EuroSAT & every round, 51 & 0.660 & $+0.015$ \ci{+0.000}{+0.030} & 1.09 & no: ``different'' by $<0.001$ \\
-CIFAR-10 & standard & 0.547 & $-0.002$ \ci{-0.008}{+0.005} & 0.98 & yes \\
-Frozen head, 48 clients & standard & 0.843 & $+0.008$ \ci{-0.001}{+0.017} & 1.06 & yes \\
-Frozen head, 48 clients & standard & 0.714 & $-0.005$ \ci{-0.015}{+0.004} & 0.93 & yes \\
-Frozen head, 6 clients & standard & 0.619 & $+0.007$ \ci{+0.002}{+0.012} & 1.03 & yes \\
-Frozen head, 6 clients & standard & 0.807 & $-0.013$ \ci{-0.017}{-0.009} & 0.942 & yes \\
-FEMNIST by writer & standard & 0.318 & $-0.003$ \ci{-0.016}{+0.011} & 0.98 & yes \\
-FEMNIST by writer & standard & 0.063 & $-0.033$ \ci{-0.064}{-0.002} & 0.71 & no: ``leaks less'', near chance \\
+EuroSAT & standard, 11 checkpoints & 0.740 & $-0.000$ \ci{-0.019}{+0.018} & $-0.018$ \ci{-0.119}{+0.083} & 1.00 & yes \\
+EuroSAT & standard, 11 checkpoints & 0.660 & $+0.015$ \ci{-0.016}{+0.045} & $+0.006$ \ci{-0.040}{+0.051} & 1.09 & no: inconclusive \\
+EuroSAT & every round, 51 & 0.740 & $+0.008$ \ci{-0.010}{+0.027} & $-0.021$ \ci{-0.167}{+0.126} & 1.04 & yes \\
+EuroSAT & every round, 51 & 0.660 & $+0.015$ \ci{+0.000}{+0.030} & $+0.002$ \ci{-0.066}{+0.070} & 1.09 & no: ``different'' by $<0.001$ \\
+CIFAR-10 & standard & 0.547 & $-0.002$ \ci{-0.008}{+0.005} & $-0.015$ \ci{-0.040}{+0.011} & 0.98 & yes \\
+Frozen head, 48 clients & standard & 0.843 & $+0.008$ \ci{-0.001}{+0.017} & $+0.002$ \ci{-0.054}{+0.058} & 1.06 & yes \\
+Frozen head, 48 clients & standard & 0.714 & $-0.005$ \ci{-0.015}{+0.004} & $-0.003$ \ci{-0.027}{+0.022} & 0.93 & yes \\
+Frozen head, 6 clients & standard & 0.619 & $+0.007$ \ci{+0.002}{+0.012} & $+0.052$ \ci{+0.026}{+0.077} & 1.03 & yes \\
+Frozen head, 6 clients & standard & 0.807 & $-0.013$ \ci{-0.017}{-0.009} & $-0.119$ \ci{-0.290}{+0.052} & 0.942 & yes \\
+FEMNIST by writer & standard & 0.318 & $-0.003$ \ci{-0.016}{+0.011} & $-0.002$ \ci{-0.027}{+0.023} & 0.98 & yes \\
+FEMNIST by writer & standard & 0.063 & $-0.033$ \ci{-0.064}{-0.002} & $-0.017$ \ci{-0.055}{+0.020} & 0.71 & no: ``leaks less'', near chance \\
 \bottomrule
 \end{tabular}}
 \end{table}
@@ -286,7 +287,9 @@ attacker is inconclusive (its interval reaches $+0.045$). With every round obser
 0.03 AUC leakier at 0.660 ($+0.015$ \ci{+0.000}{+0.030}): the interval's ends are $+0.0003$ and $+0.0303$, so by our rule
 the cell is ``different'', by less than 0.001 at each end, a difference at the edge of the design's resolution; the
 two-way bootstrap \ci{-0.010}{+0.042} and the 11-checkpoint attacker contain 0. Both cells point towards metric privacy
-leaking slightly \emph{more}, never less. No cell at a
+leaking slightly \emph{more}, never less. The true-positive rate at 5\% false-positive rate tells the same story: ten of
+the eleven intervals include 0, and the exception, the 6-client head at 0.619 ($+0.052$ \ci{+0.026}{+0.077}; 0.451
+against 0.400), again has metric privacy leaking more. No cell at a
 useful accuracy shows metric privacy better by more than the margin. The one cell that does is FEMNIST at accuracy 0.063, where our
 pre-registered words read ``metric privacy leaks less''. On this 62-class task both mechanisms' models are then near
 chance, the interval's upper end is $-0.002$, and the 95\% two-way bootstrap \ci{-0.061}{+0.006} includes 0; we report
@@ -647,7 +650,7 @@ The distance ratio predicts the measured noise ratio to within 6\% (head, $\lamb
 
 \paragraph{Frozen head} (48 clients, 32 replicates; AUC without DP 0.921). At global DP's $\mu=2$, inflating every round
 cuts metric privacy's noise standard deviation from 0.0331 to 0.0071 and lifts the attack AUC from 0.631 to 0.810 ($\mu=4$:
-0.708 to 0.865); the true-positive rate at 5\% false positives rises from 0.088 to 0.361. At matched accuracy this mostly
+0.708 to 0.865); the true-positive rate at 5\% false positives rises from 0.088 to 0.361 (global DP: 0.107). At matched accuracy this mostly
 moves metric privacy along global DP's curve ($+0.024$ \ci{-0.001}{+0.050} at 0.843), because less noise also buys
 accuracy. Of the two schedules tested, inflating in alternate rounds is the stronger at matched accuracy: the low-noise rounds leak and
 the noisy rounds hold accuracy back, so metric privacy then leaks clearly more than global DP at the same accuracy
@@ -661,21 +664,23 @@ AUC to about the level of training without DP. Our pre-registered rule for ``pro
 minus no-DP above $-0.02$) is not met at $R=32$, nor after doubling to $R=64$ ($-0.009$ \ci{-0.022}{+0.005} at 2x,
 $-0.013$ \ci{-0.030}{+0.004} at 4x): the attacked AUCs (0.701 and 0.696 against 0.709 without DP at
 $R=64$) do not rise above the no-DP level, and the intervals still reach below $-0.02$. On this design global DP's own curve is flat near the no-DP level (AUC 0.670--0.720 from 1x to 4x),
-which limits how far any attack can be told apart from ``removed''.
+which limits how far any attack can be told apart from ``removed''. At 5\% false-positive rate the attack does not help on the CNN: the true-positive rate is 0.166 and 0.160
+attacked against 0.184 and 0.193 unattacked (512 OUT scores per configuration), so the AUC gain does not reach the
+low-false-positive region.
 
 \begin{table}[t]
 \centering\small
 \caption{Dispersion inflation on the EuroSAT CNN ($R=32$, $\lambda=10$, every round). Last column: attacked minus no DP,
 97.5\% pair jackknife.}\label{tab:x1}
-\begin{tabular}{@{}lrrrl@{}}
+\begin{tabular}{@{}lrrrrl@{}}
 \toprule
-Metric privacy & Accuracy & AUC & Noise / unattacked & Attacked $-$ no DP \\
+Metric privacy & Accuracy & AUC & TPR at 5\% & Noise / unattacked & Attacked $-$ no DP \\
 \midrule
-2x, unattacked & 0.678 & 0.679 & & \\
-2x, attacked & 0.794 & 0.719 & 0.15 & $-0.005$ \ci{-0.026}{+0.016} \\
-4x, unattacked & 0.606 & 0.685 & & \\
-4x, attacked & 0.783 & 0.719 & 0.18 & $-0.005$ \ci{-0.031}{+0.022} \\
-4x, repair (a), attacked & 0.676 & 0.671 & 0.58 & $-0.052$ \ci{-0.086}{-0.018} \\
+2x, unattacked & 0.678 & 0.679 & 0.184 & & \\
+2x, attacked & 0.794 & 0.719 & 0.166 & 0.15 & $-0.005$ \ci{-0.026}{+0.016} \\
+4x, unattacked & 0.606 & 0.685 & 0.193 & & \\
+4x, attacked & 0.783 & 0.719 & 0.160 & 0.18 & $-0.005$ \ci{-0.031}{+0.022} \\
+4x, repair (a), attacked & 0.676 & 0.671 & 0.195 & 0.58 & $-0.052$ \ci{-0.086}{-0.018} \\
 \bottomrule
 \end{tabular}
 \end{table}
