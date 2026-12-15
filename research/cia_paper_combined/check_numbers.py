@@ -30,6 +30,7 @@ SOURCES = [
     "reports/cia_v6_a7_fixed_denominator.md", "reports/cia_v6_a7_matched.md", "reports/cia_v6_a1_femnist.md",
     "reports/cia_v6_l1_lsma_fixed.md",
     # v7 (paper strengthening)
+    "reports/cia_v2_m0_measurement.md",  # 97.5% interval level (calibration)
     "reports/cia_v7_p3_tpr.md",
     "reports/cia_v7_e2_repair_b.md", "reports/cia_v7_e3_exclusion.md", "reports/cia_v7_e1_three_client.md",
     "reports/cia_v7_p6_formal_privacy.md",

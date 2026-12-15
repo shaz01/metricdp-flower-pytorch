@@ -30,12 +30,13 @@ maximum distance between client models, and has been proposed as a way to protec
 global differential privacy (DP). We audit that claim against client inference, where an attacker decides from the
 released global models whether a given client took part. Using randomized-inclusion audits with independent randomness
 in every world, a calibrated likelihood-ratio attacker, and a comparison at matched model accuracy, we find three things.
-\textbf{(i)}~At matched accuracy metric privacy leaks like global DP: in eight of eleven comparisons on EuroSAT,
-CIFAR-10, a frozen-feature head and FEMNIST with writers as clients ($-0.003$ \ci{-0.016}{+0.011} at accuracy 0.318),
-including against an attacker that observes every round, the 97.5\% interval of the difference in attack AUC lies
-within $\pm0.03$. Of the other
+\textbf{(i)}~At matched accuracy metric privacy shows no detectable advantage over global DP: on EuroSAT the attack AUC
+differs by $-0.000$ \ci{-0.019}{+0.018} (97.5\% interval) at accuracy 0.740, and in eight of eleven comparisons on EuroSAT,
+CIFAR-10, a frozen-feature head and FEMNIST with writers as clients, including against an attacker that observes every
+round, the interval lies within $\pm0.03$. Of the other
 three, one is inconclusive, one reads ``leaks more'' with the interval clearing 0 and the margin by less than 0.001, and
-one reads ``leaks less'' at near-chance accuracy; none shows metric privacy leaking less at a useful accuracy. In the original paper's 3-client setting the comparison is inconclusive ($+0.013$ \ci{-0.040}{+0.066} over 84 pairs).
+one reads ``leaks less'' at near-chance accuracy. At a useful accuracy one interval lies below 0, on a 6-client head
+($-0.013$ \ci{-0.017}{-0.009}), a difference inside the margin that a two-way bootstrap does not confirm. In the original paper's 3-client setting the comparison is inconclusive ($+0.013$ \ci{-0.040}{+0.066} over 84 pairs).
 \textbf{(ii)}~The original protection claim does not hold in its own setting: a calibrated attacker identifies the target
 client under both mechanisms, and the noise level there also reveals the participant count, under global DP as
 well. \textbf{(iii)}~Because the noise is set from what clients submit, one active participant can shrink
@@ -72,17 +73,18 @@ comparison to a published federated mechanism.
 clients with complementary replicate pairs and no private randomness shared between the worlds being compared, a calibrated
 likelihood-ratio attacker, and a matched-accuracy difference with a pair-jackknife interval. We also document a measurement
 pitfall that this design avoids: when the two worlds share the server's random sequence, paired scores cancel the DP noise.
-\item \textbf{The audit result} (Section~\ref{sec:a3}). At matched accuracy metric privacy is equivalent to global DP
-within $\pm0.03$ AUC in eight of eleven comparisons across four learning settings, the frozen head with both 48 and 6 clients (with 6 by the pair
+\item \textbf{The audit result} (Section~\ref{sec:a3}). At matched accuracy metric privacy shows no detectable
+advantage over global DP: $-0.000$ \ci{-0.019}{+0.018} AUC on EuroSAT at 0.740, with the 97.5\% interval within $\pm0.03$ in eight of eleven comparisons across four learning settings, the frozen head with both 48 and 6 clients (with 6 by the pair
 jackknife), including an attacker that watches every round (at 0.740); with every round observed at 0.660 it is $+0.015$ leakier, with an interval from $+0.0003$ to $+0.0303$, just
-clearing 0 and the margin. No
-comparison shows it leaking less at a useful accuracy, and a simple Gaussian argument explains why.
+clearing 0 and the margin. The one
+interval below 0 at a useful accuracy (6-client head, $-0.013$ \ci{-0.017}{-0.009}) lies inside the margin, and a simple
+Gaussian argument explains why equal accuracy should give equal leakage.
 \item \textbf{A re-examination of the original claim} (Section~\ref{sec:a7}). In the original 3-client setting a calibrated
 attacker identifies the target client under both mechanisms; the noise level there also reveals the participant count,
 under global DP as well, and with the count hidden the matched comparison is inconclusive over 84 pairs (interval
 reaching $+0.066$).
 \item \textbf{The noise level as a side channel} (Section~\ref{sec:a4}), readable in small federations; at 8 clients
-we detect no added leakage at matched accuracy (the loss-only comparison is equivalent; the combined one is inconclusive,
+we detect no added leakage at matched accuracy (the loss-only interval lies within $\pm0.03$; the combined one is inconclusive,
 with an interval reaching $+0.053$).
 \item \textbf{What does and does not beat global DP} (Section~\ref{sec:defenses}). Client subsampling helps on EuroSAT only while the
 sampling schedule is secret, and on the frozen head not even then; the label-channel and local-training defenses we ran
@@ -213,6 +215,10 @@ against mean final accuracy, linear between levels and never extrapolated. The t
 and we report mechanism minus reference. The interval is the pair jackknife at 97.5\% (leave one complementary pair
 out); a two-way bootstrap over candidates and replicates is computed alongside and reported where it changes the reading.
 Matched-accuracy differences use 97.5\% intervals; single-configuration AUCs in the 3-client tables use 95\%.
+The 97.5\% level is a calibration, not a multiplicity correction. It was set by simulation before any comparison was
+tested: with 32 candidates and $R=32$ the jackknife's standard error runs slightly low, so nominal 95\% intervals excluded a
+true zero difference in 6--7\% of simulated comparisons over all candidates, and 97.5\% intervals in 2.2--3.0\%. The other
+designs (3, 6 and 8 clients, larger $R$) carry the level over without that calibration.
 Intervals are not adjusted for the number of cells or settings. Two designs added data after a first inconclusive look
 (the 3-client comparison, 44 to 84 pairs; the EuroSAT attack, $R=32$ to 64); their intervals are nominal, not adjusted
 for that. A target outside either curve's range is
@@ -259,7 +265,7 @@ Alzheimer MRI & 3 clients & the original paper's CNN & 20 rounds & original sett
 \end{tabular}}
 \end{table}
 
-\section{At matched accuracy, metric privacy leaks like global DP}\label{sec:a3}
+\section{At matched accuracy, metric privacy shows no detectable advantage}\label{sec:a3}
 
 \begin{figure}[t]
 \centering
@@ -305,7 +311,9 @@ FEMNIST by writer & standard & 0.063 & $-0.033$ \ci{-0.064}{-0.002} & $-0.017$ \
 \end{tabular}}
 \end{table}
 
-\paragraph{Equivalence.} Eight of the eleven cells in Table~\ref{tab:a3} are equivalent (Figure~\ref{fig:summary}). The 0.660 cell under the standard
+\paragraph{No detectable advantage.} In the main setting, EuroSAT at 0.740, metric privacy minus global DP is $-0.000$
+\ci{-0.019}{+0.018}. Eight of the eleven intervals in Table~\ref{tab:a3} lie within $\pm0.03$, the verdict our rule calls
+equivalent (Figure~\ref{fig:summary}); this bounds the difference and does not show that it is zero. The 0.660 cell under the standard
 attacker is inconclusive (its interval reaches $+0.045$). With every round observed (Figure~\ref{fig:a3}), metric
 privacy is $+0.015$ \ci{+0.000}{+0.030} leakier at 0.660: the interval's ends are $+0.0003$ and $+0.0303$, so by our rule
 metric privacy leaks more there, with the interval clearing 0 and the margin by less than 0.001 at each end, a difference at the edge of the design's resolution; the
@@ -313,7 +321,9 @@ two-way bootstrap \ci{-0.010}{+0.042} and the 11-checkpoint attacker contain 0. 
 leaking slightly \emph{more}, and neither interval lies below 0. The true-positive rate at 5\% false-positive rate tells the same story: ten of
 the eleven intervals include 0, and the exception, the 6-client head at 0.619 ($+0.052$ \ci{+0.026}{+0.077}; 0.451
 against 0.400), again has metric privacy leaking more. No cell at a
-useful accuracy reads ``metric privacy leaks less''. The one cell that does is FEMNIST at accuracy 0.063, where the
+useful accuracy reads ``metric privacy leaks less'' under our rule, but one interval does lie below 0: the 6-client head at
+0.807, $-0.013$ \ci{-0.017}{-0.009}. It is inside the margin, its two-way bootstrap \ci{-0.042}{+0.038} contains 0, and
+the same head at 0.619 has the opposite sign ($+0.007$ \ci{+0.002}{+0.012}), so we do not read it as an advantage. The one cell that reads ``leaks less'' is FEMNIST at accuracy 0.063, where the
 interval lies below 0 but reaches past $-0.03$, so a difference smaller than the margin is not excluded. On this 62-class task both mechanisms' models are then near
 chance, the interval's upper end is $-0.002$, and the 95\% two-way bootstrap \ci{-0.061}{+0.006} includes 0; we report
 the verdict and do not read it as protection at a useful accuracy.
@@ -528,7 +538,7 @@ more at 0.843 even with the schedule secret ($+0.081$ \ci{+0.049}{+0.112}), and 
 
 Appendix~\ref{app:defenses} gives the full survey with its numbers; in brief:
 \begin{itemize}
-\item \textbf{Noise-side defenses} are not promising on this evidence: a data-dependent calibration rule leaks like global DP
+\item \textbf{Noise-side defenses} are not promising on this evidence: a data-dependent calibration rule shows no detectable advantage over global DP
 at matched accuracy (Section~\ref{sec:a3}), in the idealized model of Proposition~\ref{prop:equal} varying the noise
 over rounds gives no gain when the client's contribution has constant size, and correlated noise was screened out analytically, not run.
 \item \textbf{Label-channel and local-training defenses} fail or fall short of a 0.05 AUC reduction: a prior-neutral
@@ -686,7 +696,8 @@ Both repairs cost accuracy at a fixed noise multiplier (head, $\mu=2$, unattacke
 unrepaired metric privacy and 0.842 for global DP). Repair (b) makes the calibration statistic differentially private, so
 metric privacy becomes an accounted variant of global DP; repair (a) only bounds the statistic, which remains
 data-dependent and unaccounted.
-At matched accuracy (head, 48 clients, 32 replicates per level, the private median run at seven levels), the private
+At matched accuracy (head, 48 clients, 32 replicates per level, the private median run at seven levels, of which the three added
+for this comparison, named 1.5, 6 and 8, have no formal privacy figure), the private
 median is neither shown equivalent to global DP nor shown to differ from it: $-0.006$ \ci{-0.054}{+0.043} at accuracy
 0.843 and $-0.027$ \ci{-0.078}{+0.024} at 0.714 unattacked, $-0.003$ \ci{-0.053}{+0.048} and $-0.025$ \ci{-0.077}{+0.027}
 attacked; all four intervals are wider than the $\pm0.03$ margin. The attack's effect on the median is shown equivalent to
@@ -714,8 +725,8 @@ need an additional protocol that itself reveals a statistic about each client.
 
 \section{Discussion and limitations}\label{sec:discussion}
 
-\paragraph{What the results say.} A practitioner who wants client-level protection at a given accuracy gains nothing from
-metric privacy over global DP, and against an active participant metric privacy needs a repair. Subsampling helps only if
+\paragraph{What the results say.} A practitioner who wants client-level protection at a given accuracy gains nothing
+we can detect from metric privacy over global DP, and against an active participant metric privacy needs a repair. Subsampling helps only if
 the sampling schedule is kept from every party the threat model includes.
 
 \paragraph{Limitations.}
@@ -725,7 +736,8 @@ agree with EuroSAT; larger models and longer training are untested.
 \item \emph{Attacker class.} Loss-trajectory attackers on released global models, a noise-level attacker and a label-mix
 decoder. A stronger attacker could separate the mechanisms; the additional attackers we tried did not.
 \item \emph{Resolution.} The pair jackknife at 32 replicates resolves differences of about 0.03 AUC; the every-round
-difference at 0.660 sits at that edge, and in the 3-client setting 84 pairs still leave an interval from $-0.040$ to $+0.066$.
+difference at 0.660 sits at that edge, and in the 3-client setting 84 pairs still leave an interval from $-0.040$ to $+0.066$. We stopped there and did not add
+pairs, so that comparison remains inconclusive.
 \item \emph{Formal guarantees.} The DP guarantee is vacuous on the CNNs and meaningful only on the frozen head; the CNNs
 audit the regime practitioners run (and the original paper's), the head the regime with a meaningful guarantee. On the
 EuroSAT CNN global DP's whole AUC range from no DP to 4x noise is about 0.05, not much wider than the margin.
@@ -742,15 +754,17 @@ interval misses the margin by less than 0.001.
 impossibility results.
 \item \emph{The attack.} One CNN and one head, with a mechanical check in the 3-client setting; the T-C attacker estimates the honest distance as $\sqrt2\,s$ rather than
 observing it (the oracle of Section~\ref{sec:stealth-main} and the colluders of the repairs are stress tests outside T-C); the ``removed'' rule is unresolved on EuroSAT; repair (a), and repair (b) on the CNN, were run at fixed noise
-multipliers (on the head, repair (b) at matched accuracy is inconclusive against global DP); per-client exclusion was tested on the head only, at one threshold; adaptive clipping
+multipliers (on the head, repair (b) at matched accuracy is inconclusive against global DP); per-client exclusion was tested on the head only, at one threshold: the pre-registered condition for a follow-up on the
+CNN was met, but we did not run it, so whether a sub-threshold attacker gains as much on a CNN is untested; adaptive clipping
 and record-level harms are not tested.
 \end{itemize}
 
 \section{Conclusion}
 
-Metric privacy's data-dependent noise does not buy client-level protection beyond global DP at equal accuracy, in four
-learning settings including natural feature skew, and against an attacker that watches every round on EuroSAT it is equivalent at 0.740 and $+0.015$ AUC
-leakier at 0.660, with an interval from $+0.0003$ to $+0.0303$, just clearing 0 and the margin. In the original
+At equal accuracy, metric privacy's data-dependent noise shows no detectable advantage over global DP in client-level
+protection: $-0.000$ \ci{-0.019}{+0.018} AUC on EuroSAT at 0.740, and intervals within $\pm0.03$ in eight of eleven
+comparisons across four learning settings including natural feature skew. Against an attacker that watches every round on
+EuroSAT the difference is $+0.008$ \ci{-0.010}{+0.027} at 0.740 and $+0.015$ at 0.660, where metric privacy reads leakier with an interval from $+0.0003$ to $+0.0303$, just clearing 0 and the margin. In the original
 3-client setting, with the participant count hidden, the matched comparison is inconclusive over 84 pairs ($+0.013$, interval from $-0.040$ to $+0.066$),
 and the original protection claim does not hold there. Because the noise is set from client submissions, one participant
 can shrink everyone's noise. Privatizing the statistic repairs this, at the price of turning metric privacy into an
@@ -802,7 +816,7 @@ The Alzheimer setting averages by example counts, so no client-level statement a
 \caption{Formal client-level privacy ($\delta=10^{-5}$). CNN levels as in the settings above (full participation,
 denominator $N=32$, $T=50$, $C=5$); head levels named by global DP's $\mu$ ($T=10$). Private median: $\mu=\sqrt T\,
 \sqrt{(q_{\max}/z)^2+\sigma_{\mathrm{bit}}^{-2}}$ from the run's recorded bounds; the head's added private-median levels
-$\mu=1.5, 6, 8$ (Section~\ref{sec:attack}) are not accounted here.}\label{tab:formal}
+$\mu=1.5, 6, 8$ (Section~\ref{sec:attack}) have no formal privacy figure.}\label{tab:formal}
 \begin{tabular}{@{}p{2.9cm}p{2.5cm}p{2.0cm}p{6.2cm}@{}}
 \toprule
 Setting & Mechanism & Level & $\mu$ ($\varepsilon$) \\
@@ -869,7 +883,7 @@ matched-accuracy comparison with metric privacy was run at 100 rounds. The 500-r
 \subsection{Defenses that fail or fall short}
 
 \begin{itemize}
-\item \textbf{Noise-side defenses}: a data-dependent calibration rule (metric privacy itself) leaks like global DP at
+\item \textbf{Noise-side defenses}: a data-dependent calibration rule (metric privacy itself) shows no detectable advantage over global DP at
 matched accuracy (Section~\ref{sec:a3}), and in the model of Proposition~\ref{prop:equal} varying the noise over rounds can
 only add leakage at equal accuracy. Correlated noise was screened analytically, not run: under full participation,
 DP-FTRL-style factorizations need 1.01--1.59 times DP-FedAvg's noise to match model error at 50 rounds, and the measured
@@ -957,9 +971,14 @@ metric privacy, $z=0.024$ & 0.985 & \ci{0.955}{1.000} & 0.813 \\
 
 \paragraph{Why DP raises the AUC here.} The shadow sample is the original paper's: 10\% of the target's records with
 20\% pixel noise. Without DP the calibrated attacker reaches only 0.638 on it, while the same attacker with clean shadow
-records reaches 1.000. With DP the IN world's loss on the noisy shadow sample moves away from the OUT world's in a
-consistent direction (at $z=0.024$ it is higher in 19 of 20 pairs), which the calibrated attacker learns from its
-reference trajectories; so DP does not create the leak, it changes how visible it is through this shadow sample.
+records reaches 1.000; so DP does not create the leak, it changes how visible it is through this shadow sample. With DP the
+IN world's final-round loss on the noisy shadow sample differs from the OUT world's in a direction that is consistent
+within a configuration but not across them: it is higher in 19 of 20 pairs under global DP at $z=0.024$, but in only 1 of 20
+under global DP at $z=0.01$ and in 0 and 2 of 20 under metric privacy at $z=0.01$ and $0.024$ (3 of 20 without DP). The
+calibrated attacker learns the direction from its reference trajectories. These are the worlds of Table~\ref{tab:a7}, where
+the count is readable and the OUT worlds carry more noise ($zC/2$ against $zC/3$ under global DP). In the 20 count-hidden
+pairs of Table~\ref{tab:a7fd}, global DP at $z=0.024$ has the IN loss higher in only 6 of 20, so the reversal there is not a
+general effect of DP, and the count may contribute to it.
 
 \paragraph{The paper's statistic.} It can fall near or below 0.5 while the calibrated attacker succeeds (global DP at
 $z=0.024$: 0.498 against 0.973). An AUC below 0.5 from a high-variance statistic computed from one pair is not evidence of
@@ -979,7 +998,7 @@ unattacked metric privacy by $+0.159$, $+0.271$ and $+0.313$ at $n=12,24,48$ (un
 accuracy, because the attack also raises accuracy.
 
 \paragraph{A small federation} (frozen head, 6 clients, fixed denominator 6, 256 complementary pairs). Unattacked, metric
-privacy leaks like global DP here (Table~\ref{tab:a3}). With one of the six inflating, even $\lambda=2$ lifts the AUC to
+privacy stays within $\pm0.03$ of global DP here (Table~\ref{tab:a3}). With one of the six inflating, even $\lambda=2$ lifts the AUC to
 the no-DP level (attacked minus no DP $+0.008$ \ci{-0.001}{+0.016} at $\mu=8$), with the noise at 0.484 of its unattacked
 level. The attack also raises accuracy, so this is not a matched-accuracy comparison; unattacked metric privacy is only
 0.03--0.07 below the no-DP AUC here, and one attacker in six is a stronger position than one in 32.

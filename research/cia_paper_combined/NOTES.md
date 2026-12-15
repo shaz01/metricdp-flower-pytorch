@@ -233,3 +233,31 @@ Package status and decisions: `STATE.md`. Searches and source access for the str
   - Not applied: none outright. Main text now ends on page 17 (was 16).
   - Checks after the fixes: check_numbers 426 decimals, 0 missing; `--control` exit 1; latexmk rc 0 (only the
     pre-existing 2.6pt overfull box); 27 pages.
+
+## Owner decision, 2026-12-15: wording, limitations and the three open gaps (no GPU use)
+
+- **Headline.** "Equivalent" and "leaks like global DP" are replaced by "no detectable advantage" with the interval
+  (EuroSAT at 0.740: -0.000 [-0.019, +0.018]) in the abstract, contribution 2, the Section 4 heading and opening, the
+  defense survey, the discussion and the conclusion. The pre-registered verdict name "equivalent" stays where the rule is defined and
+  where single cells are read by it. The new wording is not literally true of every row, so the exception is stated
+  beside it: the 6-client head at 0.807 is -0.013 [-0.017, -0.009], below 0, inside the margin, with the two-way
+  bootstrap [-0.042, +0.038] containing 0 (`reports/cia_v6_a1_attack.md`). The old abstract sentence "none shows metric
+  privacy leaking less at a useful accuracy" was true only of the rule's verdicts and is removed.
+- **Limitations.** Added: the 3-client comparison stops at 84 pairs and stays inconclusive; the CNN follow-up of the
+  per-client exclusion filter was not run although its pre-registered trigger was met.
+- **Gap 1, the 97.5% level: found** (the final reading's item 12 said no rationale was found; that search missed the v2 measurement
+  package). `results/cia_v2/measurement/ESCALATION.md`, `tables/interval_calibration.csv` and
+  `reports/cia_v2_m0_measurement.md`: 400 simulated comparisons at 32 candidates, R = 32; nominal 95% gave 6-7% false
+  positives, 97.5% gave 2.2-3.0% (all candidates), because the jackknife standard error runs slightly low. Fixed before any gated
+  statistic. No such calibration was found for the 3-, 6- and 8-client designs or R = 64; the v3 3-client protocol says the
+  calibration does not apply to one target. Section 3 now says both.
+- **Gap 2, private-median levels:** Section 8 and the formal-privacy table now say that the head's added levels 1.5, 6 and 8 have no
+  formal privacy figure.
+- **Gap 3, "19 of 20 pairs": traced, and the sentence was wrong as a general statement.** The check used the
+  count-readable worlds (`results/cia_v3/paper_setting`, global DP at z = 0.024, final round, noisy shadow loss). Recomputed
+  with `check_appendix_d.py` (`appendix_d_pairs.json`): 19 of 20 is right for that configuration, but the direction is the
+  opposite in the other DP configurations (IN higher in 1, 0 and 2 of 20; 3 of 20 without DP), and with the count hidden
+  the same configuration gives 6 of 20. Appendix D now gives all of these and no longer presents the direction as a
+  general effect of DP.
+- `reports/cia_v2_m0_measurement.md` added to SOURCES. Pair counts are integers, which check_numbers does not check;
+  `check_appendix_d.py` is their check.
