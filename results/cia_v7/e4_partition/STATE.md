@@ -86,3 +86,10 @@ fit).
     and mean something else at layout 43.
   - Code: `--layout-seed` added (runner byte-identical at 42: same run names, arguments and manifests; tests pass),
     `analyze_e4.py` reproduces the committed A1 matched differences exactly on layout 42.
+- 2026-12-15 04:26: check 1 FAILED (rerun of committed `gdp-r2x` rep 0 differs by up to 0.48 surrogate loss, final
+  accuracy 0.724 committed vs 0.748). The committed run is from another GPU; see ESCALATION.md. E4 stopped by the rule
+  above; no pilot, no layout-43 run.
+- 2026-12-15 04:45: diagnostic (not an E4 run): `master`'s runner on the laptop GPU reproduces the E4 rerun exactly (max
+  abs difference 0 on every logged series), so the failure is cross-machine, not the code change. Escalated to the
+  owner (ESCALATION.md: amend check 1 to same-machine and run on the laptop, run on the compute server, or drop E4).
+  GPU-hours used: 0.4431.
