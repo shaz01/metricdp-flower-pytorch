@@ -73,6 +73,7 @@ The primary target is the same as item 16's to three decimals: 0.690 from the IN
   - All 84 pairs: 32 of 84 OUT worlds and 4 of 84 IN worlds. Item 16 had 14 of 44 and 2 of 44.
   - No other level had any.
   - As in item 16 (Amendment 2, written before any leakage number was read), a collapsed round's noise std counts as 0 for the noise-level attacker. The clean-shadow AUC at that level (0.880) is again lower than at the other levels.
+  - The primary target (0.690) is interpolated between metric privacy's two levels (IN accuracy 0.913 and 0.511). The level at `z = 0.050` therefore enters the primary comparison with a weight of about 0.55 (0.966 x 0.45 + 0.899 x 0.55 = 0.928), so the asymmetric collapse may affect it.
 - **No failed or stalled runs.** The queue log records no failure, retry or stall; all 320 new worlds completed, and no gap pass was needed.
 - **E3 ran on the CPU (8 workers) during block 1** (2026-12-14 15:07-16:03).
   - Block 1 held 6 new pairs, because pairs 44-45 were the pilot. It took 2.13 h, about 0.36 h per pair.
