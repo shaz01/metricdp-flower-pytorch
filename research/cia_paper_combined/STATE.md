@@ -17,7 +17,7 @@ Plan: `STRENGTHENING.md`. Branch for paper edits: `docs/cia-paper-supervisor`. E
 | E2 repair (b) at matched accuracy (cap 15) | done (reduced design: head only) | 192 CPU runs, 0.033 CPU-h; primary cells inconclusive, attack effect on median equivalent to 0; reports/cia_v7_e2_repair_b.md; branch feature/cia-v7-e2-repair-b |
 | E3 per-client exclusion filter (cap 8, CPU) | done (9503d055c on its branch): stops lambda 10 at n >= 12, not n = 6; sub-threshold oracle leaks more at mu 2 (+0.082 to +0.138); paper Sec. stealth + App. E + Limitations updated; CNN follow-up = open owner decision | |
 | T3 tier 3 one-page design | written: `results/cia_v7/tier3_design.md` (FEMNIST cross-device, epsilon 4-8; projection about 60 GPU-h, reduced about 30) | |
-| E4 second EuroSAT partition (cap 20) | pre-registered (343f73d22); code 6d2fa71c7; design revised before any run to R = 32, target 0.740 (R = 16 could not reach equivalence) | |
+| E4 second EuroSAT partition (cap 20) | escalated 2026-12-15 (4673d67a0): check 1 failed across machines (committed run from another GPU); same-machine diagnostic with master's runner exact; stopped by its rule, no pilot; ESCALATION.md on the branch | owner: amend check 1 and run on laptop / run on compute server / drop |
 | P7 restructure | moves, summary figure, canary and 3-client appendices done (main text ends p. 16); E-results added as they come | after tier 2 |
 | Final Gemini reading, OWNER_SUMMARY | final reading (xhigh, after E1) done 2026-12-15: 23 findings checked, 17 applied, 6 partly (NOTES.md); main text now ends p. 17 | OWNER_SUMMARY after E4 escalation is filed |
 
@@ -28,11 +28,11 @@ Plan: `STRENGTHENING.md`. Branch for paper edits: `docs/cia-paper-supervisor`. E
 | E1 | 0.80 | 13.09 | 13.89 | 15 |
 | E2 | 0 (CPU 0.003) | 0 (CPU 0.033) | 0 | 15 |
 | E3 | 0 (CPU 0.004) | 0 (CPU 0.52) | 0 | 8 (CPU) |
-| E4 | 0 | 0 | 0 | 20 |
+| E4 | 0.44 (check 1 0.22, diagnostic 0.22) | 0 | 0.44 | 20 |
 
 ## Running now
 
-- GPU: E4 (reproducibility check, then pilot, then main per its revised design, R = 32, target 0.740), since 2026-12-15 04:13. Log `~/cia-laptop/v7/logs/e4_queue.log`.
+- Nothing. GPU idle since 2026-12-15 04:45 (E4 escalated).
 
 ## Decisions and log
 
@@ -64,3 +64,4 @@ Plan: `STRENGTHENING.md`. Branch for paper edits: `docs/cia-paper-supervisor`. E
 - 2026-12-14: P7: Section 5's 3-client detail (Fig. a7, Table a7, 'Why DP raises the AUC' and 'The paper's statistic') moved to new Appendix D (app:threeclient); main text keeps a 6-line summary. Main text now ends p. 16 (Conclusion), appendices from p. 20. Checks: 413 decimals, 0 missing; control exit 1; latexmk clean.
 - 2026-12-15 04:12: E1 done, 13.89 GPU-h (cap 15), 84 pairs, no failures; P = 44 reproduces item 16. Primary +0.013 [-0.040, +0.066], inconclusive (pooled +0.016 [-0.035, +0.067]). Report added to SOURCES. Paper: tab:a7m, the a7fd paragraph's 84-pair AUCs, abstract, contribution 2, limitations, conclusion. Number check 415 decimals, 0 missing, 32 sources; control exit 1; latexmk clean (pre-existing 2.6pt overfull); 27 pages. The E4 chain's GPU-free check matched its own launching shell; it was fixed and relaunched at 04:13, so E4 started right after E1.
 - 2026-12-15: final Gemini reading (gemini-4-neon-xhigh, plan mode; paper plus E1-E3 reports) checked finding by finding and applied (NOTES.md): proposition precision, E1 noise-level AUCs in Section 5 and Table 5, private-median CNN levels in Table 9, oracle results marked fixed-multiplier and outside T-C, verdict wording made consistent. check_numbers 426/0 missing, control rc 1, latexmk clean, 27 pages.
+- 2026-12-15: E4 check 1 failed (cross-machine: committed run from the compute server's GPU); stopped by its rule. Diagnostic with master's unmodified runner on the laptop reproduced the E4 rerun exactly, so the code is not the cause. Escalated (ESCALATION.md, commit 4673d67a0); temporary master worktree removed. Remaining step: OWNER_SUMMARY.md, then stop.
