@@ -117,3 +117,11 @@ fit).
   (7.5 GB), in round 1 of both runs. No run completed and no metric was read; the partial folders (manifest and round-0
   model only) were removed. Every E4 run now uses 4 client workers per process, as the laptop's v6 EuroSAT runs did
   (R = 64 attack). This is an execution setting only and is the same for both mechanisms. 0.04 GPU-h charged (0.4831 used).
+- 2026-12-15 18:07, pilot done (`gdp-r2x` and `mp-r2x` replicate 0, layout 43, 2 processes x 4 client workers): 1563 s wall
+  for the pair (781 s per run; the one-process run of check 1's diagnostic took 797 s, with 8 workers and surrogates). No
+  accuracy or leakage was read. 0.9173 GPU-h used so far. Projections: 160 runs 35.65 GPU-h, 192 runs 42.60 GPU-h, both
+  under the 43.1 threshold, so by the rule metric privacy 4x is in the plan, run last. Concurrency 2.
+- Same time, clarification before the main runs: there is not enough budget for both metric privacy 4x (secondary) and a replacement
+  level for the primary target. After the first five configurations the mean accuracies alone are checked against 0.740.
+  If a replacement level is needed, the primary target has priority: it takes the remaining budget and 0.660 is "not run".
+  Otherwise metric privacy 4x runs. The queue starts nothing new that would pass 44.11 GPU-h.
