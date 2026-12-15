@@ -40,7 +40,7 @@ interval excludes 0; otherwise "inconclusive at R = 16".
 
 ## Checks
 
-1. Before the main runs, with the new runner and the default layout seed: rerun committed `gdp-r2x` replicate 0
+1. *(Amended 2026-12-15 by owner decision, before any layout-43 run; see Log.)* Before the main runs, with the new runner and the default layout seed: rerun committed `gdp-r2x` replicate 0
    (`results/cia_v2/frontier/results/`) and compare final accuracy and the attacker's per-checkpoint losses: exact (as
    E1's reproduction check), else within 1e-4 with a note; a larger difference stops E4 with ESCALATION.md.
 2. Unit test: `--layout-seed 42` and no flag give the same planned commands; 43 gives a different partition.
@@ -93,3 +93,23 @@ fit).
   abs difference 0 on every logged series), so the failure is cross-machine, not the code change. Escalated to the
   owner (ESCALATION.md: amend check 1 to same-machine and run on the laptop, run on the compute server, or drop E4).
   GPU-hours used: 0.4431.
+- 2026-12-15, **AMENDMENT (owner decision), written and committed before any layout-43 run; no E4 leakage or accuracy
+  number at layout 43 exists.** The owner chose option 1 of ESCALATION.md.
+  - **Check 1, replaced.** The original check compared a laptop rerun with a run trained on the compute server's GPU, with
+    a same-machine threshold; runs are not bit-identical across GPUs (v6 Q1), so it could not pass on the laptop. New
+    check 1, same machine: at the default layout seed (42), `master`'s unmodified runner and the E4 runner, both on the
+    laptop GPU, must give `gdp-r2x` replicate 0 with max abs difference 0 on every logged series. This is the check
+    whose result is already known: it was run as the diagnostic above and **passed** (difference 0). It tests only that
+    the `--layout-seed` change leaves the default path unchanged, and it uses no E4 data.
+  - **What E4 compares.** All layout-43 runs (global DP and metric privacy) are trained on the laptop GPU, so E4's
+    matched difference is within one machine. The comparison with the layout-42 result (compute server) crosses machines;
+    v6 Q1 found laptop and compute-server runs on the same seeds agree within 0.004 AUC and 0.002 accuracy. The report
+    states this.
+  - **Budget, replaced.** The owner's cap is the programme's 58 GPU-h. E1 used 13.89, so E4 may use at most
+    58 - 13.89 = 44.11 GPU-h in total, including the 0.4431 already used by check 1 and the diagnostic. Every projection
+    threshold written above as 19 GPU-h (1 h under the old 20 h cap) is now 43.1 GPU-h. All other budget rules are
+    unchanged: pilot first, concurrency by the pilot, six failed runs stop and escalate, STOP file.
+  - **Unchanged:** design (R = 32, configurations and their order, targets, replacement rule), analysis code, labels and
+    readings, and the report's content. The primary reading stays: reproduced if 0.740 is equivalent, not reproduced if
+    its interval excludes 0, otherwise inconclusive. (The paper's headline wording is chosen separately by the owner and
+    does not change these labels.)
