@@ -1,6 +1,6 @@
 Package: E1 (v7 paper strengthening, `research/cia_paper_combined/STRENGTHENING.md` tier 2): the 3-client setting with
 the count hidden, matched comparison extended from 44 pairs toward about 140 pairs, same levels, same rule.
-status: pre-registered 2026-12-14 (no run started)
+status: complete 2026-12-15 (pre-registered 2026-12-14); 84 pairs, inconclusive
 cap: 15 GPU-h on the CUDA laptop (reduced design if over cap: stop at the largest pair count within the cap)
 machine: CUDA laptop (one GPU), every new world; v6 item 16's worlds (pairs 0-43) were also all trained on the laptop
 branch: `feature/cia-v7-e1-three-client` from `master`; never merged by the agent
@@ -73,3 +73,8 @@ whatever it is; the report is `reports/cia_v7_e1_three_client.md`.
   k = 5 gives 13.93 GPU-h (<= 14.0), k = 6 gives 16.70. Decision: 84 pairs (0-83); main runs pairs 46-83, two worlds at
   a time. E3 (CPU, 8 workers) runs at the same time, which may slow E1; the pre-registered stop rule (no new block after
   15 GPU-h; a cut block is not analysed) applies unchanged.
+- 2026-12-15 04:12: main finished, rc 0. Five blocks (pairs 44-83), no failures, no stall, no gap pass. Queue total
+  13.8887 GPU-h, including the repro and the pilots (0.7984), so it is under the 15 GPU-h cap. The P = 44 check
+  reproduces item 16's analysis.json. Primary at P = 84, target 0.690: +0.013 [-0.040, +0.066] -> inconclusive. Pooled
+  0.724: +0.016 [-0.035, +0.067] -> inconclusive. Collapsed-round counts are in collapsed.json. Report:
+  reports/cia_v7_e1_three_client.md.
