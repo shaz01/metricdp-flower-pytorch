@@ -113,3 +113,7 @@ fit).
     readings, and the report's content. The primary reading stays: reproduced if 0.740 is equivalent, not reproduced if
     its interval excludes 0, otherwise inconclusive. (The paper's headline wording is chosen separately by the owner and
     does not change these labels.)
+- 2026-12-15, first pilot attempt stopped: two processes with 8 client workers each ran out of memory on the laptop GPU
+  (7.5 GB), in round 1 of both runs. No run completed and no metric was read; the partial folders (manifest and round-0
+  model only) were removed. Every E4 run now uses 4 client workers per process, as the laptop's v6 EuroSAT runs did
+  (R = 64 attack). This is an execution setting only and is the same for both mechanisms. 0.04 GPU-h charged (0.4831 used).
