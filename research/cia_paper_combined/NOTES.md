@@ -182,3 +182,54 @@ Package status and decisions: `STATE.md`. Searches and source access for the str
     have to be re-derived from its source, and the main ones are already labelled in their captions.
   - Checks after the fixes: check_numbers 413 decimals, 0 missing; `--control` exit 1; latexmk clean (only the
     pre-existing 2.6pt overfull box); 27 pages.
+- **Final Gemini reading (2026-12-15).** In-project AI reading, not peer review: gemini-4-neon-xhigh (agy, plan mode, no
+  tool use) read `main.tex` after the E1 commit, together with the E1, E2 and E3 reports, and returned 23 findings and
+  nothing to flag on novelty. Each finding was checked against the text and the committed sources before any change.
+  - Accepted and fixed (17):
+    - (1, 2, 6i) Proposition 1 now states that a_t, delta_t and sigma_t are fixed in advance and do not depend on b, with
+      Delta > 0, alpha in (0,1) and strictly decreasing accuracy. Var_t has denominator T, and the remainder is bounded by
+      kappa^3/(1-kappa) for kappa < 1, with the proof giving the exact identity. (6ii) The caveats now say metric privacy's
+      sigma_t is random and adaptive, and that (A2) fails when the contribution changes size. (6iii) The noise-side bullet
+      now says "in the idealized model".
+    - (3) Section 5 now gives E1's 84-pair noise-level AUCs, 0.789 [0.712, 0.866] and 0.823 [0.753, 0.893]
+      (`reports/cia_v7_e1_three_client.md`), beside the 20-pair ones, and Table 5 reads 0.79-1.00.
+    - (4) Table 9: the CNN private-median levels are now the 2x and 4x that Section 8 uses (75.3 / 37.7, P6 report). The
+      caption says the head's added E2 levels 1.5, 6 and 8 are not accounted (P6 predates E2; computing them would be a
+      new number). "hypot" is replaced by a square root.
+    - (5) The FEMNIST 0.063 cell no longer reads "better by more than the margin".
+    - (7) The view check changes the 0.660 reading from "leaks more at the edge" to "inconclusive". The bullet and the
+      appendix heading now say so.
+    - (8) Oracle results are now marked as fixed-multiplier, with accuracy 0.744-0.875 rising to 0.850-0.907 (E3 report),
+      and as outside T-C. Limitations now separates the T-C attacker from the oracle and colluder stress tests.
+    - (9) The abstract's "at a cost in accuracy" now says "at a fixed noise multiplier".
+    - (10) Contribution 5 is narrowed: on the head, subsampling fails even with a secret schedule; correlated noise was
+      only screened; LSMA works only at the higher target, and rare labels identify.
+    - (11) Table 2's "by <0.001" becomes "at the edge". The contribution and conclusion give the ends +0.0003 and
+      +0.0303. The abstract names the three non-equivalent readings.
+    - (13) "Not separable" and "gives no verdict" are replaced by "inconclusive".
+    - (14) The 3-client primary target is now defined as global DP's 0.660 + 0.03. "Diverged" is replaced by the
+      collapsed-round definition from the E1 report.
+    - (15ii) "Near the edge" is replaced by "still allows gaps up to +0.066".
+    - (16) The federation-size design (5 candidates, 512 replicates) is now named where +0.159/+0.271/+0.313 appear.
+    - (17) "CIFAR-10 at 0.319 lies outside one of the two curves".
+  - Partly accepted:
+    - (12) Section 3 now says intervals are not adjusted for multiplicity, and that the 3-client (44 to 84 pairs) and
+      EuroSAT attack (R = 32 to 64) intervals are nominal after continuing past a first look. No rationale for the 97.5%
+      level was found in the committed protocols, so none is given. Per-interval level labels were not re-audited, as in
+      the interim reading's (18).
+    - (18) Section 7.1 now gives the 100-round schedule-inference AUCs (0.537, 0.534). The EuroSAT global-DP ranges in
+      Sections 4, 8.3 and 9 come from different designs, each named in place, so they were left.
+    - (19) The double negative ("-0.056 ... below") is fixed. "Protection removed" is now defined at its first use (21).
+      The R = 64 and CNN 2x wordings ("do not rise above", "at or below") already describe point estimates with their
+      intervals, so they were left; the colluder sentence was left.
+    - (20i) "Proposition below" is now a section reference. (20ii) Whether the 19-of-20 check used count-readable worlds
+      was not traced, so that sentence was left.
+    - (21) Positional references to the matched table and the proposition are now explicit. "Committed" is replaced by
+      "recorded" / "earlier unattacked runs".
+    - (22) Phi is defined. "The attacker's AUC" becomes "the attacked AUC". k = 3 was already stated. Other term
+      definitions were left.
+    - (23) 0.942 is rounded to 0.94 (the d' ratio column uses two decimals; 0.94 is in the source). Contribution 2's
+      settings phrase is fixed. The duplicate paragraphs and the "distance-calibrated noise" naming were left.
+  - Not applied: none outright. Main text now ends on page 17 (was 16).
+  - Checks after the fixes: check_numbers 426 decimals, 0 missing; `--control` exit 1; latexmk rc 0 (only the
+    pre-existing 2.6pt overfull box); 27 pages.

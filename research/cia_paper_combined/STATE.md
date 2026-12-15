@@ -19,7 +19,7 @@ Plan: `STRENGTHENING.md`. Branch for paper edits: `docs/cia-paper-supervisor`. E
 | T3 tier 3 one-page design | written: `results/cia_v7/tier3_design.md` (FEMNIST cross-device, epsilon 4-8; projection about 60 GPU-h, reduced about 30) | |
 | E4 second EuroSAT partition (cap 20) | pre-registered (343f73d22); code 6d2fa71c7; design revised before any run to R = 32, target 0.740 (R = 16 could not reach equivalence) | |
 | P7 restructure | moves, summary figure, canary and 3-client appendices done (main text ends p. 16); E-results added as they come | after tier 2 |
-| Final Gemini reading, OWNER_SUMMARY | interim reading done and applied (NOTES.md); final after E1 and E4 | |
+| Final Gemini reading, OWNER_SUMMARY | final reading (xhigh, after E1) done 2026-12-15: 23 findings checked, 17 applied, 6 partly (NOTES.md); main text now ends p. 17 | OWNER_SUMMARY after E4 escalation is filed |
 
 ## GPU-hours used (laptop GPU)
 
@@ -63,3 +63,4 @@ Plan: `STRENGTHENING.md`. Branch for paper edits: `docs/cia-paper-supervisor`. E
 - 2026-12-14: Interim Gemini reading (gemini-4-neon-high, in-project AI reading, not peer review) of main.tex: 24 findings checked against the sources; 19 accepted, 4 partly accepted, 1 not applied (NOTES.md). Number check 413 decimals, 0 missing; control exit 1; latexmk clean; 27 pages. STATUS.md running table: E3 row removed (done 16:03).
 - 2026-12-14: P7: Section 5's 3-client detail (Fig. a7, Table a7, 'Why DP raises the AUC' and 'The paper's statistic') moved to new Appendix D (app:threeclient); main text keeps a 6-line summary. Main text now ends p. 16 (Conclusion), appendices from p. 20. Checks: 413 decimals, 0 missing; control exit 1; latexmk clean.
 - 2026-12-15 04:12: E1 done, 13.89 GPU-h (cap 15), 84 pairs, no failures; P = 44 reproduces item 16. Primary +0.013 [-0.040, +0.066], inconclusive (pooled +0.016 [-0.035, +0.067]). Report added to SOURCES. Paper: tab:a7m, the a7fd paragraph's 84-pair AUCs, abstract, contribution 2, limitations, conclusion. Number check 415 decimals, 0 missing, 32 sources; control exit 1; latexmk clean (pre-existing 2.6pt overfull); 27 pages. The E4 chain's GPU-free check matched its own launching shell; it was fixed and relaunched at 04:13, so E4 started right after E1.
+- 2026-12-15: final Gemini reading (gemini-4-neon-xhigh, plan mode; paper plus E1-E3 reports) checked finding by finding and applied (NOTES.md): proposition precision, E1 noise-level AUCs in Section 5 and Table 5, private-median CNN levels in Table 9, oracle results marked fixed-multiplier and outside T-C, verdict wording made consistent. check_numbers 426/0 missing, control rc 1, latexmk clean, 27 pages.
