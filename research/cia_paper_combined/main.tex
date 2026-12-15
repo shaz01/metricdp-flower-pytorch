@@ -35,7 +35,7 @@ CIFAR-10, a frozen-feature head and FEMNIST with writers as clients ($-0.003$ \c
 including against an attacker that observes every round, the 97.5\% interval of the difference in attack AUC lies
 within $\pm0.03$. The other
 three are inconclusive, at the margin, or at near-chance accuracy, and none shows metric privacy leaking less at a useful
-accuracy. In the original paper's 3-client setting the comparison is inconclusive ($+0.031$ \ci{-0.057}{+0.120}).
+accuracy. In the original paper's 3-client setting the comparison is inconclusive ($+0.013$ \ci{-0.040}{+0.066} over 84 pairs).
 \textbf{(ii)}~The original protection claim does not hold in its own setting: a calibrated attacker identifies the target
 client under both mechanisms, and the noise level there also reveals the participant count, under global DP as
 well. \textbf{(iii)}~Because the noise is set from what clients submit, one active participant can shrink
@@ -78,7 +78,8 @@ jackknife), including an attacker that watches every round (at 0.740); with ever
 comparison shows it leaking less at a useful accuracy, and a simple Gaussian argument explains why.
 \item \textbf{A re-examination of the original claim} (Section~\ref{sec:a7}). In the original 3-client setting a calibrated
 attacker identifies the target client under both mechanisms; the noise level there also reveals the participant count,
-under global DP as well, and with the count hidden the matched comparison is inconclusive.
+under global DP as well, and with the count hidden the matched comparison is inconclusive over 84 pairs (interval
+reaching $+0.066$).
 \item \textbf{The noise level as a side channel} (Section~\ref{sec:a4}), readable in small federations; at 8 clients
 we detect no added leakage at matched accuracy (the loss-only comparison is equivalent; the combined one is inconclusive,
 with an interval reaching $+0.053$).
@@ -404,7 +405,7 @@ With the count hidden, every interval still lies above 0.5, and an attacker with
 identifies the target (0.988--1.000). Our pre-registered reading gives no verdict at the paper's accuracy ($z=0.024$:
 metric privacy's lower bound is above 0.65, global DP's, 0.596, is not) and ``the claim fails without the count
 channel'' at the paper's noise ($z=0.01$). Global DP's AUC is lower with the count hidden in these 20 pairs, but the
-44-pair runs of the matched comparison below give 0.972 \ci{0.940}{1.004} at $z=0.01$ and 0.864 \ci{0.779}{0.949} at
+84-pair runs of the matched comparison below give 0.984 \ci{0.968}{1.001} at $z=0.01$ and 0.908 \ci{0.858}{0.957} at
 $z=0.024$ (97.5\% pair jackknife, not clipped): at $z=0.01$ most of the 20-pair drop was sampling variation, and how much of global DP's figure in
 Table~\ref{tab:a7} came from the count is not resolved. Metric privacy keeps a channel of
 its own: its noise level still separates IN from OUT (0.900--0.910) through the distance factor. Hiding the count also
@@ -412,11 +413,13 @@ lowers the OUT worlds' noise, so accuracy moves, and the two mechanisms' accurac
 makes no mechanism comparison.
 
 \paragraph{At matched accuracy.} We then compared the mechanisms with the count hidden at equal accuracy, using the
-statistic of Section~\ref{sec:method} over 44 pairs (global DP at $z=0.01$ and $0.024$, metric privacy at $z=0.024$ and
+statistic of Section~\ref{sec:method} over 84 pairs (global DP at $z=0.01$ and $0.024$, metric privacy at $z=0.024$ and
 $0.050$; for the 0.93 target also metric privacy at $z=0.01$, with 20 pairs). Accuracy is the original paper's statistic,
 the IN world's client-test accuracy over rounds 16--20, and the primary target is set from accuracy alone, 0.03 above
 the higher of the two bracketing levels. The rule, fixed before the runs: ``leaks more'' if the interval
 lies above 0 and the estimate is at least 0.05; ``equivalent'' if it lies within $\pm0.05$; otherwise ``inconclusive''.
+A first run used 44 pairs ($+0.031$ \ci{-0.057}{+0.120}, inconclusive); we then added 40 pairs under the same design and
+rule, as many as a pre-set compute cap allowed, and report the 84-pair result.
 
 \begin{table}[t]
 \centering\small
@@ -425,17 +428,19 @@ lies above 0 and the estimate is at least 0.05; ``equivalent'' if it lies within
 \toprule
 Target accuracy & Pairs & Metric privacy & Global DP & Difference & Reading \\
 \midrule
-0.690 (primary) & 44 & 0.907 & 0.875 & $+0.031$ \ci{-0.057}{+0.120} & inconclusive \\
-0.724 (IN and OUT pooled) & 44 & 0.912 & 0.878 & $+0.035$ \ci{-0.051}{+0.120} & inconclusive \\
+0.690 (primary) & 84 & 0.928 & 0.916 & $+0.013$ \ci{-0.040}{+0.066} & inconclusive \\
+0.724 (IN and OUT pooled) & 84 & 0.934 & 0.918 & $+0.016$ \ci{-0.035}{+0.067} & inconclusive \\
 0.93 & 20 & 0.940 & 0.842 & $+0.098$ \ci{-0.038}{+0.235} & inconclusive \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:a7m} gives the result. At equal accuracy both mechanisms still identify the target (0.875--0.912 at the 44-pair targets). Metric privacy is higher in every comparison,
-but no interval excludes 0, and every interval is wider than $\pm0.05$, so this setting can show neither more leakage nor
-equivalence. At metric privacy's highest noise ($z=0.050$) some models diverged: collapsed rounds in 14 of 44 OUT worlds and 2 of
-44 IN worlds, all in rounds 16--20. That level enters the primary comparison with a weight of about 0.56, so the
+Table~\ref{tab:a7m} gives the result. At equal accuracy both mechanisms still identify the target (0.916--0.934 at the 84-pair targets). Metric privacy is higher in every comparison,
+but no interval excludes 0, and every interval reaches above $+0.05$, so this setting shows neither more leakage nor
+equivalence. With 84 pairs the primary interval is narrower than with 44 and its estimate is closer to 0, so a gap of
+0.05 or more is near the edge of what the data allow; a rough projection puts equivalence at about 170 pairs if the
+estimate held. At metric privacy's highest noise ($z=0.050$) some models diverged: collapsed rounds in 32 of 84 OUT worlds and 4 of
+84 IN worlds, and at no other level. That level enters the primary comparison with a weight of about 0.55, so the
 asymmetric collapse may affect it. With 3 clients each one is a third of the aggregate, and the noise the paper uses is far below one client's
 signal, so the attacker is near its ceiling before accuracy is lost; this is why the cross-silo regime is hard to audit
 with this instrument.
@@ -705,7 +710,7 @@ agree with EuroSAT; larger models and longer training are untested.
 \item \emph{Attacker class.} Loss-trajectory attackers on released global models, a noise-level attacker and a label-mix
 decoder. A stronger attacker could separate the mechanisms; the additional attackers we tried did not.
 \item \emph{Resolution.} The pair jackknife at 32 replicates resolves differences of about 0.03 AUC; the every-round
-difference at 0.660 sits at that edge, and the 3-client setting cannot resolve the mechanisms at all.
+difference at 0.660 sits at that edge, and in the 3-client setting 84 pairs still leave an interval from $-0.040$ to $+0.066$.
 \item \emph{Formal guarantees.} The DP guarantee is vacuous on the CNNs and meaningful only on the frozen head; the CNNs
 audit the regime practitioners run (and the original paper's), the head the regime with a meaningful guarantee. On the
 EuroSAT CNN global DP's whole AUC range from no DP to 4x noise is about 0.05, not much wider than the margin.
@@ -731,7 +736,7 @@ and record-level harms are not tested.
 Metric privacy's data-dependent noise does not buy client-level protection beyond global DP at equal accuracy, in four
 learning settings including natural feature skew, and against an attacker that watches every round it is equivalent at 0.740 and $+0.015$ AUC
 leakier at 0.660, with an interval reaching $+0.030$. In the original
-3-client setting, with the participant count hidden, the matched comparison is inconclusive, with intervals reaching from slightly less to much more leakage,
+3-client setting, with the participant count hidden, the matched comparison is inconclusive over 84 pairs ($+0.013$, interval from $-0.040$ to $+0.066$),
 and the original protection claim does not hold there. Because the noise is set from client submissions, one participant
 can shrink everyone's noise. Privatizing the statistic repairs this, at the price of turning metric privacy into an
 accounted variant of global DP; merely bounding it limits the damage but leaves the noise level data-dependent.

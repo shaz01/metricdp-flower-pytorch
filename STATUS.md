@@ -1,7 +1,7 @@
 # Project Status
 
 **Branch:** `master`
-**Last updated:** 2026-12-14 (Agent P, CUDA laptop): v7 paper strengthening in progress (E1 on the GPU, E4 queued; E3 done; see Active work). Earlier: 2026-12-14 (owner session, CUDA laptop): combined supervisor paper drafted on branch `docs/cia-paper-supervisor` (`research/cia_paper_combined/`: LaTeX, 53 checked references, number check 347 of 347, in-project Gemini reading and fix confirmation; open items in its `NOTES.md`). Nothing running. Earlier: 2026-12-13 (owner session, CUDA laptop): **CIA roadmap v6 complete and merged into `master`** (all v6 branches; full suite 1089 passed, 2 skipped); results in `research/cia_roadmap_v6/RESULTS_HANDOFF.md`. Earlier: 2026-12-13 (Agent L, CUDA laptop; v6 decisions 5-7: item 15 corrected, item 16 done (inconclusive), FEMNIST done; summary `~/cia-laptop/v6/OWNER_SUMMARY.md`; v5 merged 2026-12-06): **CIA roadmap v5 complete and merged into `master`** (all 12 v5 branches; suite 1,066 passed, 2 skipped; paper-draft checker 170 decimals, handoff checker 323 of 323). Nothing running. Entry point `research/cia_roadmap_v5/RESULTS_HANDOFF.md`.
+**Last updated:** 2026-12-15 (Agent P, CUDA laptop): v7 paper strengthening in progress (E1 done; E4 on the GPU; see Active work). Earlier: 2026-12-14 (owner session, CUDA laptop): combined supervisor paper drafted on branch `docs/cia-paper-supervisor` (`research/cia_paper_combined/`: LaTeX, 53 checked references, number check 347 of 347, in-project Gemini reading and fix confirmation; open items in its `NOTES.md`). Nothing running. Earlier: 2026-12-13 (owner session, CUDA laptop): **CIA roadmap v6 complete and merged into `master`** (all v6 branches; full suite 1089 passed, 2 skipped); results in `research/cia_roadmap_v6/RESULTS_HANDOFF.md`. Earlier: 2026-12-13 (Agent L, CUDA laptop; v6 decisions 5-7: item 15 corrected, item 16 done (inconclusive), FEMNIST done; summary `~/cia-laptop/v6/OWNER_SUMMARY.md`; v5 merged 2026-12-06): **CIA roadmap v5 complete and merged into `master`** (all 12 v5 branches; suite 1,066 passed, 2 skipped; paper-draft checker 170 decimals, handoff checker 323 of 323). Nothing running. Entry point `research/cia_roadmap_v5/RESULTS_HANDOFF.md`.
 (`research/cia_review_2026-10/SYNTHESIS.md`) merged into `master`; the owner is choosing new directions from the
 synthesis. 2026-10-15: WP0-WP2 merged, D1 stopped. 2026-10-10: CIA literature review and agent roadmap added
 (`HANDOFF.md`, `research/cia_review_2026-10/`)
@@ -25,7 +25,7 @@ placeholder. Open (owner): authors, venue, responsible disclosure to the audited
 AI-assistance statement, code release, and the review's open items listed in `NOTES.md`.
 Strengthening (owner request 2026-12-14): Agent P in tmux `cia-paper` on the CUDA laptop carries out
 `research/cia_paper_combined/STRENGTHENING.md` (tier 1 P1-P7, tier 2 experiments E1-E4 within 58 GPU-h; tier 3 not
-started); its log is `research/cia_paper_combined/STATE.md`. Progress 2026-12-14: P1-P6 done; E2 done (private median at matched accuracy: primary cells inconclusive); P7's moves and summary figure done; E1 (84 pairs) running on the GPU, E3 (exclusion filter, frozen head) running on CPU, E4 (second EuroSAT partition) pre-registered and queued after E1. Branches `feature/cia-v7-e1-three-client`, `-e2-repair-b`, `-e3-exclusion`, `-e4-partition` (not merged).
+started); its log is `research/cia_paper_combined/STATE.md`. Progress 2026-12-15: P1-P6 done; E2 done (private median at matched accuracy: primary cells inconclusive); E3 done (exclusion filter, frozen head); P7's moves, summary figure and appendices done (main text ends p. 16); E1 done (84 pairs, 13.89 GPU-h: 3-client matched comparison +0.013 [-0.040, +0.066], still inconclusive; in the paper); E4 (second EuroSAT partition) running on the GPU since 2026-12-15 04:13. Branches `feature/cia-v7-e1-three-client`, `-e2-repair-b`, `-e3-exclusion`, `-e4-partition` (not merged).
 
 **CIA roadmap v6 (approved 2026-12-06; v1.1 items 1-10, items 11-14, 15 and 16 and FEMNIST's design and 0.5x level by owner decisions 2-7; `research/cia_roadmap_v6/ROADMAP.md`) is finished (FEMNIST, the last item, done 2026-12-12)** (Agent L, CUDA laptop; nothing merged into `master`; items 15 and 16 by decisions 4-5 are done). Summary for the owner: `~/cia-laptop/v6/OWNER_SUMMARY.md`; cumulative results: `research/cia_roadmap_v6/RESULTS_HANDOFF.md` on `docs/cia-v6-handoff`.
 Packages and branches: W2 audit paper `docs/cia-paper-finish` (done incl. v1.1 items 1-4: equivalence margin 0.03, analytic why, pitfall framing, new title; `OWNER_REVIEW.md` updated 2026-12-10);
@@ -302,8 +302,7 @@ found during the redo). After that, Phase 2 (mechanism redesign) is the next maj
 
 | Machine | Job | Branch | Log |
 |---|---|---|---|
-| CUDA laptop (GPU) | v7 E1: 3-client matched comparison, pairs 46-83, two worlds at a time (projected 13.9 GPU-h, started 2026-12-14 15:07) | `feature/cia-v7-e1-three-client` | `~/cia-laptop/v7/logs/e1_queue.log` |
-| CUDA laptop (GPU, queued after E1) | v7 E4: second EuroSAT partition (layout seed 43), R = 32 | `feature/cia-v7-e4-partition` | `~/cia-laptop/v7/logs/e4_queue.log` |
+| CUDA laptop (GPU) | v7 E4: second EuroSAT partition (layout seed 43), R = 32: reproducibility check, pilot, then main (started 2026-12-15 04:13) | `feature/cia-v7-e4-partition` | `~/cia-laptop/v7/logs/e4_queue.log` |
 
 **Merged (2026-12-13, owner session):** all v6 branches are in `master` (full suite 1089 passed, 2 skipped); the note below is the pre-merge check.
 

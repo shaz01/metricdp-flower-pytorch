@@ -31,7 +31,7 @@ SOURCES = [
     "reports/cia_v6_l1_lsma_fixed.md",
     # v7 (paper strengthening)
     "reports/cia_v7_p3_tpr.md",
-    "reports/cia_v7_e2_repair_b.md", "reports/cia_v7_e3_exclusion.md",
+    "reports/cia_v7_e2_repair_b.md", "reports/cia_v7_e3_exclusion.md", "reports/cia_v7_e1_three_client.md",
     "reports/cia_v7_p6_formal_privacy.md",
 ]
 NUMBER = re.compile(r"(?<![\w.])[+-]?\d+\.\d+")
